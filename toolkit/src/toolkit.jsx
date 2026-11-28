@@ -1418,15 +1418,16 @@
       // FA2025 Sec 194A — Interest (bank/co-op/post office). Threshold enhanced by FA2025.
       { code:"194A",  name:"Interest — banks / post office",       threshold:50000,    rate:0.10,   form:"26Q", note:"FA2025: ₹1,00,000 for senior citizens · ₹50,000 for others (enhanced from ₹50k/₹40k)" },
       // FA2025 Sec 194B — Lottery / crossword / card game
-      { code:"194B",  name:"Lottery / game / crossword winnings",  threshold:10000,    rate:0.30,   form:"26Q", note:"30% flat · per transaction aggregate > ₹10k · no deduction allowed" },
+      { code:"194B",  name:"Lottery / game / crossword winnings",  threshold:10000,    rate:0.30,   form:"26Q", note:"30% · winnings above ₹10,000 in a single transaction · no deduction allowed" },
       // FA2025 Sec 194BB — Horse race winnings
-      { code:"194BB", name:"Horse race winnings",                  threshold:10000,    rate:0.30,   form:"26Q", note:"30% on net winnings > ₹10k per race" },
+      { code:"194BB", name:"Horse race winnings",                  threshold:10000,    rate:0.30,   form:"26Q", note:"30% · winnings above ₹10,000 in a single transaction" },
       // FA2025 Sec 194C — Contractor
       { code:"194C",  name:"Contractor / sub-contractor",          threshold:30000,    rate:0.01,   rateNonInd:0.02, form:"26Q", note:"Single ₹30k / aggregate ₹1L · 1% individual/HUF · 2% company/firm" },
-      // FA2025 Sec 194D — Insurance commission. Rate rationalised to 2% w.e.f. 01-Oct-2024 (Finance Act 2024).
-      { code:"194D",  name:"Insurance commission",                 threshold:20000,    rate:0.02,   form:"26Q", note:"2% (reduced from 5% w.e.f. 01-Oct-2024) · FA2025 threshold ₹20k (was ₹15k)" },
-      // FA2025 Sec 194DA — Life insurance maturity. Rate rationalised to 2% w.e.f. 01-Oct-2024.
-      { code:"194DA", name:"Life insurance maturity proceeds",     threshold:100000,   rate:0.02,   form:"26Q", note:"2% on taxable portion (was 1% before 01-Oct-2024) · threshold ₹1L" },
+      // Sec 194D (Sec 393(1) serial number 1(i)) — Insurance commission at the rates in force: 2% for a payee other than a
+      // company from 1-Apr-2025 (Finance (No. 2) Act 2024 memo; Part II of the First Schedule, Finance Act 2025), 10% for a domestic company.
+      { code:"194D",  name:"Insurance commission",                 threshold:20000,    rate:0.02,   rateCo:0.10, form:"26Q", note:"2% for a payee other than a company (5% before 1-Apr-2025) · 10% for a domestic company · threshold ₹20,000 (was ₹15,000)" },
+      // Sec 194DA — Life insurance maturity. Rate reduced from 5% to 2% w.e.f. 01-Oct-2024.
+      { code:"194DA", name:"Life insurance maturity proceeds",     threshold:100000,   rate:0.02,   form:"26Q", note:"2% on the income portion (5% before 01-Oct-2024) · threshold ₹1L" },
       // FA2025 Sec 194G — Lottery ticket commission. Rate rationalised to 2% w.e.f. 01-Oct-2024.
       { code:"194G",  name:"Lottery ticket commission",            threshold:20000,    rate:0.02,   form:"26Q", note:"2% (reduced from 5% w.e.f. 01-Oct-2024) · FA2025 threshold ₹20k (was ₹15k)" },
       // FA2025 Sec 194H — Commission / brokerage. Rate already 2% from Finance Act 2024.
@@ -1443,16 +1444,17 @@
       { code:"194LA", name:"Compensation — compulsory acquisition",threshold:500000,   rate:0.10,   form:"26Q", note:"10% · exempt if under RFCTLARR Act · FA2025 threshold ₹5L (was ₹2.5L)" },
       // FA2025 Sec 194M — Payment by individual/HUF to contractor/professional. Rate rationalised 2% w.e.f. 01-Oct-2024.
       { code:"194M",  name:"Payment by indiv/HUF to contractor/prof",threshold:5000000,rate:0.02,  form:"26Q", note:"Applies where payer not liable to audit · 2% (was 5%) · threshold ₹50L" },
-      // FA2025 Sec 194N — Cash withdrawal from bank/co-op/post office.
-      { code:"194N",  name:"Cash withdrawal from bank",            threshold:10000000, rate:0.02,   form:"26Q", note:"≥ ₹1Cr: 2% · Non-filer 3 PYs & cash > ₹20L: 2%; > ₹1Cr: 5%" },
+      // Cash withdrawal from bank/co-op/post office. From 1-Apr-2026 Sec 393(3) serial number 5: 2% on the entire amount once the
+      // year's total crosses ₹1 crore (₹3 crore for a co-operative society), no non-filer rate. Up to 31-Mar-2026 earlier Sec 194N.
+      { code:"194N",  name:"Cash withdrawal from bank",            threshold:10000000, rate:0.02,   form:"26Q", note:"From 1-Apr-2026: 2% on the entire amount once the year's cash withdrawals cross ₹1 crore (₹3 crore for a co-operative society). Up to 31-Mar-2026 (earlier Sec 194N): 2% on the excess only, and non-filers 2% above ₹20 lakh and 5% above ₹1 crore." },
       // FA2025 Sec 194O — E-commerce operator to participant. Rate rationalised 0.1% w.e.f. 01-Oct-2024.
-      { code:"194O",  name:"E-commerce operator to participant",   threshold:500000,   rate:0.001,  form:"26Q", note:"0.1% (reduced from 1% w.e.f. 01-Oct-2024) · threshold ₹5L" },
+      { code:"194O",  name:"E-commerce operator to participant",   threshold:500000,   rate:0.001,  form:"26Q", note:"0.1% of the gross amount (1% before 01-Oct-2024) · no threshold, but no TDS for an individual / HUF participant with sales up to ₹5L in the year who has given PAN or Aadhaar" },
       // FA2025 Sec 194Q — Purchase of goods by buyer.
-      { code:"194Q",  name:"Purchase of goods (buyer T/O > ₹10Cr)",threshold:5000000, rate:0.001,  form:"26Q", note:"0.1% · buyer annual T/O > ₹10 Cr · on purchases > ₹50L" },
+      { code:"194Q",  name:"Purchase of goods (buyer T/O > ₹10Cr)",threshold:5000000, rate:0.001,  form:"26Q", note:"0.1% on the amount above ₹50L paid to one seller in the year · buyer's turnover above ₹10 Cr in the preceding year" },
       // FA2025 Sec 194R — Benefits or perquisites.
       { code:"194R",  name:"Benefits / perquisites to business",   threshold:20000,    rate:0.10,   form:"26Q", note:"10% · aggregate > ₹20k · recipient must be in business/profession" },
       // FA2025 Sec 194S — VDA / crypto / NFT transfer.
-      { code:"194S",  name:"VDA (crypto / NFT) transfer",          threshold:10000,    rate:0.01,   form:"26Q", note:"1% · ₹50k threshold for specified persons (exchange/broker)" },
+      { code:"194S",  name:"VDA (crypto / NFT) transfer",          threshold:10000,    rate:0.01,   form:"26Q", note:"1% · no TDS up to ₹50,000 a year where the payer is an individual / HUF with no business income or turnover up to ₹1 Cr (₹50L for a profession) · ₹10,000 for other payers" },
       // FA2025 Sec 194T — Payment to partners. New section effective 01-Apr-2025.
       { code:"194T",  name:"Payment to partners (salary/int/bonus)",threshold:20000,   rate:0.10,   form:"26Q", note:"New section w.e.f. 01-Apr-2025 · 10% · threshold ₹20k per partner" },
       // FA2025 Sec 195 — Payment to non-resident.
@@ -1482,6 +1484,7 @@
       const [hasPan, setHasPan] = useToolState("tds.pan",true);
       const [isSenior, setIsSenior] = useToolState("tds.sr",false);
       const [isNonFiler, setIsNonFiler] = useToolState("tds.nf",false);
+      const [coopSoc, setCoopSoc] = useToolState("tds.coop",false);
       const [deductionDate, setDeductionDate] = useToolState("tds.dd","");
       const [depositDate, setDepositDate] = useToolState("tds.dp","");
       const [form13, setForm13] = useToolState("tds.f13",false);  // Form 13 lower deduction cert — FA2025 Sec 197
@@ -1489,25 +1492,37 @@
       const [batchCSV, setBatchCSV] = useToolState("tds.csv","Name,PAN,Amount,Section\nRam Ltd,ABCDR1234A,500000,194J\nSita Associates,ABCDS5678B,200000,194C");
 
       const nonFilerApplies = y.key === "AY2025-26";  // Sec 206AB applied to payments up to 31-Mar-2025 only
-      const calcTDS = (s, amt, pt, pan, nf, sr, f13, f13r) => {
+      const isTY = y.kind === "TY";                    // Income-tax Act 2025, payments from 1-Apr-2026
+      const calcTDS = (s, amt, pt, pan, nf, sr, f13, f13r, coop=false) => {
         let rate = s.rate;
         if (s.code==="194C" && pt!=="individual") rate = s.rateNonInd||rate;
         if (s.code==="194J" && pt==="tech") rate = s.rateTech||rate;
-        if (s.code==="194N" && nf && amt>=10000000) rate = 0.05;
+        if (s.code==="194D" && pt==="company") rate = s.rateCo||rate;
         if (f13) rate = f13r / 100;  // FA2025 Sec 197 — certificate rate overrides
         else {
           if (!pan) rate = Math.max(rate, 0.20);  // FA2025 Sec 206AA
           if (nf && nonFilerApplies && s.code!=="194N" && s.code!=="192") rate = Math.max(rate*2, 0.05);  // Sec 206AB, omitted from 1-Apr-2025
         }
-        const threshold = (s.code==="194A" && sr) ? 100000 : s.threshold;
-        const below = threshold>0 && amt<threshold;
-        const tds = below ? 0 : amt * rate;
+        let threshold = (s.code==="194A" && sr) ? 100000 : s.threshold;
+        if (s.code==="194N" && coop) threshold = 30000000;            // co-operative society account holder
+        if (s.code==="194O" && pt==="company") threshold = 0;         // ₹5L exclusion is only for individual / HUF participants
+        // Earlier Sec 194N, non-filer: 2% above ₹20 lakh and 5% above ₹1 crore
+        if (s.code==="194N" && !isTY && nf && !f13) {
+          const r1 = pan ? 0.02 : 0.20, r2 = pan ? 0.05 : 0.20;
+          const tds = Math.max(0, Math.min(amt, 10000000) - 2000000) * r1 + Math.max(0, amt - 10000000) * r2;
+          return { rate: amt>0 ? tds/amt : 0, tds, below: amt<=2000000, net: amt-tds, threshold: 2000000 };
+        }
+        const below = threshold>0 && amt<=threshold;                  // TDS applies where the amount exceeds the threshold
+        let base = amt;
+        if (s.code==="194Q") base = Math.max(0, amt - threshold);     // only the sum above ₹50 lakh
+        if (s.code==="194N" && !isTY) base = Math.max(0, amt - threshold);  // earlier Sec 194N: the excess only
+        const tds = below ? 0 : base * rate;
         return { rate, tds, below, net: amt-tds, threshold };
       };
 
       const result = useMemo(()=>{
         let lateInterest=0, lateNote="";
-        const r = calcTDS(activeSec, amount, payeeType, hasPan, isNonFiler, isSenior, form13, form13Rate);
+        const r = calcTDS(activeSec, amount, payeeType, hasPan, isNonFiler, isSenior, form13, form13Rate, coopSoc);
         if (deductionDate && depositDate) {
           const d1=new Date(deductionDate), d2=new Date(depositDate);
           const days=Math.max(0,Math.round((d2-d1)/86400000));
@@ -1516,7 +1531,7 @@
           lateNote = `${days} days (${months} mo) · ₹${fmt(lateInterest)} interest`;
         }
         return { ...r, lateInterest, lateNote };
-      },[activeSec, amount, payeeType, hasPan, isSenior, isNonFiler, deductionDate, depositDate, form13, form13Rate, nonFilerApplies]);
+      },[activeSec, amount, payeeType, hasPan, isSenior, isNonFiler, deductionDate, depositDate, form13, form13Rate, nonFilerApplies, isTY, coopSoc]);
 
       const batchResults = useMemo(()=>{
         if (subTab!=="batch") return [];
@@ -1527,7 +1542,7 @@
           const r = calcTDS(s, amt, "individual", !!pan&&pan.length===10, false, false, false, 0);
           return { name, pan, amount:amt, section:secCode||"194J", tds:r.tds, net:r.net };
         });
-      },[batchCSV, subTab]);
+      },[batchCSV, subTab, isTY]);
       const batchTotal = batchResults.reduce((a,b)=>a+b.tds,0);
       const depositDue = tdsDepositDue(deductionDate);
 
@@ -1551,6 +1566,14 @@
                 <button className={payeeType==="individual"?"active":""} onClick={()=>setPayeeType("individual")}>Indiv / HUF · 1%</button>
                 <button className={payeeType==="company"?"active":""} onClick={()=>setPayeeType("company")}>Company / Firm · 2%</button>
               </div></div>}
+              {activeSec.code==="194D" && <div className="field"><label>Payee type</label><div className="seg-control">
+                <button className={payeeType!=="company"?"active":""} onClick={()=>setPayeeType("individual")}>Other than company · 2%</button>
+                <button className={payeeType==="company"?"active":""} onClick={()=>setPayeeType("company")}>Domestic company · 10%</button>
+              </div></div>}
+              {activeSec.code==="194O" && <div className="field"><label>E-commerce participant</label><div className="seg-control">
+                <button className={payeeType!=="company"?"active":""} onClick={()=>setPayeeType("individual")}>Individual / HUF with PAN · ₹5L limit</button>
+                <button className={payeeType==="company"?"active":""} onClick={()=>setPayeeType("company")}>Others · no limit</button>
+              </div></div>}
               {activeSec.code==="194J" && <div className="field"><label>Service type</label><div className="seg-control">
                 <button className={payeeType==="individual"?"active":""} onClick={()=>setPayeeType("individual")}>Professional · 10%</button>
                 <button className={payeeType==="tech"?"active":""} onClick={()=>setPayeeType("tech")}>Technical · 2%</button>
@@ -1559,13 +1582,15 @@
                 <div style={{display:"flex",gap:"10px",flexWrap:"wrap"}}>
                   <label style={{display:"inline-flex",alignItems:"center",gap:"8px",fontSize:"13px"}}><input type="checkbox" checked={hasPan} onChange={e=>setHasPan(e.target.checked)}/>PAN furnished</label>
                   {activeSec.code==="194A" && <label style={{display:"inline-flex",alignItems:"center",gap:"8px",fontSize:"13px"}}><input type="checkbox" checked={isSenior} onChange={e=>setIsSenior(e.target.checked)}/>Senior (₹1L threshold)</label>}
-                  {(nonFilerApplies || activeSec.code==="194N") && <label style={{display:"inline-flex",alignItems:"center",gap:"8px",fontSize:"13px"}}><input type="checkbox" checked={isNonFiler} onChange={e=>setIsNonFiler(e.target.checked)}/>{activeSec.code==="194N" ? "Non-filer (194N)" : "Non-filer 206AB"}</label>}
+                  {(nonFilerApplies || (activeSec.code==="194N" && !isTY)) && <label style={{display:"inline-flex",alignItems:"center",gap:"8px",fontSize:"13px"}}><input type="checkbox" checked={isNonFiler} onChange={e=>setIsNonFiler(e.target.checked)}/>{activeSec.code==="194N" ? "Non-filer (earlier 194N)" : "Non-filer 206AB"}</label>}
+                  {activeSec.code==="194N" && <label style={{display:"inline-flex",alignItems:"center",gap:"8px",fontSize:"13px"}}><input type="checkbox" checked={coopSoc} onChange={e=>setCoopSoc(e.target.checked)}/>Account holder is a co-operative society (₹3 crore limit)</label>}
                   <label style={{display:"inline-flex",alignItems:"center",gap:"8px",fontSize:"13px"}}><input type="checkbox" checked={form13} onChange={e=>setForm13(e.target.checked)}/>Form 13 lower-deduction cert (Sec 197)</label>
                 </div>
                 {form13 && <div className="field-row" style={{marginTop:"8px"}}><NumInput label="Cert rate %" value={form13Rate} setValue={setForm13Rate} suffix="%" max={30}/></div>}
                 {!hasPan && !form13 && <div className="hint" style={{color:"var(--danger)"}}>206AA: rate → max(rate, 20%)</div>}
                 {isNonFiler && nonFilerApplies && activeSec.code!=="194N" && !form13 && <div className="hint" style={{color:"var(--warn)"}}>206AB: rate → max(2×rate, 5%)</div>}
                 {!nonFilerApplies && activeSec.code!=="194N" && <div className="hint">Sec 206AB (higher TDS for non-filers) was omitted by the Finance Act 2025 from 1-Apr-2025.</div>}
+                {activeSec.code==="194N" && isTY && <div className="hint">From 1-Apr-2026, Sec 393(3) serial number 5 has no separate rate for non-filers: 2% on the entire amount once the year's total crosses the limit.</div>}
                 {form13 && <div className="hint" style={{color:"var(--ok)"}}>Sec 197 cert overrides 206AA/206AB — use certificate rate.</div>}
               </div>
               <div style={{fontFamily:"var(--mono)",fontSize:"10px",letterSpacing:"0.1em",color:"var(--fg-soft)",textTransform:"uppercase"}}>Late deposit interest (Sec 201(1A))</div>
@@ -2311,9 +2336,15 @@
       const [cashPct, setCashPct] = useToolState("audit.cp",3);
       const [presumptive, setPresumptive] = useToolState("audit.p",false);
       const [totalIncome, setTotalIncome] = useToolState("audit.ti",600000);
+      const [delayDays, setDelayDays] = useToolState("audit.dl",20);
+      const { y } = useYear();
+      const isTY = y.kind === "TY";
       const r = useMemo(()=>{
         let limit, applies=false, reason="";
-        const penalty271B = Math.min(turnover*0.005, 150000);  // FA2025 Sec 271B: 0.5% T/O cap ₹1.5L
+        // Up to tax year 2025-26: penalty under earlier Sec 271B, lesser of 0.5% of turnover / receipts and ₹1,50,000.
+        // From tax year 2026-27: fee under Sec 428(c) of the Income-tax Act 2025 (Finance Act 2026), ₹75,000 for a
+        // delay up to one month and ₹1,50,000 thereafter.
+        const penalty271B = isTY ? (delayDays<=0 ? 0 : delayDays<=30 ? 75000 : 150000) : Math.min(turnover*0.005, 150000);
         const dueDate = auditDueDate();
         const now = today();
         const daysLeft = Math.round((dueDate-now)/86400000);
@@ -2338,11 +2369,11 @@
           books44AANote = books44AA?"Books required u/s 44AA(2) (business T/O > ₹2.5L)":"Books not mandatory";
         }
         return {limit,applies,reason,penalty271B,daysLeft,books44AA,books44AANote};
-      },[type,turnover,cashPct,presumptive,totalIncome]);
+      },[type,turnover,cashPct,presumptive,totalIncome,isTY,delayDays]);
       const daysColor = r.daysLeft<30?"var(--danger)":r.daysLeft<60?"var(--warn)":"var(--ok)";
       return (
         <div className="panel">
-          <PanelHead title="Tax Audit · 44AB" em="— applicability" sub="Audit trigger, books-of-account flag, 271B penalty, and Sep-30 countdown." meta="Form 3CA-3CD / 3CB-3CD<br/>Sec 44AB · Sec 44AA · Sec 271B"/>
+          <PanelHead title="Tax Audit · 44AB" em="— applicability" sub={isTY ? "Audit trigger, books-of-account flag, the Sec 428(c) fee for a late audit report (₹75,000 up to one month, ₹1,50,000 after that) and the Sep-30 countdown." : "Audit trigger, books-of-account flag, the earlier Sec 271B penalty (0.5% of turnover, up to ₹1,50,000) and the Sep-30 countdown."} meta={isTY ? "Form 3CA-3CD / 3CB-3CD<br/>Sec 44AB · Sec 44AA · Sec 428(c)" : "Form 3CA-3CD / 3CB-3CD<br/>Sec 44AB · Sec 44AA · Sec 271B"}/>
           <div className="grid-2">
             <div className="form-group">
               <div className="field"><label>Assessee type</label><div className="seg-control">
@@ -2356,6 +2387,7 @@
                 <div className="hint">If aggregate cash ≤ 5%, threshold expands to ₹10 Cr — FA2025 Sec 44AB(a) proviso.</div>
               </div>)}
               <label style={{display:"flex",alignItems:"center",gap:"10px",fontSize:"13px"}}><input type="checkbox" checked={presumptive} onChange={e=>setPresumptive(e.target.checked)}/>Opted out of 44AD/44ADA presumptive scheme</label>
+              {isTY && <NumInput label="Days of delay in furnishing the audit report" value={delayDays} setValue={setDelayDays} suffix="" max={3650} hint="Sec 428(c): ₹75,000 for a delay up to one month (taken here as 30 days), ₹1,50,000 after that"/>}
             </div>
             <div>
               <div className="result">
@@ -2373,7 +2405,7 @@
                 <div className="breakdown">
                   <div className="bd-row"><span className="k">Threshold</span><span className="v">₹{fmt(r.limit)}</span></div>
                   <div className="bd-row"><span className="k">Form</span><span className="v">{r.applies?(type==="business"?"3CB-3CD":"3CB-3CD"):"—"}</span></div>
-                  {r.applies && <div className="bd-row" style={{color:"var(--danger)"}}><span className="k">271B penalty (0.5% × T/O, cap ₹1.5L)</span><span className="v">₹{fmt(r.penalty271B)}</span></div>}
+                  {r.applies && <div className="bd-row" style={{color:"var(--danger)"}}><span className="k">{isTY ? `Sec 428(c) fee if the report is ${delayDays} days late` : "Penalty, earlier Sec 271B (0.5% × T/O, cap ₹1.5L)"}</span><span className="v">₹{fmt(r.penalty271B)}</span></div>}
                 </div>
               </div>
               <div className={`verdict ${r.books44AA?"warn":"ok"}`} style={{marginTop:"12px"}}><div className="ic">{r.books44AA?"!":"✓"}</div><div><b>Books of account (44AA):</b> {r.books44AANote}</div></div>
@@ -3849,18 +3881,25 @@
         const dd = new Date(dueDate);
         const fd = new Date(filingDate);
         const days = Math.max(0,Math.round((fd-dd)/86400000));
-        // Sec 234E: ₹200/day, capped at total TDS amount
+        // Sec 427 (earlier Sec 234E): ₹200/day, capped at total TDS amount
         const fee234E = Math.min(days*200, tdsDeducted);
-        // Sec 271H: ₹10,000-1,00,000 penalty if delay > 1 yr OR incorrect particulars (discretionary)
-        const penalty271H_min = days>365 ? 10000 : 0;
-        const penalty271H_max = days>365 ? 100000 : 0;
-        // Sec 201(1A): interest on delayed payment of TDS @ 1.5% pm (deduct to deposit)
+        // Sec 461 (earlier Sec 271H): ₹10,000 to ₹1,00,000, not levied if TDS, fee and interest are paid and the
+        // statement is filed within one month of the due date (one year for due dates before 1-Apr-2025).
+        const oneMonth = dueDate >= "2025-04-01";
+        // Same date one month (or one year) later, held to the last day of a shorter month (31-Oct → 30-Nov).
+        const graceEnd = new Date(dd), dDay = graceEnd.getDate(); graceEnd.setDate(1);
+        if (oneMonth) graceEnd.setMonth(graceEnd.getMonth()+1); else graceEnd.setFullYear(graceEnd.getFullYear()+1);
+        graceEnd.setDate(Math.min(dDay, new Date(graceEnd.getFullYear(), graceEnd.getMonth()+1, 0).getDate()));
+        const pastGrace = !isNaN(graceEnd) && fd > graceEnd;
+        const penalty271H_min = pastGrace ? 10000 : 0;
+        const penalty271H_max = pastGrace ? 100000 : 0;
+        // Sec 398(3) (earlier Sec 201(1A)): interest on delayed payment of TDS @ 1.5% pm (deduct to deposit)
         const int201 = Math.round(intPaidLate*0.015*intDelayMonths);
-        return {days,fee234E,penalty271H_min,penalty271H_max,int201};
+        return {days,fee234E,penalty271H_min,penalty271H_max,int201,oneMonth};
       },[tdsDeducted,dueDate,filingDate,intPaidLate,intDelayMonths]);
       return (
         <div className="panel">
-          <PanelHead title="TDS Late-Filing" em="— Sec 234E / 271H / 201(1A)" sub="Late-fee, penalty range, and interest on delayed deposit — all in one shot." meta="Sec 234E · Sec 271H · Sec 201(1A)"/>
+          <PanelHead title="TDS Late-Filing" em="— Sec 427 / 461 / 398" sub="Late fee for a TDS statement filed after the due date (Sec 427, earlier 234E), the penalty range (Sec 461, earlier 271H) and interest on TDS deposited late (Sec 398(3), earlier 201(1A))." meta="Income-tax Act 2025<br/>Sec 427 · Sec 461 · Sec 398(3)"/>
           <div className="grid-2">
             <div className="form-group">
               <NumInput label="Total TDS deducted (this return)" value={tdsDeducted} setValue={setTdsDeducted}/>
@@ -3875,12 +3914,12 @@
                 <div className="big"><span className="cur">₹</span>{fmt(r.fee234E+r.int201+r.penalty271H_min)}</div>
                 <div className="sub">{r.days} days late · min liability shown · max could be ₹{fmt(r.fee234E+r.int201+r.penalty271H_max)}</div>
                 <div className="breakdown">
-                  <div className="bd-row"><span className="k">234E late fee (₹200/day × {r.days}d, cap = TDS)</span><span className="v">₹{fmt(r.fee234E)}</span></div>
-                  <div className="bd-row"><span className="k">201(1A) interest @ 1.5%/mo × {intDelayMonths}</span><span className="v">₹{fmt(r.int201)}</span></div>
-                  <div className="bd-row"><span className="k">271H penalty (if &gt; 1 yr)</span><span className="v">₹{fmt(r.penalty271H_min)} – ₹{fmt(r.penalty271H_max)}</span></div>
+                  <div className="bd-row"><span className="k">Sec 427 late fee (₹200/day × {r.days}d, cap = TDS)</span><span className="v">₹{fmt(r.fee234E)}</span></div>
+                  <div className="bd-row"><span className="k">Sec 398(3) interest @ 1.5%/mo × {intDelayMonths}</span><span className="v">₹{fmt(r.int201)}</span></div>
+                  <div className="bd-row"><span className="k">Sec 461 penalty (filed more than {r.oneMonth?"one month":"one year"} late)</span><span className="v">₹{fmt(r.penalty271H_min)} – ₹{fmt(r.penalty271H_max)}</span></div>
                 </div>
               </div>
-              <div className="verdict warn"><div className="ic">!</div><div>234E fee cannot be waived. 271H penalty may be dropped if return filed within 1 year and fee + interest are paid. Pay self-assessment via Challan ITNS 281 before filing the revised TDS return.</div></div>
+              <div className="verdict warn"><div className="ic">!</div><div>The Sec 427 fee is payable before the statement is filed. The Sec 461 penalty is not levied if the TDS, fee and interest are paid and the statement is filed within one month of the due date (one year for statements due before 1-Apr-2025, under the earlier Sec 271H). Pay the fee and interest through Challan ITNS 281 before filing.</div></div>
             </div>
           </div>
         </div>
@@ -5109,7 +5148,7 @@
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 80TTA / 80TTB" em="— savings & FD interest deduction" sub="Sec 80TTA: ₹10,000 deduction for non-seniors on SB + post office savings interest only (FD/RD not covered). Sec 80TTB: ₹50,000 deduction for senior citizens (60+) covering SB + FD + RD + post office. Old regime only." meta={`FY ${currentFY()}<br/>Sec 80TTA · Sec 80TTB`}/>
+          <PanelHead title="Sec 80TTA / 80TTB" em="— savings & FD interest deduction" sub="Sec 153 of the Income-tax Act 2025 (earlier 80TTA and 80TTB): ₹10,000 deduction for individuals below 60 and HUFs on savings account interest with banks, co-operative banks and post offices (FD/RD not covered). ₹50,000 for resident senior citizens (60+) covering savings, FD, RD and post office deposit interest. Old regime only." meta={`FY ${currentFY()}<br/>Sec 153 (earlier 80TTA · 80TTB)`}/>
           <div className="grid-2col">
             <div>
               <div className="field">
@@ -5829,7 +5868,11 @@
           section = "Sec 115BB"; name = "Card game / TV game show"; base = grossWinnings; rate = 0.30; threshold = 10000;
         }
         const tax = Math.round(base * rate);
-        const surcharge = base > 5000000 ? Math.round(tax * 0.10) : 0;
+        // Surcharge follows the band of total income (winnings + other income): 10% above ₹50L, 15% above ₹1Cr,
+        // 25% above ₹2Cr (the new-regime cap; 37% above ₹5Cr applies only under the old regime). Marginal relief ignored.
+        const totalInc = base + otherIncome;
+        const scRate = totalInc > 20000000 ? 0.25 : totalInc > 10000000 ? 0.15 : totalInc > 5000000 ? 0.10 : 0;
+        const surcharge = Math.round(tax * scRate);
         const cess = Math.round((tax + surcharge) * 0.04);
         const totalTaxOnWin = tax + surcharge + cess;
         const netDue = Math.max(0, totalTaxOnWin - tdsDeducted);
@@ -5847,7 +5890,7 @@
 
       return (
         <div className="panel">
-          <PanelHead title="Lottery / Online Gaming Tax" em="— Sec 115BB / Sec 115BBJ flat 30%" sub="Winnings from lottery, crossword, gambling, horse racing, card games and TV game shows are taxed at a flat 30% u/s Sec 115BB. From FY 2023-24, Sec 115BBJ specifically governs online gaming with a 30% rate on 'net winnings' (withdrawals minus deposits) — no ₹10,000 threshold like Sec 194B/BB." meta={`FY ${currentFY()}<br/>Sec 115BB · Sec 115BBJ`}/>
+          <PanelHead title="Lottery / Online Gaming Tax" em="— Sec 194 table · flat 30%" sub="Winnings from lottery, crossword, gambling, horse racing, card games and TV game shows are taxed at a flat 30% (Sec 194(1) Table serial number 1 of the Income-tax Act 2025, earlier Sec 115BB). Net winnings from online games are taxed at 30% under serial number 5 (earlier Sec 115BBJ, from FY 2023-24). The ₹10,000 limit is only for TDS, not for the tax." meta={`FY ${currentFY()}<br/>Sec 194 (earlier 115BB · 115BBJ)`}/>
           <div className="grid-2col">
             <div>
               <div className="field">
@@ -5870,7 +5913,7 @@
                 <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>◆ Tax on winnings · {result.section}</div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Taxable {winType === "online-game" ? "net winnings" : "winnings"}</span><b>₹{fmt(result.base)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Tax @ 30%</span><b>₹{fmt(result.tax)}</b></div>
-                {result.surcharge > 0 && <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Surcharge</span><b>₹{fmt(result.surcharge)}</b></div>}
+                {result.surcharge > 0 && <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Surcharge (on total income band)</span><b>₹{fmt(result.surcharge)}</b></div>}
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Cess 4%</span><b>₹{fmt(result.cess)}</b></div>
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"10px",display:"flex",justifyContent:"space-between",fontSize:"15px"}}><span style={{fontWeight:700}}>Total tax on winnings</span><b style={{fontFamily:"var(--mono)",color:"var(--gold,#FFB400)"}}>₹{fmt(result.totalTaxOnWin)}</b></div>
               </div>
@@ -5883,7 +5926,7 @@
               </div>
               <div className="verdict ok"><div className="ic">⚠</div><div><b>No basic exemption applies</b> — flat 30% from rupee one. Salary up to ₹4L is exempt under new regime, but ₹1 of lottery winning incurs 31.2% tax (30% + 4% cess).</div></div>
               <div className="verdict" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>No deductions, no setoff</b> — losses from gambling/online games cannot reduce winnings. Cannot claim Sec 80C, Sec 80D against these. Cost of tickets/entry-fees not deductible.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Sec 194BA online gaming:</b> platform deducts 30% TDS on every withdrawal post FY 2023-24. Reconcile against 26AS / AIS. Report in Schedule OS of ITR-1/2/3.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>TDS on online games</b> (Sec 393(3) serial number 2, earlier Sec 194BA): the platform deducts 30% on the net winnings in each withdrawal and on the net winnings left in the account at the year end. Reconcile with the annual tax statement before filing.</div></div>
             </div>
           </div>
         </div>
@@ -6194,11 +6237,11 @@
           <PanelHead title="Customs Duty" em="— BCD + SWS + IGST stack" sub="Import duty cascades: Basic Customs Duty on assessable value → Social Welfare Surcharge 10% on (BCD + AIDC) → IGST on the entire stack. Anti-dumping (ADV) and Agriculture Infra Cess (AIDC) apply on specific HSN codes. IGST is refundable as ITC by registered importers." meta={`Customs Act 1962<br/>BCD · SWS · IGST`}/>
           <div className="grid-2col">
             <div>
-              <NumInput label="Assessable Value (CIF + 1% landing)" value={assessableValue} setValue={setAssessableValue} hint="CIF value × 1.01 (1% landing charge addition)"/>
+              <NumInput label="Assessable value (CIF)" value={assessableValue} setValue={setAssessableValue} hint="Transaction value plus freight, loading, unloading, handling and insurance to the place of importation (rule 10(2), Customs Valuation Rules 2007; the 1% landing charge was dropped from 26-Sep-2017)"/>
               <NumInput label="BCD rate (%)" value={bcdRate} setValue={setBcdRate} suffix="%" hint="HSN-specific — most goods 5-20%"/>
               <NumInput label="SWS rate (%)" value={swsRate} setValue={setSwsRate} suffix="%" hint="Default 10% on (BCD + AIDC)"/>
               <NumInput label="IGST rate (%)" value={igstRate} setValue={setIgstRate} suffix="%" hint="0/5/12/18/28 based on HSN"/>
-              <NumInput label="Agri Infra Cess — AIDC (%)" value={agriCess} setValue={setAgriCess} suffix="%" hint="On select HSN (gold 5%, alcohol 100%)"/>
+              <NumInput label="Agri Infra Cess — AIDC (%)" value={agriCess} setValue={setAgriCess} suffix="%" hint="Only on notified goods, at the notified rate"/>
               <NumInput label="Anti-dumping duty (%)" value={antiDumping} setValue={setAntiDumping} suffix="%" hint="Country-specific, time-bound"/>
             </div>
             <div>
@@ -6215,8 +6258,8 @@
                 <div style={{fontSize:"11.5px",color:"var(--fg-dim)",marginTop:"4px"}}>Effective rate: {fmt2(result.effectiveRate)}% of AV · Landed cost: ₹{fmt(assessableValue + result.total)}</div>
               </div>
               <div className="verdict ok"><div className="ic">✓</div><div><b>IGST is creditable</b> — registered importers can claim full ITC against output GST. Practical incidence is only BCD + SWS + AIDC + ADV.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>FTAs reduce BCD:</b> India has FTAs with ASEAN, SAFTA, Japan, Korea, UAE, Australia, MERCOSUR, etc. Claim concessional rate with Certificate of Origin (Form A / RCEP) at port of entry.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Bill of Entry:</b> file via ICEGATE within 24 hours of arrival. RMS may route to "facilitation" (no exam) or "examination". Pay via NEFT/RTGS to ICEGATE e-payment gateway.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Trade agreements reduce BCD:</b> goods from a country with which India has a trade agreement (for example ASEAN, Japan, Korea, UAE or Australia) may get a concessional rate, claimed with the certificate of origin under that agreement at the time of import.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Bill of entry:</b> filed electronically on ICEGATE within the time set by section 46(3) of the Customs Act; it can be filed before the goods arrive, and late filing attracts charges. Duty is paid through the ICEGATE e-payment gateway.</div></div>
             </div>
           </div>
         </div>
@@ -8763,6 +8806,7 @@
       const [investorType, setInvestorType] = useToolState("sgb.itype", "individual");
       const [slab, setSlab] = useToolState("sgb.slab", 30);
       const [primary, setPrimary] = useToolState("sgb.primary", true);
+      const [origIssue, setOrigIssue] = useToolState("sgb.orig", 5000);
       const { y } = useYear();
 
       const result = useMemo(() => {
@@ -8770,49 +8814,51 @@
         const proceeds = grams * currentPrice;
         const gain = proceeds - cost;
         const tenureYrs = holdMonths / 12;
-        const coupon = primary ? cost * 0.025 * tenureYrs : 0; // 2.5% p.a. paid semi-annually, only primary subscribers earn coupon
-        const annualCoupon = primary ? cost * 0.025 : 0;
+        // 2.5% a year on the initial investment (grams × original issue value), paid half-yearly to whoever holds the bond (RBI FAQ).
+        const couponBase = grams * (primary ? issuePrice : origIssue);
+        const coupon = couponBase * 0.025 * tenureYrs;
+        const annualCoupon = couponBase * 0.025;
         const couponTax = Math.round(annualCoupon * slab / 100);
         let capGainTax = 0, mode = "", note = "";
-        // FA2026 narrowed the maturity exemption to the ORIGINAL subscriber who bought at
-        // the RBI issue price and held to maturity. Someone who picked the bond up in the
-        // secondary market no longer walks away tax-free on redemption.
+        // The exemption on redemption is for an individual only (earlier Sec 47(viic); Sec 70(1)(x) of the Income-tax Act 2025).
+        // From TY 2026-27 the Finance Act 2026 confines it to an individual who subscribed at the original issue and held
+        // the bond till maturity, so a bond bought on the exchange, or redeemed early, is taxed as LTCG.
         const lostForSecondary = !y.sgbSecondaryExempt && !primary;
-        if (exitMode === "maturity" && lostForSecondary && (investorType === "individual" || investorType === "huf")) {
-          capGainTax = Math.round(gain * 0.125);
+        // Listed bond: long-term after 12 months (12.5%), short-term at slab otherwise.
+        const cgTax = () => holdMonths > 12 ? Math.round(gain * 0.125) : Math.round(gain * slab / 100);
+        if (exitMode === "maturity" && lostForSecondary && investorType === "individual") {
+          capGainTax = cgTax();
           mode = "Redemption LTCG 12.5% — secondary buyer";
-          note = `${y.fa}: the Sec 48 exemption on redemption is confined to the original subscriber holding till maturity. Bonds bought in the secondary market are taxed as LTCG.`;
+          note = `${y.fa}: the exemption on redemption is confined to the original subscriber holding till maturity. Bonds bought in the secondary market are taxed as LTCG.`;
         } else if (exitMode === "maturity" && investorType === "individual") {
-          mode = "Tax-free redemption (individual)"; note = "Sec 47(viic) + proviso to Sec 48: redemption gain fully exempt for individual.";
-        } else if (exitMode === "maturity" && investorType === "huf") {
-          mode = "Tax-free redemption (HUF)"; note = "Same proviso to Sec 48 extends to HUF.";
-        } else if (exitMode === "maturity" && (investorType === "trust" || investorType === "company")) {
-          // Other investors: LTCG with indexation (or per Sec 112)
-          capGainTax = Math.round(gain * 0.125); mode = "LTCG 12.5% (corporate/trust)"; note = "Only individual & HUF qualify for the Sec 48 exemption.";
+          mode = "Tax-free redemption (individual)"; note = y.sgbSecondaryExempt ? "Earlier Sec 47(viic): redemption of the bond by an individual is not a transfer, so the gain is exempt." : "Sec 70(1)(x): redemption at maturity by an individual who subscribed at the original issue is exempt.";
+        } else if (exitMode === "maturity") {
+          capGainTax = cgTax(); mode = holdMonths > 12 ? "LTCG 12.5% (HUF / trust / company)" : "STCG @ slab (HUF / trust / company)"; note = "The redemption exemption is only for an individual. Other holders pay tax on the gain as long-term capital gain.";
         } else if (exitMode === "secondary") {
           if (holdMonths > 12) { capGainTax = Math.round(gain * 0.125); mode = "Secondary LTCG 12.5%"; note = "Listed SGB sold after 12 months — Budget 2024 rate, no indexation."; }
           else { capGainTax = Math.round(gain * slab / 100); mode = "Secondary STCG @ slab"; note = "Listed SGB sold within 12 months — STCG at slab."; }
         } else if (exitMode === "earlyrbi") {
-          // Pre-mature redemption to RBI after year 5 (on interest dates): for individuals — still Sec 48 exemption
-          if (lostForSecondary && (investorType === "individual" || investorType === "huf")) { capGainTax = Math.round(gain * 0.125); mode = "Early-redemption LTCG 12.5% — secondary buyer"; note = `${y.fa}: exemption restricted to the original subscriber.`; }
-          else if (investorType === "individual" || investorType === "huf") { mode = "Tax-free early-redemption to RBI (individual/HUF)"; note = "Pre-mature redemption to RBI ≥ year 5 on coupon dates also qualifies for Sec 48 exemption."; }
-          else { capGainTax = Math.round(gain * 0.125); mode = "Early-redemption LTCG 12.5% (others)"; note = ""; }
+          // Premature redemption to RBI after year 5 (on interest dates). Exempt for an individual under the earlier law;
+          // from TY 2026-27 the exemption needs the bond to be held till maturity, so early redemption is taxed.
+          if (investorType === "individual" && y.sgbSecondaryExempt) { mode = "Tax-free early redemption to RBI (individual)"; note = "Earlier Sec 47(viic): premature redemption to RBI from year 5 on interest dates is also a redemption, so the gain is exempt for an individual."; }
+          else if (investorType === "individual") { capGainTax = cgTax(); mode = "Early-redemption LTCG 12.5%"; note = `${y.fa}: the exemption needs the bond to be held from the original issue till maturity, so early redemption is taxed as LTCG.`; }
+          else { capGainTax = cgTax(); mode = "Early-redemption LTCG 12.5% (others)"; note = "The redemption exemption is only for an individual."; }
         }
         const cess = Math.round(capGainTax * 0.04);
         const totalCapTax = capGainTax + cess;
         return { cost, proceeds, gain, coupon, annualCoupon, couponTax, mode, note, capGainTax, cess, totalCapTax };
-      }, [grams, issuePrice, currentPrice, holdMonths, exitMode, investorType, slab, primary, y]);
+      }, [grams, issuePrice, currentPrice, holdMonths, exitMode, investorType, slab, primary, origIssue, y]);
 
       return (
         <div className="panel">
           <PanelHead title="SGB · Sovereign Gold Bond" em={`— 2.5% coupon · ${y.label}`} sub={y.sgbSecondaryExempt
-            ? "RBI-issued, 8-year tenure, semi-annual 2.5% coupon (taxable as Other Sources). Individuals & HUFs get a Sec 48-proviso exemption on capital gains at maturity OR pre-mature redemption to RBI. Secondary-market sale is taxable as regular capital gains."
-            : `RBI-issued, 8-year tenure, semi-annual 2.5% coupon (taxable as Other Sources). Under the ${y.fa} the Sec 48-proviso exemption is confined to the original subscriber who bought at the RBI issue price and holds till maturity — secondary-market buyers are taxed as LTCG on redemption.`} meta={`Sec 47(viic) · Sec 48 proviso<br/>tenure 8 yrs · exit @ 5+`}/>
+            ? "RBI-issued, 8-year tenure, semi-annual 2.5% coupon (taxable as Other Sources). Under earlier Sec 47(viic), an individual pays no capital gains tax on redemption at maturity or on premature redemption to RBI. Sale on the exchange, and redemption by an HUF, trust or company, is taxed as capital gains."
+            : `RBI-issued, 8-year tenure, semi-annual 2.5% coupon (taxable as Other Sources). Under Sec 70(1)(x) as amended by the ${y.fa}, the exemption is only for an individual who subscribed at the original issue and holds till maturity. Bonds bought on the exchange, early redemption and sale are taxed as capital gains.`} meta={y.sgbSecondaryExempt ? `Sec 47(viic)<br/>tenure 8 yrs · exit @ 5+` : `Sec 70(1)(x) (earlier 47(viic))<br/>tenure 8 yrs · exit @ 5+`}/>
           <div className="grid-2col">
             <div>
               <NumInput label="Grams of gold" value={grams} setValue={setGrams} suffix="g" max={20000}/>
-              <NumInput label="Issue / purchase price (per g)" value={issuePrice} setValue={setIssuePrice}/>
-              <NumInput label="Current / sale price (per g)" value={currentPrice} setValue={setCurrentPrice} hint="At redemption or sale"/>
+              <NumInput label="Issue / purchase value (per g)" value={issuePrice} setValue={setIssuePrice}/>
+              <NumInput label="Redemption / sale value (per g)" value={currentPrice} setValue={setCurrentPrice} hint="At redemption or sale"/>
               <NumInput label="Holding (months)" value={holdMonths} setValue={setHoldMonths} suffix="" max={120}/>
               <div className="field">
                 <label>Investor</label>
@@ -8838,6 +8884,7 @@
                   <button className={!primary?"active":""} onClick={()=>setPrimary(false)}>No — secondary</button>
                 </div>
               </div>
+              {!primary && <NumInput label="Original issue value (per g)" value={origIssue} setValue={setOrigIssue} hint="Interest is 2.5% a year of the original issue value, not your purchase cost"/>}
               <NumInput label="Marginal tax slab %" value={slab} setValue={setSlab} suffix="" max={42}/>
             </div>
             <div>
@@ -8854,7 +8901,7 @@
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Annual coupon tax @ {slab}%</span><b style={{color:"var(--danger,#C0392B)"}}>₹{fmt(result.couponTax)}</b></div>
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"6px",display:"flex",justifyContent:"space-between",fontSize:"14px"}}><span style={{fontWeight:700}}>Capital gain tax (this event)</span><b style={{fontFamily:"var(--mono)",color:result.totalCapTax===0?"var(--ok,#16a34a)":"var(--gold,#FFB400)"}}>₹{fmt(result.totalCapTax)}</b></div>
               </div>
-              <div className="verdict ok"><div className="ic">✓</div><div><b>Three-way tax edge for individuals:</b> 2.5% coupon + redemption capital gain (tax-free at maturity) + ₹50/g discount on primary online subscription. Often a better gold play than physical bullion or ETF.</div></div>
+              <div className="verdict ok"><div className="ic">✓</div><div><b>For individuals:</b> the 2.5% interest is taxable, but the gain on redemption at maturity is exempt for an individual who holds the bond{y.sgbSecondaryExempt ? "" : " from the original issue"} till maturity.</div></div>
               <div className="verdict warn" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>Coupon is fully taxable</b> at slab rate as "Income from Other Sources" — no Sec 80TTA/TTB shelter. Receive coupon twice a year.</div></div>
               <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>No new tranches since Feb-2024</b> — Govt has paused fresh SGB issuances. Existing bonds remain listed on BSE/NSE and tradeable secondary.</div></div>
             </div>
@@ -13606,7 +13653,7 @@
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 87A Rebate" em={`— ${lakh(newLim)} new / ${lakh(oldLim)} old`} sub={`Resident-individual rebate against income-tax for ${y.label} (${y.fa}): under the new regime, a rebate of up to ₹${fmt(newMax)} if taxable income ≤ ${lakh(newLim)}, with marginal relief just above it. Old regime: ₹${fmt(oldMax)} if taxable income ≤ ${lakh(oldLim)}.`} meta={`Sec 87A · FA 2025<br/>₹12L new · ₹5L old`}/>
+          <PanelHead title="Sec 87A Rebate" em={`— ${lakh(newLim)} new / ${lakh(oldLim)} old`} sub={`Resident-individual rebate against income-tax for ${y.label} (${y.fa}): under the new regime, a rebate of up to ₹${fmt(newMax)} if taxable income ≤ ${lakh(newLim)}, with marginal relief just above it. Old regime: ₹${fmt(oldMax)} if taxable income ≤ ${lakh(oldLim)}.`} meta={y.kind === "TY" ? `Sec 156 (earlier 87A)<br/>₹12L new · ₹5L old` : `Sec 87A · ${y.faShort}<br/>${lakh(newLim)} new · ${lakh(oldLim)} old`}/>
           <div className="grid-2col">
             <div>
               <NumInput label="Total taxable income" value={income} setValue={setIncome}/>

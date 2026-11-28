@@ -1502,12 +1502,12 @@
   "audit": {
     "h1": "Tax audit applicability checker, Section 44AB",
     "title": "Section 44AB tax audit checker",
-    "description": "Check whether a tax audit is required, the related penalty, and the deadline for the audit report. Uses the figures you enter.",
-    "summary": "This tool checks whether a tax audit is required based on turnover, receipts and the manner of business, and shows the penalty and the due date. It is used by businesses and professionals with significant turnover. You need to enter the turnover or gross receipts, the cash share and the presumptive scheme details, and the result shows whether an audit applies, the penalty for default and the due date.",
+    "description": "Check whether a tax audit is required, the fee or penalty for a late audit report, and the deadline for the report. Uses the figures you enter.",
+    "summary": "This tool checks whether a tax audit is required based on turnover, receipts and the manner of business, and shows the penalty and the due date. It is used by businesses and professionals with significant turnover. You need to enter the turnover or gross receipts, the cash share and the presumptive scheme details, and the result shows whether an audit applies, the fee or penalty for a late report and the due date.",
     "steps": [
       "Enter the turnover or gross receipts, the cash share and the presumptive scheme details.",
       "Choose the type of assessee and the scheme opted to match your situation.",
-      "Read whether an audit applies, the penalty for default and the due date in the result."
+      "Read whether an audit applies, the fee or penalty for a late report and the due date in the result."
     ],
     "note": "The limit depends on the cash share; confirm the facts with the audit provisions."
   },

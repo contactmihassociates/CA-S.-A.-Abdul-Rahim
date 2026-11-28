@@ -1,5 +1,5 @@
 {
- "app": "/toolkit/app.ed439bab55c7.js",
+ "app": "/toolkit/app.90027a37206e.js",
  "css": "/toolkit/toolkit.78efe9c2bf23.css",
  "categories": [
   {
@@ -802,8 +802,8 @@
    "cat": "tax",
    "catLabel": "Direct Tax",
    "title": "Lottery / Online Gaming Tax",
-   "em": "Sec 115BB / Sec 115BBJ flat 30%",
-   "sub": "Winnings from lottery, crossword, gambling, horse racing, card games and TV game shows are taxed at a flat 30% u/s Sec 115BB. From FY 2023-24, Sec 115BBJ specifically governs online gaming with a 30% rate on 'net winnings' (withdrawals minus deposits) — no Rs 10,000 threshold like Sec 194B/BB."
+   "em": "Sec 194 table · flat 30%",
+   "sub": "Winnings from lottery, crossword, gambling, horse racing, card games and TV game shows are taxed at a flat 30% (Sec 194(1) Table serial number 1 of the Income-tax Act 2025, earlier Sec 115BB). Net winnings from online games are taxed at 30% under serial number 5 (earlier Sec 115BBJ, from FY 2023-24). The Rs 10,000 limit is only for TDS, not for the tax."
   },
   {
    "key": "gstcomp",
@@ -902,7 +902,7 @@
    "catLabel": "Direct Tax",
    "title": "Sec 80TTA / 80TTB",
    "em": "savings & FD interest deduction",
-   "sub": "Sec 80TTA: Rs 10,000 deduction for non-seniors on SB + post office savings interest only (FD/RD not covered). Sec 80TTB: Rs 50,000 deduction for senior citizens (60+) covering SB + FD + RD + post office. Old regime only."
+   "sub": "Sec 153 of the Income-tax Act 2025 (earlier 80TTA and 80TTB): Rs 10,000 deduction for individuals below 60 and HUFs on savings account interest with banks, co-operative banks and post offices (FD/RD not covered). Rs 50,000 for resident senior citizens (60+) covering savings, FD, RD and post office deposit interest. Old regime only."
   },
   {
    "key": "equalisation",
@@ -1153,8 +1153,8 @@
    "cat": "tds",
    "catLabel": "TDS / TCS",
    "title": "TDS Late-Filing",
-   "em": "Sec 234E / 271H / 201(1A)",
-   "sub": "Late-fee, penalty range, and interest on delayed deposit — all in one shot."
+   "em": "Sec 427 / 461 / 398",
+   "sub": "Late fee for a TDS statement filed after the due date (Sec 427, earlier 234E), the penalty range (Sec 461, earlier 271H) and interest on TDS deposited late (Sec 398(3), earlier 201(1A))."
   },
   {
    "key": "sec192",
@@ -1343,7 +1343,7 @@
    "catLabel": "Compliance",
    "title": "Tax Audit · 44AB",
    "em": "applicability",
-   "sub": "Audit trigger, books-of-account flag, 271B penalty, and Sep-30 countdown."
+   "sub": ""
   },
   {
    "key": "presumptive",
