@@ -2860,8 +2860,8 @@
       const [sector, setSector] = useToolState("msme.sec","manuf");
       const [investment, setInvestment] = useToolState("msme.inv",5000000);
       const [turnover, setTurnover] = useToolState("msme.to",20000000);
-      // RBI repo rate — editable (default current rate, user can update if RBI revises it)
-      const [rbiRate, setRbiRate] = useToolState("msme.rbi", 6.5);
+      // RBI bank rate (MSMED Act s.16) — editable; 5.75% as shown on rbi.org.in in November 2026
+      const [rbiRate, setRbiRate] = useToolState("msme.bankrate", 5.75);
       // Sec 43B(h) tracker
       const [invoices, setInvoices] = useToolState("msme.inv43",[{desc:"Invoice #1",amt:500000,invDate:"2025-10-01",payDate:"",isMSE:true,hasAgreement:false}]);
       const [taxRate, setTaxRate] = useToolState("msme.tr",30);
@@ -2883,10 +2883,17 @@
         const invD = new Date(iv.invDate);
         const days = Math.max(0,Math.round((payD-invD)/86400000));
         const breach = days>limit;
-        // MSMED Sec 16: interest @ 3 × RBI bank rate (compound, monthly rests not required — simple)
-        const rate3x = rbiRate*3;
-        const interest = breach?Math.round(iv.amt*(rate3x/100)*(days-limit)/365):0;
-        const disallowance = breach?iv.amt:0;
+        // MSMED Act s.16: compound interest with monthly rests at three times the RBI bank rate,
+        // from the day after the due date to the date of payment (part month on a pro rata basis)
+        const monthlyRate = (3 * Math.max(0, Number(rbiRate) || 0)) / 100 / 12;
+        const monthsOverdue = Math.max(0, days - limit) * 12 / 365;
+        const interest = breach?Math.round(iv.amt*(Math.pow(1 + monthlyRate, monthsOverdue) - 1)):0;
+        // Sec 43B(h): a late payment made within the same financial year is still allowed in that year;
+        // the amount is disallowed only if it remains unpaid at 31 March, and is allowed when paid
+        const fyEndYear = invD.getMonth() >= 3 ? invD.getFullYear() + 1 : invD.getFullYear();
+        const fyEnd = new Date(fyEndYear, 2, 31, 23, 59, 59);
+        const paidWithinFY = !!iv.payDate && payD <= fyEnd;
+        const disallowance = (breach && !paidWithinFY)?iv.amt:0;
         return {...iv,days,limit,breach,interest,disallowance};
       }),[invoices,rbiRate]);
       const totalDisallow = inv43Results.reduce((s,x)=>s+(x.disallowance||0),0);
@@ -2928,17 +2935,17 @@
           {tab==="sec43" && (
             <div>
               <div style={{fontSize:"12px",color:"var(--fg-soft)",marginBottom:"10px"}}>
-                Sec 43B(h): amounts payable to Micro/Small suppliers must be paid within 15 days (no agreement) or 45 days (written agreement) — else disallowed in the year of payment. MSMED Sec 16: interest @ 3× RBI bank rate ({(rbiRate*3).toFixed(1)}% = 3×{rbiRate}%) on breach.
+                Sec 43B(h): amounts payable to Micro/Small suppliers must be paid within 15 days (no agreement) or the agreed period, not more than 45 days (written agreement), counted from the date of acceptance (or deemed acceptance) of the goods or services. A late amount still unpaid at the end of the financial year is disallowed in that year and allowed in the year of actual payment. MSMED Sec 16: compound interest with monthly rests at three times the RBI bank rate ({(rbiRate*3).toFixed(2)}% = 3×{rbiRate}%) on breach.
               </div>
               <div style={{display:"flex",alignItems:"center",gap:"10px",marginBottom:"14px",padding:"10px 14px",background:"var(--bg-card,oklch(0.18 0.02 250 / 0.4))",border:"1px solid var(--line-soft)",borderRadius:"10px"}}>
-                <label style={{fontFamily:"var(--mono)",fontSize:"10px",letterSpacing:"0.12em",textTransform:"uppercase",color:"var(--fg-soft)"}}>RBI repo rate (%)</label>
+                <label style={{fontFamily:"var(--mono)",fontSize:"10px",letterSpacing:"0.12em",textTransform:"uppercase",color:"var(--fg-soft)"}}>RBI bank rate (%)</label>
                 <input type="number" step="0.05" min="0" max="20" value={rbiRate} onChange={e=>setRbiRate(clampNum(parseFloat(e.target.value)||0,0,20))} style={{width:"80px",padding:"6px 10px",borderRadius:"6px",background:"var(--bg-input,oklch(0.18 0.02 250 / 0.7))",border:"1px solid var(--line-soft)",color:"var(--fg)",fontFamily:"var(--mono)",fontSize:"13px"}}/>
-                <span style={{fontSize:"11px",color:"var(--fg-soft)"}}>Update if RBI revises — penalty interest = 3× this rate.</span>
+                <span style={{fontSize:"11px",color:"var(--fg-soft)"}}>5.75% as shown on rbi.org.in in November 2026; use the rate in force for the period of delay. Interest = 3× this rate, monthly rests.</span>
               </div>
               <div style={{overflowX:"auto"}}>
                 <table style={{width:"100%",borderCollapse:"collapse",fontSize:"12px"}}>
                   <thead><tr style={{background:"var(--bg-card)"}}>
-                    {["Description","Amount","Invoice Date","Payment Date","MSE?","Agreement?","Days","Limit","Breach","Interest","Disallow"].map(h=>(
+                    {["Description","Amount","Acceptance Date","Payment Date","MSE?","Agreement?","Days","Limit","Breach","Interest","Disallow"].map(h=>(
                       <th key={h} style={{padding:"6px 8px",textAlign:"left",borderBottom:"1px solid var(--border)",whiteSpace:"nowrap"}}>{h}</th>
                     ))}
                     <th style={{padding:"6px 8px"}}>✕</th>
@@ -4105,9 +4112,12 @@
       const { y } = useYear();
       const r = useMemo(() => {
         // MAT on book profit (companies); AMT @ 18.5% on adjusted total income (LLPs / firms).
-        // FA2026 cut MAT to 14% and made it a FINAL tax — no fresh credit arises from
-        // TY 2026-27 onward, and set-off of credit already accumulated is capped at 25%
-        // of the year's tax liability. Under AY 2026-27 the old 15% + full-credit rules apply.
+        // Income-tax Act 2025 s.206 as amended by FA2026: MAT @ 14% is a FINAL tax, so no fresh
+        // credit arises from TY 2026-27. Credit accumulated under s.115JAA of the earlier law can be
+        // set off only by a domestic company that opts for the concessional regime (s.200 / s.201),
+        // up to 25% of the tax payable for the year, or by a foreign company up to normal tax less MAT.
+        // A company continuing under the normal provisions cannot use it. AMT credit continues.
+        // Under AY 2026-27 the old 15% + full-credit rules apply.
         const rate = entity === "company" ? y.mat : 0.185;
         const matTax = bookProfit * rate;
         const cessRate = 0.04;
@@ -4118,26 +4128,28 @@
         // A final tax generates no carry-forward credit.
         const isFinal = entity === "company" && y.matFinal;
         const matCredit = isFinal ? 0 : rawCredit;
-        const setOffCap = y.matCreditCap ? applicable * y.matCreditCap : null;
-        return { rate, matTax, matWithCess, normalWithCess, applicable, matCredit, isFinal, setOffCap };
+        const showSetOffRule = entity === "company" && !!y.matCreditCap;
+        return { rate, matTax, matWithCess, normalWithCess, applicable, matCredit, isFinal, showSetOffRule };
       }, [entity, bookProfit, normalTax, y]);
       return (
         <div className="panel">
           <PanelHead title="MAT / AMT" em={`— minimum tax · ${y.label}`} sub={entity==="company" && y.matFinal
-            ? `Companies pay MAT @ ${(y.mat*100).toFixed(0)}% of book profit if normal tax is lower. Under the ${y.fa} MAT is a final tax — no fresh credit arises, and set-off of credit already accumulated is capped at 25% of the year's liability. LLPs/firms pay AMT @ 18.5%.`
-            : `Companies pay MAT @ ${(y.mat*100).toFixed(0)}% if normal tax is lower. LLPs/firms pay AMT @ 18.5%. Difference allowed as carry-forward credit for 15 ${y.kind}s.`} meta="Sec 115JB · Sec 115JC"/>
+            ? `Companies pay MAT @ ${(y.mat*100).toFixed(0)}% of book profit if normal tax is lower. Under the ${y.fa} MAT is a final tax: no fresh credit arises. Credit accumulated under the earlier law can be set off only by a domestic company that opts for the concessional regime (up to 25% of the tax payable for the year) or by a foreign company. LLPs/firms pay AMT @ 18.5%.`
+            : (y.matFinal
+              ? `Companies pay MAT @ ${(y.mat*100).toFixed(0)}% if normal tax is lower; under the ${y.fa} it is a final tax with no fresh credit. LLPs/firms pay AMT @ 18.5%, and AMT paid over normal tax is allowed as carry-forward credit for 15 ${y.kind}s.`
+              : `Companies pay MAT @ ${(y.mat*100).toFixed(0)}% if normal tax is lower. LLPs/firms pay AMT @ 18.5%. Difference allowed as carry-forward credit for 15 ${y.kind}s.`)} meta={y.kind==="TY" ? "Sec 206 (earlier 115JB / 115JC)" : "Sec 115JB · Sec 115JC"}/>
           <div className="grid-2">
             <div className="form-group">
               <div className="field"><label>Entity</label><div className="seg-control">
                 <button className={entity==="company"?"active":""} onClick={()=>setEntity("company")}>Company · MAT {(y.mat*100).toFixed(0)}%</button>
                 <button className={entity==="llp"?"active":""} onClick={()=>setEntity("llp")}>LLP / Firm · AMT 18.5%</button>
               </div></div>
-              <NumInput label={entity==="company"?"Book profit (Sec 115JB)":"Adjusted total income"} value={bookProfit} setValue={setBookProfit}/>
+              <NumInput label={entity==="company"?(y.kind==="TY"?"Book profit (Sec 206, earlier 115JB)":"Book profit (Sec 115JB)"):"Adjusted total income"} value={bookProfit} setValue={setBookProfit}/>
               <NumInput label="Normal tax (after deductions)" value={normalTax} setValue={setNormalTax}/>
               <div className="verdict"><div className="ic">i</div><div>MAT/AMT only triggers if normal tax &lt; minimum tax. Surcharge applies separately on the higher of the two. {r.isFinal
                 ? <>Under the <b>{y.fa}</b> MAT is a <b>final tax</b> — it generates no carry-forward credit.</>
                 : <>Credit carry-forward: <b>15 {y.kind}s</b>.</>}</div></div>
-              {r.setOffCap !== null && <div className="verdict warn"><div className="ic">!</div><div>Set-off of MAT credit already accumulated is capped at <b>25%</b> of this year's liability — up to <b>₹{fmt(r.setOffCap)}</b>.</div></div>}
+              {r.showSetOffRule && <div className="verdict warn"><div className="ic">!</div><div><b>MAT credit of earlier years:</b> a company continuing under the normal provisions cannot set it off. A domestic company that opts for the concessional regime (Sec 200 or 201) can set it off up to <b>25%</b> of the tax payable for the year, and a foreign company up to the excess of normal tax over MAT, within 15 years from the year the credit first arose.</div></div>}
             </div>
             <div>
               <div className="result">
@@ -5113,7 +5125,7 @@
                 <div className="verdict" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>FD interest is NOT covered under Sec 80TTA</b> — it's fully taxable. Only SB + post office savings get the ₹10K relief. Senior citizens (60+) cover FD/RD under Sec 80TTB.</div></div>
               )}
               <div className="verdict ok" style={{marginTop:result.isSenior?"0":"8px"}}><div className="ic">✓</div><div><b>If senior citizen with FD-heavy portfolio:</b> ₹50K Sec 80TTB is a powerful relief. Couple it with Form 15H to also stop Sec 194A TDS at source — total interest under taxable limit means zero tax deduction.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>Both forfeit under new regime</b> (Sec 115BAC default). For seniors with significant FD income, opt-out via Form 10-IEA frequently makes sense.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>Not available under the new regime</b>, which is the default for individuals. To claim either deduction, opt out of the new regime: an individual without business or professional income chooses the old regime in the return itself for the year. Under the earlier law, Form 10-IEA was the separate option for those with business or professional income. Compare both regimes before choosing.</div></div>
             </div>
           </div>
         </div>
@@ -6137,7 +6149,7 @@
               </div>
               <div className="verdict ok"><div className="ic">✓</div><div><b>Continues lifetime</b> — once eligibility met at sanction, the ₹1.5L claim continues every FY for the entire loan tenure, up to annual interest paid.</div></div>
               <div className="verdict" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>Cannot stack with Sec 80EE</b> (the old FY 2016-17 version with ₹50K cap). Choose the higher benefit.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>New regime trap:</b> Sec 80EEA + Sec 24(b) are forfeit under Sec 115BAC default new regime. For loan-funded first home, opt-out via Form 10-IEA usually saves more than the ₹12L rebate.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>New regime:</b> Sec 80EEA and the Sec 24(b) interest deduction for a self-occupied house are not available under the new regime, which is the default for individuals. An individual without business or professional income chooses the old regime in the return itself for the year; under the earlier law, Form 10-IEA was the separate option for those with business or professional income. Compare both regimes, including the rebate, before choosing.</div></div>
             </div>
           </div>
         </div>
@@ -9547,6 +9559,7 @@
       const [periodFrom, setPeriodFrom] = useToolState("f10f.from", "");
       const [periodTo, setPeriodTo] = useToolState("f10f.to", "");
       const [hasPAN, setHasPAN] = useToolState("f10f.haspan", false);
+      const [hasTRC, setHasTRC] = useToolState("f10f.hastrc", false);
 
       const checklist = useMemo(() => {
         const items = [
@@ -9556,16 +9569,16 @@
           { ok: !!tin, txt: "Tax Identification Number in residence country" },
           { ok: !!address, txt: "Address in residence country" },
           { ok: !!periodFrom && !!periodTo, txt: "Period of residential status (matches TRC)" },
-          { ok: true, txt: "TRC (original) issued by foreign tax authority" },
+          { ok: hasTRC, txt: "TRC (original) issued by foreign tax authority" },
           { ok: true, txt: hasPAN ? "PAN ready" : "Will use 'Register as Other Person' on e-filing portal" }
         ];
         const ready = items.every(i => i.ok);
         return { items, ready };
-      }, [name, status, pan, tin, country, address, periodFrom, periodTo, hasPAN]);
+      }, [name, status, pan, tin, country, address, periodFrom, periodTo, hasPAN, hasTRC]);
 
       return (
         <div className="panel">
-          <PanelHead title="Form 10F · NR DTAA Declaration" em="— Self-declaration · electronic filing" sub="Mandatory when the TRC issued by the resident country doesn't contain all particulars prescribed under Sec 90(5). Filed electronically on the income-tax e-filing portal. Non-resident without PAN can now register on the portal as 'Other Person' to file Form 10F online (CBDT relaxation Oct-2023, extended)." meta={`Rule 21AB · Form 10F<br/>e-filing portal · TRC backup`}/>
+          <PanelHead title="Form 10F · NR DTAA Declaration" em="— Self-declaration · electronic filing" sub="From TY 2026-27 this information is given in Form 41 under section 159(8) of the Income-tax Act, 2025 (Form 10F under the earlier rules). Under the earlier rules it was needed when the TRC issued by the resident country did not contain all the prescribed particulars. Filed electronically on the income-tax e-filing portal. Non-resident without PAN can now register on the portal as 'Other Person' to file Form 10F online (CBDT relaxation Oct-2023, extended)." meta={`Form 41 · Sec 159(8)<br/>earlier Form 10F · Rule 21AB`}/>
           <div className="grid-2col">
             <div>
               <div className="field">
@@ -9608,6 +9621,13 @@
                   <button className={!hasPAN?"active":""} onClick={()=>setHasPAN(false)}>No — use 'Other Person' route</button>
                 </div>
               </div>
+              <div className="field">
+                <label>Tax residency certificate (TRC) received?</label>
+                <div className="seg-control">
+                  <button className={hasTRC?"active":""} onClick={()=>setHasTRC(true)}>Yes</button>
+                  <button className={!hasTRC?"active":""} onClick={()=>setHasTRC(false)}>Not yet</button>
+                </div>
+              </div>
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:checklist.ready?"oklch(0.55 0.15 150 / 0.1)":"oklch(0.22 0.03 250 / 0.5)",border:`1px solid ${checklist.ready?"var(--ok,#16a34a)":"var(--line-soft)"}`,marginBottom:"12px"}}>
@@ -9623,7 +9643,7 @@
                   </div>
                 ))}
               </div>
-              <div className="verdict"><div className="ic">i</div><div><b>Mandatory if TRC is incomplete:</b> Sec 90(5) requires the TRC to contain (i) status, (ii) nationality/incorporation, (iii) TIN, (iv) period of residence, (v) address. Missing any of these → Form 10F is needed to plug the gap.</div></div>
+              <div className="verdict"><div className="ic">i</div><div><b>Particulars (earlier Rule 21AB with Sec 90(5)):</b> (i) status, (ii) nationality or country of incorporation, (iii) TIN, (iv) period of residence, (v) address. Under the earlier rules, Form 10F was needed for any of these not shown in the TRC. Check section 159(8) and the current rules for Form 41.</div></div>
               <div className="verdict warn" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>Electronic filing mandatory:</b> CBDT Notification dated 16-Jul-2022 made e-filing compulsory. The earlier physical Form 10F is no longer accepted. NR without PAN can use the "Register as Taxpayer → Other Person" path on incometax.gov.in.</div></div>
               <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Valid for one FY only:</b> need fresh Form 10F each FY tied to the TRC. Some payers ask for it per remittance — perfectly fine to issue per payment with the same content.</div></div>
             </div>
@@ -10403,7 +10423,7 @@
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 192 · Monthly Salary TDS" em="— Average-rate basis · Form 12BB" sub="Employer deducts monthly TDS at the average rate of income-tax for the FY. Employee files Form 10-IEA to elect old regime (new is default). Investment proofs (Form 12BB) lower estimated tax mid-year. Use this to compute the remaining-month TDS after earlier deductions." meta={`Sec 192 · Sec 192(2A)<br/>average rate · Form 12BB`}/>
+          <PanelHead title="Sec 192 · Monthly Salary TDS" em="— Average-rate basis · Form 12BB" sub="Employer deducts monthly TDS at the average rate of income-tax for the FY. The new regime is the default; an individual without business or professional income chooses the old regime in the return itself for the year (Form 10-IEA was the separate option under the earlier law only for those with business or professional income). Investment proofs (Form 12BB) lower estimated tax mid-year. Use this to compute the remaining-month TDS after earlier deductions." meta={`Sec 192 · Sec 192(2A)<br/>average rate · Form 12BB`}/>
           <div className="grid-2col">
             <div>
               <NumInput label="Annual gross salary" value={grossSalary} setValue={setGrossSalary}/>
@@ -10411,7 +10431,7 @@
                 <label>Tax regime elected</label>
                 <div className="seg-control">
                   <button className={regime==="new"?"active":""} onClick={()=>setRegime("new")}>New (default)</button>
-                  <button className={regime==="old"?"active":""} onClick={()=>setRegime("old")}>Old · Form 10-IEA</button>
+                  <button className={regime==="old"?"active":""} onClick={()=>setRegime("old")}>Old</button>
                 </div>
               </div>
               <div className="field">
@@ -10444,7 +10464,7 @@
                 <div style={{display:"flex",justifyContent:"space-between",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Effective rate</span><b>{fmt2(result.effRate)}%</b></div>
               </div>
               <div className="verdict"><div className="ic">i</div><div><b>Form 12BB</b> declarations (rent, LIC, PPF, home-loan, NPS, donations) can be submitted any time during the FY — recompute TDS for remaining months once filed. Final reconciliation is at March payroll.</div></div>
-              <div className="verdict warn" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>Default regime trap (FA 2023):</b> if employee doesn't file Form 10-IEA, employer uses new regime. Old-regime savings (Sec 80C, HRA) need explicit election — many salaried have over-paid because of this.</div></div>
+              <div className="verdict warn" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>Default regime (FA 2023):</b> the new regime is the default for individuals. Old-regime deductions (Sec 80C, HRA) apply only if the old regime is chosen; an individual without business or professional income makes that choice in the return itself for the year. Form 10-IEA was the separate option under the earlier law only for those with business or professional income.</div></div>
               <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Other income reporting (Sec 192(2B)):</b> employee can declare other income (interest, rent, etc.) so employer factors it into TDS — useful to avoid year-end demand. Cannot reduce TDS using losses though.</div></div>
             </div>
           </div>
@@ -10540,7 +10560,7 @@
                   <div style={{display:"flex",justifyContent:"space-between"}}><span>8. TDS deducted &amp; deposited</span><span>₹{fmt(tdsDed)}</span></div>
                   <div style={{display:"flex",justifyContent:"space-between",borderTop:"1px solid #888",paddingTop:"4px",fontWeight:700}}><span>9. Balance due / (refundable)</span><span>{result.balance >= 0 ? `₹${fmt(result.balance)}` : `(₹${fmt(-result.balance)})`}</span></div>
                 </div>
-                <div style={{textAlign:"center",fontSize:"10px",marginTop:"8px",color:"#666"}}>Tax regime: {regime === "new" ? "New (Sec 115BAC default)" : "Old (Form 10-IEA filed)"}</div>
+                <div style={{textAlign:"center",fontSize:"10px",marginTop:"8px",color:"#666"}}>Tax regime: {regime === "new" ? "New (Sec 115BAC default)" : "Old regime"}</div>
               </div>
               <div className="verdict"><div className="ic">i</div><div><b>Deadline 15-June:</b> Form 16 for FY {y.fy} must be issued by 15-Jun-{Number(y.fy.slice(0,4))+1}. Form 12BA (perquisites breakdown) accompanies if perks &gt; ₹2L. Form 16A is for non-salary TDS (quarterly).</div></div>
               <div className="verdict warn" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>Part B vs Part A:</b> Part A comes from TRACES (TDS reconciliation). Part B is the employer's salary computation and is sometimes auto-generated via TRACES too. Discrepancies between the two surface in 26AS — reconcile before filing ITR.</div></div>
@@ -13095,7 +13115,7 @@
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 194T · Firm-to-Partner TDS" em="— FA 2024 · 10% over ₹20K p.a." sub="Inserted by Finance (No. 2) Act 2024 w.e.f. 1-Apr-2025. Partnership firms (incl. LLPs) must deduct 10% TDS on aggregate annual payments to a partner exceeding ₹20,000 — covering salary, remuneration, commission, bonus, and interest. Share of profit (Sec 10(2A) exempt) is outside this section." meta={`Sec 194T · FA 2024<br/>w.e.f. 1-Apr-2025`}/>
+          <PanelHead title="Sec 194T · Firm-to-Partner TDS" em="— FA 2024 · 10% over ₹20K p.a." sub="Inserted by Finance (No. 2) Act 2024 w.e.f. 1-Apr-2025. Partnership firms (incl. LLPs) must deduct 10% TDS on aggregate annual payments to a partner exceeding ₹20,000 — covering salary, remuneration, commission, bonus, and interest, including amounts credited to the partner's capital account. Share of profit (Sec 10(2A) exempt) is outside this section. Under the Income-tax Act, 2025 the same deduction is in section 393(3), Table Sl. No. 7 (10% above ₹20,000)." meta={`Sec 393(3) Sl. 7 · earlier 194T<br/>w.e.f. 1-Apr-2025`}/>
           <div className="grid-2col">
             <div>
               <div className="field">

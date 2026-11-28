@@ -1,5 +1,5 @@
 {
- "app": "/toolkit/app.63aa1d55e361.js",
+ "app": "/toolkit/app.bfbee69eb282.js",
  "css": "/toolkit/toolkit.78efe9c2bf23.css",
  "categories": [
   {
@@ -1163,7 +1163,7 @@
    "catLabel": "TDS / TCS",
    "title": "Sec 192 · Monthly Salary TDS",
    "em": "Average-rate basis · Form 12BB",
-   "sub": "Employer deducts monthly TDS at the average rate of income-tax for the FY. Employee files Form 10-IEA to elect old regime (new is default). Investment proofs (Form 12BB) lower estimated tax mid-year. Use this to compute the remaining-month TDS after earlier deductions."
+   "sub": "Employer deducts monthly TDS at the average rate of income-tax for the FY. The new regime is the default; an individual without business or professional income chooses the old regime in the return itself for the year (Form 10-IEA was the separate option under the earlier law only for those with business or professional income). Investment proofs (Form 12BB) lower estimated tax mid-year. Use this to compute the remaining-month TDS after earlier deductions."
   },
   {
    "key": "sec192a",
@@ -1235,7 +1235,7 @@
    "catLabel": "TDS / TCS",
    "title": "Sec 194T · Firm-to-Partner TDS",
    "em": "FA 2024 · 10% over Rs 20K p.a.",
-   "sub": "Inserted by Finance (No. 2) Act 2024 w.e.f. 1-Apr-2025. Partnership firms (incl. LLPs) must deduct 10% TDS on aggregate annual payments to a partner exceeding Rs 20,000 — covering salary, remuneration, commission, bonus, and interest. Share of profit (Sec 10(2A) exempt) is outside this section."
+   "sub": "Inserted by Finance (No. 2) Act 2024 w.e.f. 1-Apr-2025. Partnership firms (incl. LLPs) must deduct 10% TDS on aggregate annual payments to a partner exceeding Rs 20,000 — covering salary, remuneration, commission, bonus, and interest, including amounts credited to the partner's capital account. Share of profit (Sec 10(2A) exempt) is outside this section. Under the Income-tax Act, 2025 the same deduction is in section 393(3), Table Sl. No. 7 (10% above Rs 20,000)."
   },
   {
    "key": "sec194lbc",
@@ -1667,7 +1667,7 @@
    "catLabel": "NRI / Cross-border",
    "title": "Form 10F · NR DTAA Declaration",
    "em": "Self-declaration · electronic filing",
-   "sub": "Mandatory when the TRC issued by the resident country doesn't contain all particulars prescribed under Sec 90(5). Filed electronically on the income-tax e-filing portal. Non-resident without PAN can now register on the portal as 'Other Person' to file Form 10F online (CBDT relaxation Oct-2023, extended)."
+   "sub": "From TY 2026-27 this information is given in Form 41 under section 159(8) of the Income-tax Act, 2025 (Form 10F under the earlier rules). Under the earlier rules it was needed when the TRC issued by the resident country did not contain all the prescribed particulars. Filed electronically on the income-tax e-filing portal. Non-resident without PAN can now register on the portal as 'Other Person' to file Form 10F online (CBDT relaxation Oct-2023, extended)."
   },
   {
    "key": "schedfa",
