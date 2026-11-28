@@ -1010,14 +1010,14 @@
   "bonus": {
     "h1": "Statutory bonus calculator",
     "title": "Statutory bonus calculator",
-    "description": "Calculate the statutory bonus under the Payment of Bonus Act, with the minimum and maximum percentages and wage ceiling.",
-    "summary": "This tool calculates the bonus due under the Payment of Bonus Act, applying the minimum and maximum percentages and the wage ceiling. It is used by employers and employees in covered establishments. You need to enter the basic pay, dearness allowance, months worked and the bonus percentage, and the result shows the bonus payable and the allocable surplus test.",
+    "description": "Calculate statutory bonus under the Code on Wages, 2019, with the minimum and maximum percentages and the wage ceilings.",
+    "summary": "This tool calculates statutory bonus, which from 21 November 2025 is governed by Chapter IV of the Code on Wages, 2019, in place of the repealed Payment of Bonus Act, 1965. It follows the earlier Act's method as carried into the Code: a minimum of 8.33 percent of wages or Rs 100, whichever is higher, and a maximum of 20 percent. It is used by employers and employees in covered establishments. You need to enter the monthly wages, the days worked, the bonus percentage and the wage ceilings, and the result shows the bonus payable.",
     "steps": [
-      "Enter the basic pay, dearness allowance, months worked and the bonus percentage.",
-      "Choose the percentage and the wage ceiling used to match your situation.",
-      "Read the bonus payable and the allocable surplus test in the result."
+      "Enter the monthly wages, the days worked in the accounting year and the bonus percentage.",
+      "Check the eligibility and calculation ceilings against the current notification and change them if needed.",
+      "Read the bonus payable and the wages used for the calculation in the result."
     ],
-    "note": "Coverage depends on the size of the establishment; confirm that the law applies and check state notifications."
+    "note": "The defaults of Rs 21,000 and Rs 7,000 are the earlier Act's ceilings; under the Code the ceilings are set by notification, so check them against the Code and the rules and notifications made under it."
   },
   "esi": {
     "h1": "ESI contribution calculator",
@@ -1551,13 +1551,13 @@
     "h1": "MSME 45-day payment rule, Section 43B(h)",
     "title": "MSME 45-day payment rule, Section 43B(h)",
     "description": "Check whether payments to micro and small suppliers made late are disallowed in the year, using the 45-day rule.",
-    "summary": "This tool checks whether an amount payable to a micro or small enterprise is disallowed in the year because it was not paid within the allowed period. It is used by buyers who purchase from micro and small enterprises. You need to enter the invoice amount, the date of supply, the date of payment and any written agreement, and the result shows the due date for payment, the amount disallowed and the year when allowed.",
+    "summary": "This tool checks whether an amount payable to a micro or small enterprise is disallowed in the year because it was not paid within the allowed period. It is used by buyers who purchase from micro and small enterprises. You need to enter the invoice amount, the date of acceptance of the goods or services, the date of payment and any written agreement, and the result shows the due date for payment, the amount disallowed and the year when allowed.",
     "steps": [
-      "Enter the invoice amount, the date of supply, the date of payment and any written agreement.",
+      "Enter the invoice amount, the date of acceptance of the goods or services, the date of payment and any written agreement.",
       "Choose the agreed period of credit to match your situation.",
       "Read the due date for payment, the amount disallowed and the year when allowed in the result."
     ],
-    "note": "The time depends on the written agreement; the supplier must be registered under the MSME law."
+    "note": "The time runs from the date of acceptance or deemed acceptance and depends on the written agreement; the supplier must be registered under the MSME law."
   },
   "sec269su": {
     "h1": "Digital payment modes, Section 269SU",

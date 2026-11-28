@@ -1,5 +1,5 @@
 {
- "app": "/toolkit/app.f9333180156f.js",
+ "app": "/toolkit/app.63aa1d55e361.js",
  "css": "/toolkit/toolkit.78efe9c2bf23.css",
  "categories": [
   {
@@ -704,7 +704,7 @@
    "catLabel": "Direct Tax",
    "title": "Sec 80G · Donations",
    "em": "charity / approved funds",
-   "sub": "Old-regime-only deduction for donations. Four buckets: 100% without limit (PM CARES, NDF), 50% without limit (PM Drought Relief), 100% with limit (Govt family planning), 50% with limit (most charitable trusts). The 'limit' = 10% of Adjusted GTI."
+   "sub": "Old-regime-only deduction for donations. Four buckets: 100% without limit (PM CARES, NDF), 50% without limit (PM Drought Relief), 100% with limit (Govt family planning), 50% with limit (most charitable trusts). For the two 'with limit' buckets, the donations are first restricted to 10% of Adjusted GTI, and the 100% or 50% rate is then applied."
   },
   {
    "key": "revtax",
@@ -785,7 +785,7 @@
    "catLabel": "Money & Loans",
    "title": "FD / RD Tax Planner",
    "em": "post-tax yield + TDS",
-   "sub": "Bank/post office FD interest is taxed at your slab rate. TDS @10% kicks in once annual interest crosses Rs 40K (Rs 50K for seniors). Senior citizens get Sec 80TTB deduction up to Rs 50K on FD/SB interest combined. Post-tax yield can be materially below quoted rate for 30% slab investors."
+   "sub": "Bank/post office FD interest is taxed at your slab rate. TDS @10% applies once interest from a bank in the year crosses Rs 50,000 (Rs 1,00,000 for senior citizens), from 1-Apr-2025. Under the old regime only, senior citizens can claim a deduction of up to Rs 50,000 on deposit interest (Sec 80TTB of the earlier law). Post-tax yield can be well below the quoted rate for 30% slab investors."
   },
   {
    "key": "sec80eea",
@@ -969,12 +969,12 @@
   },
   {
    "key": "bonus",
-   "label": "POB Act · Statutory Bonus",
+   "label": "Statutory Bonus (Code on Wages)",
    "cat": "compliance",
    "catLabel": "Compliance",
-   "title": "Payment of Bonus Act 1965",
-   "em": "8.33% min · 20% max · Rs 21K ceiling",
-   "sub": "Statutory bonus payable to all employees drawing Basic + DA ≤ Rs 21,000 per month and having worked ≥ 30 days in the accounting year. Calculation base is lower of (actual Basic+DA, Rs 7,000 OR minimum wage notified by state govt — whichever higher). Min 8.33%, max 20% — depends on allocable surplus."
+   "title": "Statutory Bonus · Code on Wages, 2019",
+   "em": "8.33% min · 20% max",
+   "sub": "From 21-Nov-2025 statutory bonus is governed by Chapter IV of the Code on Wages, 2019, which repealed the Payment of Bonus Act, 1965. The calculator follows the earlier Act's method as carried into the Code: bonus for employees with at least 30 days of work in the accounting year, minimum 8.33% of wages (or Rs 100, if higher) and maximum 20%, depending on allocable surplus. Under the Code, the eligibility ceiling and the calculation ceiling are set by notification of the appropriate Government; the defaults below are the earlier Act's Rs 21,000 and Rs 7,000 (or minimum wage, if higher), so check them against the current notification."
   },
   {
    "key": "esi",
@@ -1379,7 +1379,7 @@
    "catLabel": "Compliance",
    "title": "Sec 43B(h) · MSME 45-day Rule",
    "em": "FA 2023 · disallow if late",
-   "sub": "Inserted by FA 2023 w.e.f. FY 2023-24. Payments to MSME (micro/small) suppliers must be made within the MSMED Act window — 45 days (with written agreement) or 15 days (without). Otherwise the expense is disallowed in the year of incurrence and re-allowed only in the year of actual payment. Medium enterprises are excluded."
+   "sub": "Inserted by FA 2023 w.e.f. FY 2023-24. Payments to MSME (micro/small) suppliers must be made within the MSMED Act window, counted from the date of acceptance (or deemed acceptance) of the goods or services: the agreed period, not more than 45 days, with a written agreement, or 15 days without one. Otherwise the expense is disallowed in the year of incurrence and re-allowed only in the year of actual payment. Medium enterprises are excluded."
   },
   {
    "key": "sec269su",

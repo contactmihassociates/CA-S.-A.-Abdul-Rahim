@@ -5965,6 +5965,7 @@
       const [age, setAge] = useToolState("fd.age", "under60");
       const [marginalSlab, setMarginalSlab] = useToolState("fd.slab", 30);
       const [hasPAN, setHasPAN] = useToolState("fd.pan", true);
+      const [regime, setRegime] = useToolState("fd.regime", "new");
 
       const result = useMemo(() => {
         const r = interestRate / 100;
@@ -5973,13 +5974,14 @@
         const maturity = principal * Math.pow(1 + r/n, n*t);
         const totalInterest = maturity - principal;
         const annualInterest = totalInterest / t;
-        const tdsThreshold = age === "under60" ? 40000 : 50000;
+        // Section 393(1) Table Sl. 5(ii) (earlier section 194A): bank, co-operative bank and post office interest
+        const tdsThreshold = age === "under60" ? 50000 : 100000;
         const tdsApplies = annualInterest > tdsThreshold;
         const tdsRate = hasPAN ? 0.10 : 0.20;
         const tdsAnnual = tdsApplies ? Math.round(annualInterest * tdsRate) : 0;
         const tdsTotal = tdsAnnual * t;
-        // 80TTA/80TTB — only on SB interest (typically), but for senior 80TTB covers FD/RD up to ₹50K
-        const sec80TTBDed = age === "under60" ? 0 : Math.min(50000, annualInterest);
+        // Senior citizen deduction on deposit interest (section 80TTB of the earlier law): old regime only
+        const sec80TTBDed = (age === "under60" || regime !== "old") ? 0 : Math.min(50000, annualInterest);
         const taxableAnnual = annualInterest - sec80TTBDed;
         const incomeTax = Math.round(taxableAnnual * (marginalSlab / 100) * t);
         const netTax = Math.max(0, incomeTax - tdsTotal);
@@ -5987,15 +5989,18 @@
         const postTaxMaturity = maturity - incomeTax;
         const postTaxYield = ((Math.pow(postTaxMaturity/principal, 1/t) - 1) * 100);
         return { maturity, totalInterest, annualInterest, tdsApplies, tdsAnnual, tdsTotal, sec80TTBDed, taxableAnnual, incomeTax, netTax, refundDue, postTaxMaturity, postTaxYield, tdsThreshold };
-      }, [principal, interestRate, tenureMonths, compounding, age, marginalSlab, hasPAN]);
+      }, [principal, interestRate, tenureMonths, compounding, age, marginalSlab, hasPAN, regime]);
 
       return (
         <div className="panel">
-          <PanelHead title="FD / RD Tax Planner" em="— post-tax yield + TDS" sub="Bank/post office FD interest is taxed at your slab rate. TDS @10% kicks in once annual interest crosses ₹40K (₹50K for seniors). Senior citizens get Sec 80TTB deduction up to ₹50K on FD/SB interest combined. Post-tax yield can be materially below quoted rate for 30% slab investors." meta={`FY ${currentFY()}<br/>IFOS · TDS Sec 194A`}/>
+          <PanelHead title="FD / RD Tax Planner" em="— post-tax yield + TDS" sub="Bank/post office FD interest is taxed at your slab rate. TDS @10% applies once interest from a bank in the year crosses ₹50,000 (₹1,00,000 for senior citizens), from 1-Apr-2025. Under the old regime only, senior citizens can claim a deduction of up to ₹50,000 on deposit interest (Sec 80TTB of the earlier law). Post-tax yield can be well below the quoted rate for 30% slab investors." meta={`FY ${currentFY()}<br/>IFOS · TDS Sec 393 (earlier 194A)`}/>
           <div className="grid-2col">
             <div>
               <NumInput label="Principal (FD amount)" value={principal} setValue={setPrincipal}/>
-              <NumInput label="Interest rate (% p.a.)" value={interestRate} setValue={setInterestRate} suffix="%"/>
+              <div className="field">
+                <label htmlFor="fd-rate">Interest rate (% p.a.)</label>
+                <input id="fd-rate" type="number" inputMode="decimal" step="0.01" min="0" max="20" value={interestRate} onChange={e=>setInterestRate(clampNum(parseFloat(e.target.value)||0,0,20))}/>
+              </div>
               <NumInput label="Tenure (months)" value={tenureMonths} setValue={setTenureMonths} suffix=""/>
               <div className="field">
                 <label>Compounding</label>
@@ -6012,6 +6017,13 @@
                   <button className={age==="under60"?"active":""} onClick={()=>setAge("under60")}>Below 60</button>
                   <button className={age==="senior"?"active":""} onClick={()=>setAge("senior")}>60-80</button>
                   <button className={age==="super"?"active":""} onClick={()=>setAge("super")}>80+</button>
+                </div>
+              </div>
+              <div className="field">
+                <label>Tax regime</label>
+                <div className="seg-control">
+                  <button className={regime==="new"?"active":""} onClick={()=>setRegime("new")}>New (default)</button>
+                  <button className={regime==="old"?"active":""} onClick={()=>setRegime("old")}>Old</button>
                 </div>
               </div>
               <NumInput label="Your marginal slab (%)" value={marginalSlab} setValue={setMarginalSlab} suffix="%" hint="5, 10, 15, 20, 30 — check IT slabs"/>
@@ -6032,7 +6044,8 @@
               <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>◆ Tax impact</div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>TDS @{(hasPAN?10:20)}% (if &gt;₹{fmt(result.tdsThreshold)})</span><b>₹{fmt(Math.round(result.tdsTotal))}</b></div>
-                {result.sec80TTBDed > 0 && <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>(−) Sec 80TTB deduction (senior)</span><b>₹{fmt(result.sec80TTBDed)}</b></div>}
+                {result.sec80TTBDed > 0 && <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>(−) Sec 80TTB deduction (senior, old regime)</span><b>₹{fmt(result.sec80TTBDed)}</b></div>}
+                {age !== "under60" && regime !== "old" && <div style={{padding:"4px 0",fontSize:"12px",color:"var(--fg-dim)"}}>Senior citizen deduction on interest not applied: it is available only under the old regime.</div>}
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Income tax @{marginalSlab}% slab</span><b>₹{fmt(result.incomeTax)}</b></div>
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"10px",display:"flex",justifyContent:"space-between",fontSize:"14px"}}>
                   {result.refundDue > 0 ? <><span style={{fontWeight:700,color:"var(--ok,#16a34a)"}}>Refund due</span><b style={{fontFamily:"var(--mono)",color:"var(--ok,#16a34a)"}}>₹{fmt(result.refundDue)}</b></> : <><span style={{fontWeight:700}}>Net tax (over TDS)</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.netTax)}</b></>}
@@ -6043,7 +6056,7 @@
                 <div style={{fontSize:"22px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)"}}>{fmt2(result.postTaxYield)}% p.a.</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)",marginTop:"4px"}}>Net maturity ₹{fmt(Math.round(result.postTaxMaturity))} · Headline {interestRate}% → effective {fmt2(result.postTaxYield)}%</div>
               </div>
-              <div className="verdict ok"><div className="ic">✓</div><div><b>Submit Form 15G / 15H</b> if total income below taxable limit — bank stops TDS. Form 15H for seniors (60+), 15G for everyone else.</div></div>
+              <div className="verdict ok"><div className="ic">✓</div><div><b>Declaration for no TDS:</b> if the tax on your total income for the year will be nil, give the bank the prescribed declaration (Form 15G / 15H under the earlier rules) so that it does not deduct TDS.</div></div>
               <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>5-year tax-saver FD</b> qualifies for Sec 80C up to ₹1.5L (old regime). But interest still taxable — only the principal deduction is the benefit. No premature withdrawal allowed.</div></div>
               <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>For 30% slab investors:</b> debt MFs (taxed STCG at slab post FA 2023) are not better. Tax-free options: PPF (7.1%, tax-free), Sukanya Samriddhi (8.2% for girl child), SCSS (8.2% for seniors).</div></div>
             </div>
@@ -6582,22 +6595,21 @@
         const qualifyingCap = Math.max(0, agi * 0.10);
         const dedCatA = d100noLimit; // 100%, no limit
         const dedCatB = Math.round(d50noLimit * 0.50); // 50%, no limit
-        // Cat C + D share the 10% cap, in priority C first
-        const dedCatC_full = d100Limit;
-        const dedCatD_full = Math.round(d50Limit * 0.50);
-        // Apply cap
-        const dedCatC = Math.min(dedCatC_full, qualifyingCap);
-        const remainingCap = Math.max(0, qualifyingCap - dedCatC);
-        const dedCatD = Math.min(dedCatD_full, remainingCap);
+        // Donations in C and D together are first restricted to the 10% qualifying limit
+        // (C set off first), and only then is the 100% / 50% rate applied.
+        const qualC = Math.min(Math.max(0, d100Limit), qualifyingCap);
+        const qualD = Math.min(Math.max(0, d50Limit), Math.max(0, qualifyingCap - qualC));
+        const dedCatC = Math.round(qualC);
+        const dedCatD = Math.round(qualD * 0.50);
         const totalDed = dedCatA + dedCatB + dedCatC + dedCatD;
-        const dedCatDForegone = dedCatD_full - dedCatD;
-        const dedCatCForegone = dedCatC_full - dedCatC;
+        const dedCatCForegone = Math.round(Math.max(0, d100Limit - qualC));
+        const dedCatDForegone = Math.round(Math.max(0, d50Limit - qualD) * 0.50);
         return { agi, qualifyingCap, dedCatA, dedCatB, dedCatC, dedCatD, totalDed, dedCatDForegone, dedCatCForegone };
       }, [gti, otherDeductions, ltcg, d100noLimit, d50noLimit, d100Limit, d50Limit]);
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 80G · Donations" em="— charity / approved funds" sub="Old-regime-only deduction for donations. Four buckets: 100% without limit (PM CARES, NDF), 50% without limit (PM Drought Relief), 100% with limit (Govt family planning), 50% with limit (most charitable trusts). The 'limit' = 10% of Adjusted GTI." meta={`FY ${currentFY()}<br/>Sec 80G · old regime only`}/>
+          <PanelHead title="Sec 80G · Donations" em="— charity / approved funds" sub="Old-regime-only deduction for donations. Four buckets: 100% without limit (PM CARES, NDF), 50% without limit (PM Drought Relief), 100% with limit (Govt family planning), 50% with limit (most charitable trusts). For the two 'with limit' buckets, the donations are first restricted to 10% of Adjusted GTI, and the 100% or 50% rate is then applied." meta={`FY ${currentFY()}<br/>Sec 80G · old regime only`}/>
           <div className="grid-2col">
             <div>
               <NumInput label="Gross Total Income (GTI)" value={gti} setValue={setGti}/>
@@ -6627,7 +6639,7 @@
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"10px",display:"flex",justifyContent:"space-between",fontSize:"16px"}}><span style={{fontWeight:700}}>Total Sec 80G deduction</span><b style={{fontFamily:"var(--mono)",color:"var(--gold,#FFB400)"}}>₹{fmt(result.totalDed)}</b></div>
               </div>
               <div className="verdict ok"><div className="ic">✓</div><div><b>Cash donations:</b> max ₹2,000 in cash qualifies. Above that, donate by cheque/UPI/bank. <b>Receipts:</b> donee's PAN, registration u/s 80G(5), 80G certificate number, amount, date — all mandatory in Schedule 80G of ITR.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>Not available under new regime</b> (Sec 115BAC default from FY 2023-24). Opt out via Form 10-IEA to claim 80G + 80C/D/etc.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>Not available under the new regime</b>, which is the default for individuals. To claim it, opt out of the new regime: an individual without business or professional income chooses the old regime in the return itself for the year. Under the earlier law, Form 10-IEA was the separate option for those with business or professional income.</div></div>
               <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>From AY 2023-24:</b> donee must file Form 10BD and issue you Form 10BE. Match against your claim — mismatches trigger an automated notice u/s 143(1).</div></div>
             </div>
           </div>
@@ -9882,6 +9894,7 @@
       const [hasAgreement, setHasAgreement] = useToolState("s43bh.agr", true);
       const [taxSlab, setTaxSlab] = useToolState("s43bh.slab", 30);
       const [fyEndPaid, setFyEndPaid] = useToolState("s43bh.fyend", false);
+      const [bankRate, setBankRate] = useToolState("s43bh.bankrate", 5.75);
 
       const result = useMemo(() => {
         const limit = hasAgreement ? 45 : 15;
@@ -9897,16 +9910,18 @@
         // Sec 43B(h): if not paid by Sec 139(1) due date AND not within statutory limit, deduction is denied this year and allowed only when paid
         const disallowed = (overdue && !fyEndPaid) ? billAmount : 0;
         const taxImpact = Math.round(disallowed * taxSlab / 100);
-        // MSMED interest: 3× bank rate, compounded monthly — applicable irrespective of Sec 43B(h)
-        const msmedInterestRate = 0.03 * 12 * 3; // notional 3× repo rate as simplification (~22% effective post compounding)
+        // MSMED Act s.16: compound interest with monthly rests at three times the RBI bank rate,
+        // from the day after the due date to the date of payment (part month on a pro rata basis)
         const overdueDaysBeyondLimit = Math.max(0, days - limit);
-        const msmedInterest = Math.round(billAmount * msmedInterestRate * overdueDaysBeyondLimit / 365);
-        return { applicable: true, days, limit, overdue, disallowed, taxImpact, msmedInterest, overdueDaysBeyondLimit };
-      }, [billDate, paymentDate, billAmount, supplierType, hasAgreement, taxSlab, fyEndPaid]);
+        const monthlyRate = (3 * Math.max(0, Number(bankRate) || 0)) / 100 / 12;
+        const monthsOverdue = overdueDaysBeyondLimit * 12 / 365;
+        const msmedInterest = Math.round(billAmount * (Math.pow(1 + monthlyRate, monthsOverdue) - 1));
+        return { applicable: true, days, limit, overdue, disallowed, taxImpact, msmedInterest, overdueDaysBeyondLimit, annualRate: 3 * (Number(bankRate) || 0) };
+      }, [billDate, paymentDate, billAmount, supplierType, hasAgreement, taxSlab, fyEndPaid, bankRate]);
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 43B(h) · MSME 45-day Rule" em="— FA 2023 · disallow if late" sub="Inserted by FA 2023 w.e.f. FY 2023-24. Payments to MSME (micro/small) suppliers must be made within the MSMED Act window — 45 days (with written agreement) or 15 days (without). Otherwise the expense is disallowed in the year of incurrence and re-allowed only in the year of actual payment. Medium enterprises are excluded." meta={`Sec 43B(h) · MSMED Act<br/>FA 2023 · cash basis`}/>
+          <PanelHead title="Sec 43B(h) · MSME 45-day Rule" em="— FA 2023 · disallow if late" sub="Inserted by FA 2023 w.e.f. FY 2023-24. Payments to MSME (micro/small) suppliers must be made within the MSMED Act window, counted from the date of acceptance (or deemed acceptance) of the goods or services: the agreed period, not more than 45 days, with a written agreement, or 15 days without one. Otherwise the expense is disallowed in the year of incurrence and re-allowed only in the year of actual payment. Medium enterprises are excluded." meta={`Sec 43B(h) · MSMED Act<br/>FA 2023 · cash basis`}/>
           <div className="grid-2col">
             <div>
               <div className="field">
@@ -9925,7 +9940,7 @@
                 </div>
               </div>
               <div className="field">
-                <label>Bill / invoice date</label>
+                <label>Date of acceptance (or deemed acceptance) of goods / services</label>
                 <input type="text" value={billDate} onChange={e=>setBillDate(e.target.value)} placeholder="2025-04-15" style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}/>
               </div>
               <div className="field">
@@ -9941,18 +9956,23 @@
                 </div>
               </div>
               <NumInput label="Marginal tax slab %" value={taxSlab} setValue={setTaxSlab} suffix="" max={42}/>
+              <div className="field">
+                <label htmlFor="s43bh-bankrate">RBI bank rate (% p.a.)</label>
+                <input id="s43bh-bankrate" type="number" inputMode="decimal" step="0.05" min="0" max="20" value={bankRate} onChange={e=>setBankRate(clampNum(parseFloat(e.target.value)||0,0,20))}/>
+                <div className="hint">5.75% as shown on rbi.org.in in November 2026; use the rate in force for the period of delay.</div>
+              </div>
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:result.disallowed > 0 ? "oklch(0.72 0.18 25 / 0.1)" : "oklch(0.55 0.15 150 / 0.1)",border:`1px solid ${result.disallowed > 0 ? "var(--danger,#C0392B)" : "var(--ok,#16a34a)"}`,marginBottom:"12px"}}>
                 <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Sec 43B(h) impact</div>
                 <div style={{fontSize:"26px",fontWeight:900,color:result.disallowed > 0 ? "var(--danger,#C0392B)" : "var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>{result.disallowed > 0 ? `₹${fmt(result.disallowed)} disallowed` : "Allowable expense"}</div>
-                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{!result.applicable ? result.reason : (result.days===null ? "Enter dates to evaluate" : `Paid in ${result.days} days · limit ${result.limit} days`)}</div>
+                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{!result.applicable ? result.reason : (result.days===null ? "Enter dates to evaluate" : `Paid ${result.days} days after acceptance · limit ${result.limit} days`)}</div>
               </div>
-              {result.applicable && result.disallowed > 0 && (
+              {result.applicable && (result.disallowed > 0 || result.overdue) && (
                 <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                   <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Disallowed expense (this FY)</span><b>₹{fmt(result.disallowed)}</b></div>
                   <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Tax cost @ {taxSlab}%</span><b style={{color:"var(--danger,#C0392B)"}}>₹{fmt(result.taxImpact)}</b></div>
-                  <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>MSMED Act interest (~22%/yr est.)</span><b style={{color:"var(--danger,#C0392B)"}}>₹{fmt(result.msmedInterest)}</b></div>
+                  <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>MSMED Act interest ({fmt2(result.annualRate)}% p.a., monthly rests)</span><b style={{color:"var(--danger,#C0392B)"}}>₹{fmt(result.msmedInterest)}</b></div>
                   <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Days overdue beyond limit</span><b>{result.overdueDaysBeyondLimit}</b></div>
                 </div>
               )}
@@ -12942,30 +12962,39 @@
       const [daysWorked, setDaysWorked] = useToolState("bonus.days", 240);
       const [minWage, setMinWage] = useToolState("bonus.minwage", 9000);
       const [establishmentAge, setEstablishmentAge] = useToolState("bonus.age", 6);
+      const [eligCeiling, setEligCeiling] = useToolState("bonus.eligceiling", 21000);
+      const [calcLimit, setCalcLimit] = useToolState("bonus.calclimit", 7000);
 
       const result = useMemo(() => {
-        const eligible = basicDA <= 21000 && daysWorked >= 30;
-        if (!eligible) return { eligible: false, reason: basicDA > 21000 ? "Basic + DA exceeds ₹21,000 ceiling — Bonus Act not applicable." : "Less than 30 days worked in the accounting year.", bonusAmount: 0 };
-        // Ceiling for calculation: lower of (Basic+DA, ₹7,000 OR minimum wage — whichever higher)
-        const calcCeiling = Math.min(basicDA, Math.max(7000, minWage));
+        const eligible = basicDA <= eligCeiling && daysWorked >= 30;
+        if (!eligible) return { eligible: false, reason: basicDA > eligCeiling ? `Wages exceed the eligibility ceiling of ₹${fmt(eligCeiling)} a month entered above, so statutory bonus is not payable.` : "Less than 30 days worked in the accounting year.", bonusAmount: 0 };
+        // Wages for calculation: lower of actual wages and (calculation ceiling or minimum wage, whichever higher)
+        const calcCeiling = Math.min(basicDA, Math.max(calcLimit, minWage));
         const annualWage = calcCeiling * 12 * daysWorked / 365;
         const bonusFactor = Math.min(Math.max(bonusPct, 8.33), 20);
-        const bonusAmount = Math.round(annualWage * bonusFactor / 100);
+        // Code on Wages s.26(1) and s.27: minimum bonus is 8.33% or ₹100, whichever higher, reduced in proportion to days worked
+        const minRupeeFloor = Math.round(100 * Math.min(daysWorked, 365) / 365);
+        const bonusAmount = Math.max(Math.round(annualWage * bonusFactor / 100), minRupeeFloor);
         const exempt = establishmentAge < 6;
         return { eligible: true, calcCeiling, annualWage, bonusFactor, bonusAmount, exempt };
-      }, [basicDA, bonusPct, daysWorked, minWage, establishmentAge]);
+      }, [basicDA, bonusPct, daysWorked, minWage, establishmentAge, eligCeiling, calcLimit]);
 
       return (
         <div className="panel">
-          <PanelHead title="Payment of Bonus Act 1965" em="— 8.33% min · 20% max · ₹21K ceiling" sub="Statutory bonus payable to all employees drawing Basic + DA ≤ ₹21,000 per month and having worked ≥ 30 days in the accounting year. Calculation base is lower of (actual Basic+DA, ₹7,000 OR minimum wage notified by state govt — whichever higher). Min 8.33%, max 20% — depends on allocable surplus." meta={`POB Act 1965 · Sec 10-11<br/>₹21K cap · ₹7K calc base`}/>
+          <PanelHead title="Statutory Bonus · Code on Wages, 2019" em="— 8.33% min · 20% max" sub="From 21-Nov-2025 statutory bonus is governed by Chapter IV of the Code on Wages, 2019, which repealed the Payment of Bonus Act, 1965. The calculator follows the earlier Act's method as carried into the Code: bonus for employees with at least 30 days of work in the accounting year, minimum 8.33% of wages (or ₹100, if higher) and maximum 20%, depending on allocable surplus. Under the Code, the eligibility ceiling and the calculation ceiling are set by notification of the appropriate Government; the defaults below are the earlier Act's ₹21,000 and ₹7,000 (or minimum wage, if higher), so check them against the current notification." meta={`Code on Wages 2019 · Sec 26-39<br/>earlier: Payment of Bonus Act 1965`}/>
           <div className="grid-2col">
             <div>
-              <NumInput label="Basic + DA (monthly)" value={basicDA} setValue={setBasicDA} hint="Must be ≤ ₹21,000 for eligibility"/>
-              <NumInput label="Bonus % (between 8.33 and 20)" value={bonusPct} setValue={setBonusPct} suffix="%" max={20}/>
+              <NumInput label="Monthly wages for bonus (Basic + DA, and retaining allowance if any)" value={basicDA} setValue={setBasicDA} hint="Wages as defined in section 2(y) of the Code; excluded allowances above half of total pay are added back"/>
+              <NumInput label="Eligibility ceiling (monthly wages, as notified)" value={eligCeiling} setValue={setEligCeiling} hint="₹21,000 under the earlier Act; check the notification under the Code"/>
+              <NumInput label="Calculation ceiling (monthly, as notified)" value={calcLimit} setValue={setCalcLimit} hint="₹7,000 under the earlier Act; check the notification under the Code"/>
+              <div className="field">
+                <label htmlFor="bonus-pct">Bonus % (between 8.33 and 20)</label>
+                <input id="bonus-pct" type="number" inputMode="decimal" step="0.01" min="8.33" max="20" value={bonusPct} onChange={e=>setBonusPct(clampNum(parseFloat(e.target.value)||0,0,20))}/>
+              </div>
               <NumInput label="Days worked in accounting year" value={daysWorked} setValue={setDaysWorked} suffix="" max={365}/>
-              <NumInput label="State-notified minimum wage (monthly)" value={minWage} setValue={setMinWage} hint="Schedule-employment-specific. Used if &gt; ₹7,000"/>
-              <NumInput label="Establishment age (years from setup)" value={establishmentAge} setValue={setEstablishmentAge} hint="First 5 years can pay only from actual profits" suffix="" max={50}/>
-              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>FA 2015 changes:</b> eligibility ceiling raised from ₹10,000 → ₹21,000 (Basic+DA monthly); calculation ceiling raised from ₹3,500 → ₹7,000 or minimum wage (whichever higher). Retrospective effect from 1-Apr-2014 (post-litigation).</div></div>
+              <NumInput label="State-notified minimum wage (monthly)" value={minWage} setValue={setMinWage} hint="Minimum wage fixed by the appropriate Government. Used if higher than the calculation ceiling"/>
+              <NumInput label="Establishment age (accounting years since first sale)" value={establishmentAge} setValue={setEstablishmentAge} hint="In the first 5 years, bonus is payable only for a year of profit" suffix="" max={50}/>
+              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Earlier ceilings:</b> the Payment of Bonus (Amendment) Act, 2015 (No. 6 of 2016), deemed in force from 1-Apr-2014, raised the eligibility ceiling from ₹10,000 to ₹21,000 a month and the calculation ceiling from ₹3,500 to ₹7,000 or the minimum wage, whichever higher. Under the Code these limits are set by notification.</div></div>
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:result.eligible?"oklch(0.55 0.15 150 / 0.1)":"oklch(0.22 0.03 250 / 0.4)",border:`1px solid ${result.eligible?"var(--ok,#16a34a)":"var(--line-soft)"}`,marginBottom:"12px"}}>
@@ -12973,9 +13002,9 @@
                 <div style={{fontSize:"30px",fontWeight:900,color:result.eligible?"var(--ok,#16a34a)":"var(--fg-soft)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.bonusAmount)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.eligible ? `${result.bonusFactor.toFixed(2)}% on calc-base ₹${fmt(Math.round(result.calcCeiling))}/mo · ${daysWorked} days` : result.reason}</div>
               </div>
-              {result.eligible && result.exempt && <div className="verdict warn"><div className="ic">⚠</div><div><b>First 5 years exemption:</b> a newly established firm need not pay bonus during the first 5 accounting years, OR until it derives profits — whichever earlier. From the 6th year onwards, statutory bonus is mandatory irrespective of profit (subject to set-on / set-off).</div></div>}
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Payment timing:</b> Bonus must be paid within 8 months of the close of the accounting year (typically by 30-November for April-March year). Late payment attracts Sec 28 prosecution + recovery as land revenue.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Set-on / set-off (Sec 15):</b> allocable surplus &gt; max bonus → excess (capped at 20% of total wage bill) is set-on, carried forward up to 4 years. Surplus &lt; min bonus → set-off, recovered in future years. Keeps bonus volatility smooth.</div></div>
+              {result.eligible && result.exempt && <div className="verdict warn"><div className="ic">⚠</div><div><b>New establishments (Sec 26(6)):</b> in the first five accounting years after the year in which the employer first sells goods or renders services, bonus is payable only for a year in which the employer derives profit from the establishment, without set on or set off. Set on and set off apply in a modified form for the sixth and seventh years and fully from the eighth.</div></div>}
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Payment timing (Sec 39):</b> bonus must be credited to the employee's bank account within 8 months of the close of the accounting year (by 30-November for an April-March year), unless the appropriate Government extends the period. Delay can attract penalties under the Code.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Set on / set off (Sec 36):</b> where allocable surplus exceeds the maximum bonus, the excess (limited to 20% of the total wages of the employees) is carried forward and set on up to the fourth accounting year. Where it falls short of the minimum bonus, the shortfall is carried forward and set off up to the fourth year.</div></div>
             </div>
           </div>
         </div>
@@ -14125,7 +14154,7 @@
       p44ada:       { label:"Sec 44ADA Presumptive",  comp: Sec44ADATool },
       p44ae:        { label:"Sec 44AE Goods Transport", comp: Sec44AETool },
       ptax:         { label:"Professional Tax",       comp: ProfessionalTaxTool },
-      bonus:        { label:"POB Act · Statutory Bonus", comp: BonusActTool },
+      bonus:        { label:"Statutory Bonus (Code on Wages)", comp: BonusActTool },
       esi:          { label:"ESI Contribution",       comp: ESITool },
       epfdmg:       { label:"Sec 14B EPF/ESI Damages",  comp: EPFDamagesTool },
       scencompare:  { label:"Multi-Scenario Compare", comp: ScenarioCompareTool },
