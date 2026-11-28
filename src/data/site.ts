@@ -93,7 +93,7 @@ export const GUIDES = [
   { href: '/guides/capital-gains-exemption-new-house-cgas/', title: 'Capital gains on a house sale: new house exemption and CGAS', published: '2026-10-29' },
   { href: '/guides/rental-income-tax-let-out-property/', title: 'Tax on rental income from a let-out house', published: '2026-10-29' },
   { href: '/guides/tds-property-seller-no-pan-inoperative-pan/', title: 'TDS on property when the seller has no PAN or an inoperative PAN', published: '2026-10-29' },
-  { href: '/guides/buying-property-from-nri-tds-tan-rates/', title: 'TDS on property purchase from an NRI: rates, TAN and returns', published: '2026-10-29' },
+  { href: '/guides/buying-property-from-nri-tds-tan-rates/', title: 'TDS on property purchase from an NRI: rates, surcharge, TAN and payment', published: '2026-10-29' },
   { href: '/guides/income-tax-notice-land-property-purchase/', title: 'Income tax notice for land or property purchase: what to do', published: '2026-11-01' },
   { href: '/guides/professional-tax-chennai-rates-due-dates/', title: 'Professional tax in Chennai: rates, due dates and how to pay', published: '2026-11-01' },
   { href: '/guides/msme-45-days-payment-rule-43bh/', title: 'MSME 45 days payment rule: section 43B(h) and section 37(2)(g)', published: '2026-11-20' },
