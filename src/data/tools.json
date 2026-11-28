@@ -1,5 +1,5 @@
 {
- "app": "/toolkit/app.556a959f54a6.js",
+ "app": "/toolkit/app.ed439bab55c7.js",
  "css": "/toolkit/toolkit.78efe9c2bf23.css",
  "categories": [
   {
@@ -1072,8 +1072,8 @@
    "cat": "indirect",
    "catLabel": "GST",
    "title": "GST Interest · Sec 50(1) / Sec 50(3)",
-   "em": "18% tax · 24% excess ITC",
-   "sub": "Sec 50(1) levies 18% p.a. simple interest on tax not paid by the due date. Sec 50(3) levies 24% p.a. on input tax credit availed but later reversed — punishes mismatched ITC. Both apply per day from the due date till actual payment."
+   "em": "18% late tax · 18% ITC wrongly used",
+   "sub": "Sec 50(1) levies 18% p.a. simple interest on tax paid after the due date. Sec 50(3) levies interest on input tax credit wrongly availed and utilised, from the date of utilisation till reversal; the GST Council fixed this at 18% from 1-Jul-2017. Credit wrongly availed but never utilised carries no interest."
   },
   {
    "key": "qrmp",
@@ -1289,7 +1289,7 @@
    "catLabel": "TDS / TCS",
    "title": "Sec 194H · Commission & Brokerage",
    "em": "2% post-Oct-2024 · Rs 20K (FA 2025)",
-   "sub": "TDS on any payment for services rendered in the course of buying or selling goods or in relation to a transaction. Rate dropped 5% → 2% from 1-Oct-2024 (FA 2024). Threshold lifted Rs 15K → Rs 20K from 1-Apr-2025 (FA 2025). Insurance commission is under Sec 194D, LIC pension commission under Sec 194DA — separate sections."
+   "sub": "TDS on commission or brokerage, that is, payment to a person acting for another for services in the course of buying or selling goods or in relation to a transaction. Rate dropped 5% → 2% from 1-Oct-2024 (FA 2024). Threshold lifted Rs 15K → Rs 20K a year from 1-Apr-2025 (FA 2025). From 1-Apr-2026 this is Sec 393(1), Table serial number 1(ii) of the Income-tax Act 2025, at the same 2% and Rs 20,000. Insurance commission and lottery ticket commission are covered by separate entries."
   },
   {
    "key": "sec194n",
@@ -1297,8 +1297,8 @@
    "cat": "tds",
    "catLabel": "TDS / TCS",
    "title": "Sec 194N · Cash Withdrawal TDS",
-   "em": "Rs 1Cr filer · Rs 20L non-filer",
-   "sub": "Bank, co-op bank or post office deducts TDS on aggregate cash withdrawals from your account in a financial year. Filer: 2% over Rs 1cr (Rs 3cr for co-op per FA 2023). Non-filer (no ITR for last 3 AYs): 2% over Rs 20L, 5% over Rs 1cr. Govt entities and RBI are exempt. Credit via Form 26AS — not allowed as expense or capital gain offset."
+   "em": "Rs 1 crore limit · 2%",
+   "sub": "A bank, co-operative bank or post office deducts TDS when the cash you withdraw from your accounts with it in a year crosses Rs 1 crore (Rs 3 crore where the account holder is a co-operative society). From 1-Apr-2026 (Sec 393(3), Table Sl. No. 5 of the Income-tax Act 2025) the rate is 2% on the entire amount withdrawn in the year, with no separate rate for non-filers. Up to 31-Mar-2026 (earlier Sec 194N) it was 2% on the amount above the limit, and non-filers paid 2% above Rs 20 lakh and 5% above Rs 1 crore."
   },
   {
    "key": "sec194ib",
@@ -1397,7 +1397,7 @@
    "catLabel": "Compliance",
    "title": "Late Fee & Penalty",
    "em": "234F · 234E · 271H · GST · Sec 50",
-   "sub": "Income tax late-filing fees, TDS penalties, GST late fees (GSTR-1/3B/9), Sec 50 interest and Sec 271C."
+   "sub": "Income tax late-filing fee (Sec 428, earlier 234F), TDS statement late fee (Sec 427, earlier 234E), penalty for late TDS statements (Sec 461, earlier 271H) and for non-deduction (Sec 448, earlier 271C), GST late fees for GSTR-1/3B and Sec 50 interest."
   },
   {
    "key": "sec115bbe",

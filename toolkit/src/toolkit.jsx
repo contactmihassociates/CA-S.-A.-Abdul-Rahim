@@ -2770,37 +2770,30 @@
       const [gstDays, setGstDays] = useToolState("pen.gd",45);
       const r = useMemo(()=>{
         if (tab==="itr"){
-          const fee = income<=500000?1000:5000; // FA2025 Sec 234F
-          return {fee, note: income<=500000?"Income ≤₹5L → ₹1,000":"Income >₹5L → ₹5,000", rows:[["Section","234F"],["Trigger","Belated / revised ITR"],["Fee",`₹${fmt(fee)}`]]};
+          const fee = income<=500000?1000:5000; // Sec 428 (earlier Sec 234F)
+          return {fee, note: income<=500000?"Total income ≤₹5L → ₹1,000":"Total income >₹5L → ₹5,000", rows:[["Section","428 (earlier 234F)"],["Trigger","Return filed after the due date"],["Fee",`₹${fmt(fee)}`]]};
         }
         if (tab==="tds"){
-          const fee234E = Math.min(tdsAmount, tdsDelayDays*200); // FA2025 Sec 234E
-          const pen271H = tdsDelayDays>365?Math.min(100000,Math.max(10000,tdsAmount*0.01)):0; // FA2025 Sec 271H
-          const pen271C = tdsNonDeduct?tdsAmount:0; // FA2025 Sec 271C — equal to TDS not deducted
-          return {fee:fee234E+pen271H+pen271C, note:"234E + 271H + 271C (if applicable)",
-            rows:[["234E (₹200/day)","₹"+fmt(fee234E)],["271H (non-filing>1yr)","₹"+fmt(pen271H)],["271C (non-deduction)","₹"+fmt(pen271C)],["Total","₹"+fmt(fee234E+pen271H+pen271C)]]};
+          const fee234E = Math.min(tdsAmount, tdsDelayDays*200); // Sec 427 (earlier 234E): ₹200/day, capped at the TDS
+          const pen271H = tdsDelayDays>30; // Sec 461 (earlier 271H): ₹10,000 to ₹1,00,000 if filed more than one month late
+          const pen271C = tdsNonDeduct?tdsAmount:0; // Sec 448 (earlier 271C): equal to the TDS not deducted
+          return {fee:fee234E+pen271C, note:"Late fee + penalty for non-deduction (if applicable)" + (pen271H?" · statement penalty shown separately":""),
+            rows:[["Late fee, Sec 427 (₹200/day)","₹"+fmt(fee234E)],["Statement penalty, Sec 461",pen271H?"₹10,000 to ₹1,00,000 (not in total)":"Nil if filed within one month with TDS, fee and interest paid"],["Non-deduction penalty, Sec 448","₹"+fmt(pen271C)],["Total (fee + Sec 448)","₹"+fmt(fee234E+pen271C)]]};
         }
         if (tab==="gst"){
-          let fee=0, note="";
-          if (gstForm==="1"){
-            // GSTR-1: ₹50/day (₹20/day nil), max ₹10k // FA2025 Sec 47
-            const daily=nilReturn?20:50;
-            fee=Math.min(daily*gstDelayDays,10000);
-            note=`GSTR-1 @ ₹${daily}/day · capped ₹10,000`;
-          } else if (gstForm==="3B"){
-            const daily=nilReturn?20:50;
-            fee=Math.min(daily*gstDelayDays,10000); // FA2025 Sec 47
-            note=`GSTR-3B @ ₹${daily}/day · capped ₹10,000`;
-          } else if (gstForm==="9"){
-            // GSTR-9: ₹200/day, cap 0.25% of T/O // FA2025 Sec 47
-            fee=Math.min(200*gstDelayDays, gstTurnover*0.0025);
-            note=`GSTR-9 @ ₹200/day · capped 0.25% of T/O (₹${fmt(Math.round(gstTurnover*0.0025))})`;
-          }
-          return {fee, note, rows:[["Form","GSTR-"+gstForm],["Days late",gstDelayDays],["Late fee","₹"+fmt(Math.round(fee))],["Note",note]]};
+          // CGST late fee for GSTR-1 / 3B: daily fee and turnover caps from tax-rules.json (notifications 19/2021 and 20/2021). The SGST fee is a separate equal amount.
+          if (gstForm==="9") return {fee:null, note:"GSTR-9 late fee depends on the year and turnover notifications. Not calculated here.", rows:[["Form","GSTR-9"],["Days late",gstDelayDays],["Late fee","Not calculated"]]};
+          const g = rulesFor(DEFAULT_TAX_YEAR).gstLateFee;
+          const band = gstTurnover<=15000000 ? "ato5cr" : gstTurnover<=50000000 ? "ato20cr" : "regular";
+          const daily = nilReturn ? g.nilDaily : g.daily;
+          const cap = nilReturn ? g.nilCap : g.caps[band];
+          const fee = Math.min(daily*gstDelayDays, cap);
+          const note = `GSTR-${gstForm} CGST @ ₹${daily}/day · cap ₹${fmt(cap)} · SGST fee of the same amount is separate`;
+          return {fee, note, rows:[["Form","GSTR-"+gstForm],["Days late",gstDelayDays],["CGST late fee","₹"+fmt(fee)],["CGST + SGST","₹"+fmt(fee*2)]]};
         }
         if (tab==="sec50"){
-          // Sec 50 GST interest: 18% on late tax / 24% on excess ITC // FA2025 Sec 50
-          const rate = gstType==="tax"?18:24;
+          // Sec 50 GST interest: 18% on tax paid late; 18% on ITC wrongly availed and utilised (45th GST Council, from 1-Jul-2017)
+          const rate = 18;
           const interest = Math.round(lateTax*(rate/100)*(gstDays/365));
           return {fee:interest, note:`Sec 50: ${rate}% p.a. for ${gstDays} days`,
             rows:[["Rate",rate+"% p.a."],["Days",gstDays],["Interest","₹"+fmt(interest)]]};
@@ -2809,7 +2802,7 @@
       },[tab,income,tdsAmount,tdsDelayDays,tdsNonDeduct,gstForm,gstDelayDays,gstTurnover,nilReturn,lateTax,gstType,gstDays]);
       return (
         <div className="panel">
-          <PanelHead title="Late Fee & Penalty" em="— 234F · 234E · 271H · GST · Sec 50" sub="Income tax late-filing fees, TDS penalties, GST late fees (GSTR-1/3B/9), Sec 50 interest and Sec 271C." meta="FA2025 Sec 234F/234E/271H/271C<br/>CGST Sec 47/50"/>
+          <PanelHead title="Late Fee & Penalty" em="— 234F · 234E · 271H · GST · Sec 50" sub="Income tax late-filing fee (Sec 428, earlier 234F), TDS statement late fee (Sec 427, earlier 234E), penalty for late TDS statements (Sec 461, earlier 271H) and for non-deduction (Sec 448, earlier 271C), GST late fees for GSTR-1/3B and Sec 50 interest." meta="Income-tax Act 2025 Sec 427/428/448/461<br/>CGST Sec 47/50"/>
           <div className="subtabs">
             {[["itr","234F · ITR"],["tds","TDS Penalty"],["gst","GST Late Fee"],["sec50","Sec 50 Interest"]].map(([k,l])=>(
               <button key={k} className={tab===k?"active":""} onClick={()=>setTab(k)}>{l}</button>
@@ -2820,21 +2813,23 @@
               {tab==="itr" && <NumInput label="Total income" value={income} setValue={setIncome}/>}
               {tab==="tds" && (<>
                 <NumInput label="TDS amount" value={tdsAmount} setValue={setTdsAmount}/>
-                <NumInput label="Days of delay (234E / 271H)" value={tdsDelayDays} setValue={setTdsDelayDays} suffix="" max={3650}/>
-                <label style={{display:"flex",alignItems:"center",gap:"10px",fontSize:"13px"}}><input type="checkbox" checked={tdsNonDeduct} onChange={e=>setTdsNonDeduct(e.target.checked)}/>Sec 271C: TDS not deducted at all (penalty = TDS amount)</label>
+                <NumInput label="Days of delay in filing the TDS statement" value={tdsDelayDays} setValue={setTdsDelayDays} suffix="" max={3650}/>
+                <label style={{display:"flex",alignItems:"center",gap:"10px",fontSize:"13px"}}><input type="checkbox" checked={tdsNonDeduct} onChange={e=>setTdsNonDeduct(e.target.checked)}/>Sec 448 (earlier 271C): TDS not deducted at all (penalty = TDS amount)</label>
+                <div className="hint">From 1-Apr-2025 the Sec 461 (earlier 271H) penalty is not levied if the TDS, fee and interest are paid and the statement is filed within one month of the due date (one year before that date).</div>
               </>)}
               {tab==="gst" && (<>
                 <div className="field"><label>GST Form</label><div className="seg-control">
                   {["1","3B","9"].map(f=><button key={f} className={gstForm===f?"active":""} onClick={()=>setGstForm(f)}>GSTR-{f}</button>)}
                 </div></div>
                 <NumInput label="Days late" value={gstDelayDays} setValue={setGstDelayDays} suffix="" max={3650}/>
-                {gstForm==="9" && <NumInput label="Annual turnover (for GSTR-9 cap)" value={gstTurnover} setValue={setGstTurnover}/>}
-                <label style={{display:"flex",alignItems:"center",gap:"10px",fontSize:"13px"}}><input type="checkbox" checked={nilReturn} onChange={e=>setNilReturn(e.target.checked)}/>Nil return (₹20/day rate)</label>
+                {gstForm!=="9" && <NumInput label="Aggregate turnover in the preceding year (sets the cap)" value={gstTurnover} setValue={setGstTurnover}/>}
+                {gstForm!=="9" && <label style={{display:"flex",alignItems:"center",gap:"10px",fontSize:"13px"}}><input type="checkbox" checked={nilReturn} onChange={e=>setNilReturn(e.target.checked)}/>Nil return (₹10/day CGST, cap ₹250)</label>}
+                {gstForm==="9" && <div className="hint">For the GSTR-9 annual return, check the late fee notification for the year and your turnover. The GSTR-3B/1 late fee calculator covers monthly and quarterly returns in more detail.</div>}
               </>)}
               {tab==="sec50" && (<>
                 <div className="field"><label>Interest type</label><div className="seg-control">
                   <button className={gstType==="tax"?"active":""} onClick={()=>setGstType("tax")}>Late tax (18%)</button>
-                  <button className={gstType==="itc"?"active":""} onClick={()=>setGstType("itc")}>Excess ITC (24%)</button>
+                  <button className={gstType==="itc"?"active":""} onClick={()=>setGstType("itc")}>ITC wrongly availed and utilised (18%)</button>
                 </div></div>
                 <NumInput label="Tax amount / ITC amount" value={lateTax} setValue={setLateTax}/>
                 <NumInput label="Days of delay" value={gstDays} setValue={setGstDays} suffix="" max={3650}/>
@@ -2843,13 +2838,13 @@
             <div>
               <div className="result">
                 <div className="label">Penalty / late fee</div>
-                <div className="big"><span className="cur">₹</span>{fmt(Math.round(r.fee))}</div>
+                <div className="big">{r.fee===null ? "Not calculated" : <><span className="cur">₹</span>{fmt(Math.round(r.fee))}</>}</div>
                 <div className="sub">{r.note}</div>
                 {r.rows&&r.rows.length>0 && <div className="breakdown">{r.rows.map(([k,v],i)=>(
                   <div key={i} className="bd-row"><span className="k">{k}</span><span className="v">{v}</span></div>
                 ))}</div>}
               </div>
-              <div style={{marginTop:"8px",fontSize:"10px",color:"var(--fg-soft)",fontFamily:"var(--mono)"}}>FA2025 STATUTORY AMOUNTS · UPDATED 18 APR 2026</div>
+              <div style={{marginTop:"8px",fontSize:"10px",color:"var(--fg-soft)",fontFamily:"var(--mono)"}}>INCOME-TAX ACT 2025 · CGST ACT 2017 · STATUTORY AMOUNTS</div>
             </div>
           </div>
         </div>
@@ -8574,27 +8569,30 @@
       );
     };
 
-    // Sec 194N — TDS on cash withdrawals > ₹1cr (filer) or > ₹20L (non-filer) per FY.
+    // TDS on cash withdrawals. From 1-Apr-2026: Sec 393(3) Table Sl. No. 5, 2% on the entire amount once the year's total
+    // crosses ₹1 crore (₹3 crore where the recipient is a co-operative society), no separate non-filer rate.
+    // Up to 31-Mar-2026: earlier Sec 194N, 2% on the excess, with the 2% / 5% non-filer rates.
     const Sec194NTool = () => {
       const [withdrawal, setWithdrawal] = useToolState("s194n.amt", 12000000);
-      const [bankType, setBankType] = useToolState("s194n.bank", "regular");
+      const [period, setPeriod] = useToolState("s194n.period", "new");
       const [filerStatus, setFilerStatus] = useToolState("s194n.filer", "filer");
-      const [pyType, setPyType] = useToolState("s194n.entity", "individual");
+      const [recipient, setRecipient] = useToolState("s194n.recipient", "other");
 
       const result = useMemo(() => {
-        // Co-op bank threshold: ₹3cr (FA 2023). Govt entities + Reserve Bank: exempt.
-        const baseLimit = bankType === "coop" ? 30000000 : 10000000;
-        const lowLimit = 2000000; // non-filer trigger
+        const baseLimit = recipient === "coopsoc" ? 30000000 : 10000000;
+        const lowLimit = 2000000;
         let layers = [];
-        if (filerStatus === "filer") {
-          if (withdrawal <= baseLimit) layers.push({ band: `Up to ₹${fmt(baseLimit)} (filer · ${bankType==="coop"?"co-op":"reg"})`, rate: 0, amount: withdrawal, tds: 0 });
+        if (period === "new") {
+          if (withdrawal <= baseLimit) layers.push({ band: `Total up to ₹${fmt(baseLimit)} · no TDS`, rate: 0, amount: withdrawal, tds: 0 });
+          else layers.push({ band: `Total above ₹${fmt(baseLimit)} · 2% on the entire ₹${fmt(withdrawal)}`, rate: 0.02, amount: withdrawal, tds: Math.round(withdrawal*0.02) });
+        } else if (filerStatus === "filer") {
+          if (withdrawal <= baseLimit) layers.push({ band: `Up to ₹${fmt(baseLimit)}`, rate: 0, amount: withdrawal, tds: 0 });
           else {
             layers.push({ band: `Up to ₹${fmt(baseLimit)}`, rate: 0, amount: baseLimit, tds: 0 });
             const excess = withdrawal - baseLimit;
             layers.push({ band: `Over ₹${fmt(baseLimit)} @ 2%`, rate: 0.02, amount: excess, tds: Math.round(excess*0.02) });
           }
         } else {
-          // non-filer: 2% > 20L, 5% > 1cr (single bank, single FY)
           if (withdrawal <= lowLimit) layers.push({ band: `Up to ₹${fmt(lowLimit)} (non-filer)`, rate: 0, amount: withdrawal, tds: 0 });
           else if (withdrawal <= baseLimit) {
             layers.push({ band: `Up to ₹${fmt(lowLimit)}`, rate: 0, amount: lowLimit, tds: 0 });
@@ -8609,43 +8607,43 @@
         }
         const totalTDS = layers.reduce((s,l)=>s+l.tds,0);
         return { layers, totalTDS, baseLimit, lowLimit };
-      }, [withdrawal, bankType, filerStatus, pyType]);
+      }, [withdrawal, period, filerStatus, recipient]);
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 194N · Cash Withdrawal TDS" em="— ₹1Cr filer · ₹20L non-filer" sub="Bank, co-op bank or post office deducts TDS on aggregate cash withdrawals from your account in a financial year. Filer: 2% over ₹1cr (₹3cr for co-op per FA 2023). Non-filer (no ITR for last 3 AYs): 2% over ₹20L, 5% over ₹1cr. Govt entities and RBI are exempt. Credit via Form 26AS — not allowed as expense or capital gain offset." meta={`Sec 194N · FA 2020 + 2023<br/>aggregate per bank · FY`}/>
+          <PanelHead title="Sec 194N · Cash Withdrawal TDS" em="— ₹1 crore limit · 2%" sub="A bank, co-operative bank or post office deducts TDS when the cash you withdraw from your accounts with it in a year crosses ₹1 crore (₹3 crore where the account holder is a co-operative society). From 1-Apr-2026 (Sec 393(3), Table Sl. No. 5 of the Income-tax Act 2025) the rate is 2% on the entire amount withdrawn in the year, with no separate rate for non-filers. Up to 31-Mar-2026 (earlier Sec 194N) it was 2% on the amount above the limit, and non-filers paid 2% above ₹20 lakh and 5% above ₹1 crore." meta={`Sec 393(3) Sl. No. 5 · earlier 194N<br/>aggregate per bank · per year`}/>
           <div className="grid-2col">
             <div>
-              <NumInput label="Aggregate cash withdrawal in FY" value={withdrawal} setValue={setWithdrawal}/>
+              <NumInput label="Total cash withdrawn from this bank in the year" value={withdrawal} setValue={setWithdrawal}/>
               <div className="field">
-                <label>Bank type</label>
+                <label>Year of withdrawal</label>
                 <div className="seg-control">
-                  <button className={bankType==="regular"?"active":""} onClick={()=>setBankType("regular")}>Bank · PO</button>
-                  <button className={bankType==="coop"?"active":""} onClick={()=>setBankType("coop")}>Co-op bank</button>
-                </div>
-              </div>
-              <div className="field">
-                <label>ITR filer status</label>
-                <div className="seg-control">
-                  <button className={filerStatus==="filer"?"active":""} onClick={()=>setFilerStatus("filer")}>Filer (last 3 AYs)</button>
-                  <button className={filerStatus==="non"?"active":""} onClick={()=>setFilerStatus("non")}>Non-filer</button>
+                  <button className={period==="new"?"active":""} onClick={()=>setPeriod("new")}>From 1-Apr-2026 (Sec 393)</button>
+                  <button className={period==="old"?"active":""} onClick={()=>setPeriod("old")}>Up to 31-Mar-2026 (earlier 194N)</button>
                 </div>
               </div>
               <div className="field">
                 <label>Account holder</label>
                 <div className="seg-control">
-                  <button className={pyType==="individual"?"active":""} onClick={()=>setPyType("individual")}>Indiv/HUF/Firm</button>
-                  <button className={pyType==="company"?"active":""} onClick={()=>setPyType("company")}>Company/Trust</button>
+                  <button className={recipient==="other"?"active":""} onClick={()=>setRecipient("other")}>Individual, firm, company etc. · ₹1 crore</button>
+                  <button className={recipient==="coopsoc"?"active":""} onClick={()=>setRecipient("coopsoc")}>Co-operative society · ₹3 crore</button>
                 </div>
               </div>
-              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Counts per bank</b> — multiple banks each have their own ₹1cr threshold. The aggregate is calculated bank-wise, not across all banks. Useful for planning large cash deployments.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Exempt deductees:</b> Central/State Government, banks, co-op banks, post office, business correspondents, white-label ATM operators, agricultural produce commission agents (notified).</div></div>
+              {period==="old" && <div className="field">
+                <label>Return filing status (earlier 194N only)</label>
+                <div className="seg-control">
+                  <button className={filerStatus==="filer"?"active":""} onClick={()=>setFilerStatus("filer")}>Filed at least one of the last 3 years</button>
+                  <button className={filerStatus==="non"?"active":""} onClick={()=>setFilerStatus("non")}>Not filed for all 3 years</button>
+                </div>
+              </div>}
+              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Counted bank by bank</b> — the limit applies to the total withdrawn from all your accounts with one bank, co-operative bank or post office in the year. Withdrawals from different banks are not added together.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>No TDS on cash paid to:</b> the Government, a bank, co-operative bank or post office, a banking correspondent or white-label ATM operator of a bank, and persons notified by the Central Government.</div></div>
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:result.totalTDS>0?"oklch(0.22 0.03 250 / 0.5)":"oklch(0.55 0.15 150 / 0.1)",border:`1px solid ${result.totalTDS>0?"var(--gold,#FFB400)":"var(--ok,#16a34a)"}`,marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Sec 194N TDS</div>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ {period==="new" ? "Sec 393(3) TDS" : "Sec 194N TDS"}</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:result.totalTDS>0?"var(--gold,#FFB400)":"var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.totalTDS)}</div>
-                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>On aggregate withdrawal of ₹{fmt(withdrawal)}.</div>
+                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>On total cash withdrawal of ₹{fmt(withdrawal)} in the year.</div>
               </div>
               <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{fontSize:"11.5px",color:"var(--fg-soft)",fontWeight:700,marginBottom:"6px"}}>BAND-WISE BREAKDOWN</div>
@@ -8656,8 +8654,8 @@
                   </div>
                 ))}
               </div>
-              <div className="verdict warn"><div className="ic">⚠</div><div><b>Cannot be claimed as expense</b> — Sec 198 second proviso says TDS u/s 194N is <em>not</em> deemed income; you don't include the gross-up in taxable income, but you do claim it as TDS credit in your ITR. Excess is refunded.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Reset to filer by filing</b> — once you file ITR for any of the last 3 AYs (within the Sec 139 due date), the non-filer disability lifts from the next FY. Simple lifeline for closely-held businesses.</div></div>
+              <div className="verdict warn"><div className="ic">⚠</div><div><b>Not an extra tax</b> — the amount deducted is not added to your income. It appears in your tax credit statement and is claimed as TDS in your return; any excess over your tax is refunded.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>No PAN or inoperative PAN:</b> TDS is deducted at 20% instead of 2%. Keep your PAN linked with Aadhaar.</div></div>
             </div>
           </div>
         </div>
@@ -10172,10 +10170,10 @@
       );
     };
 
-    // Sec 194H — Commission &amp; brokerage TDS: 2% (post 1-Oct-2024) / 5% legacy.
+    // Commission and brokerage TDS: Sec 393(1) Table serial number 1(ii) from 1-Apr-2026 (earlier Sec 194H). 2% from 1-Oct-2024 (5% before); threshold ₹20,000 from 1-Apr-2025 (₹15,000 before).
     const Sec194HTool = () => {
       const [amount, setAmount] = useToolState("s194h.amt", 50000);
-      const [paymentDate, setPaymentDate] = useToolState("s194h.date", "post24");
+      const [paymentDate, setPaymentDate] = useToolState("s194h.date", "fa25");
       const [panFurnished, setPanFurnished] = useToolState("s194h.pan", "yes");
       const [commissionType, setCommissionType] = useToolState("s194h.type", "general");
 
@@ -10188,20 +10186,20 @@
         if (panFurnished === "no") rate = Math.max(rate, 0.20);
         const liable = amount > threshold;
         const tds = liable ? Math.round(amount * rate) : 0;
-        const isExempt = commissionType === "insurance" || commissionType === "lic";
+        const isExempt = commissionType === "insurance" || commissionType === "lottery";
         return { rate, threshold, liable: liable && !isExempt, tds: isExempt ? 0 : tds, isExempt };
       }, [amount, paymentDate, panFurnished, commissionType]);
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 194H · Commission &amp; Brokerage" em="— 2% post-Oct-2024 · ₹20K (FA 2025)" sub="TDS on any payment for services rendered in the course of buying or selling goods or in relation to a transaction. Rate dropped 5% → 2% from 1-Oct-2024 (FA 2024). Threshold lifted ₹15K → ₹20K from 1-Apr-2025 (FA 2025). Insurance commission is under Sec 194D, LIC pension commission under Sec 194DA — separate sections." meta={`Sec 194H · FA 2024 + 2025<br/>2% · ₹20K p.a.`}/>
+          <PanelHead title="Sec 194H · Commission &amp; Brokerage" em="— 2% post-Oct-2024 · ₹20K (FA 2025)" sub="TDS on commission or brokerage, that is, payment to a person acting for another for services in the course of buying or selling goods or in relation to a transaction. Rate dropped 5% → 2% from 1-Oct-2024 (FA 2024). Threshold lifted ₹15K → ₹20K a year from 1-Apr-2025 (FA 2025). From 1-Apr-2026 this is Sec 393(1), Table serial number 1(ii) of the Income-tax Act 2025, at the same 2% and ₹20,000. Insurance commission and lottery ticket commission are covered by separate entries." meta={`Sec 393(1) item 1(ii) · earlier 194H<br/>2% · ₹20K p.a.`}/>
           <div className="grid-2col">
             <div>
               <NumInput label="Commission / brokerage paid (FY)" value={amount} setValue={setAmount}/>
               <div className="field">
                 <label>Payment FY</label>
                 <div className="seg-control">
-                  <button className={paymentDate==="fa25"?"active":""} onClick={()=>setPaymentDate("fa25")}>From 1-Apr-2025</button>
+                  <button className={paymentDate==="fa25"?"active":""} onClick={()=>setPaymentDate("fa25")}>From 1-Apr-2025 (incl. Sec 393)</button>
                   <button className={paymentDate==="post24"?"active":""} onClick={()=>setPaymentDate("post24")}>1-Oct-2024 to 31-Mar-2025</button>
                   <button className={paymentDate==="pre24"?"active":""} onClick={()=>setPaymentDate("pre24")}>Before 1-Oct-2024</button>
                 </div>
@@ -10209,11 +10207,9 @@
               <div className="field">
                 <label>Commission category</label>
                 <select value={commissionType} onChange={e=>setCommissionType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
-                  <option value="general">General commission / brokerage (Sec 194H)</option>
-                  <option value="insurance">Insurance agent (Sec 194D — separate)</option>
-                  <option value="lic">LIC pension / annuity (Sec 194DA)</option>
-                  <option value="bank">Bank commission (counter-credit charges)</option>
-                  <option value="ecom">E-com platform commission (Sec 194O if seller)</option>
+                  <option value="general">Commission or brokerage (earlier Sec 194H)</option>
+                  <option value="insurance">Insurance commission (earlier Sec 194D — separate)</option>
+                  <option value="lottery">Lottery ticket commission (earlier Sec 194G — separate)</option>
                 </select>
               </div>
               <div className="field">
@@ -10233,14 +10229,14 @@
               </div>
               <div style={{padding:"12px",borderRadius:"10px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px",fontSize:"12px",lineHeight:1.6,color:"var(--fg-dim)"}}>
                 <div style={{fontWeight:700,color:"var(--fg)",marginBottom:"6px"}}>Section sibling map</div>
-                <div>• <b>Sec 194H</b> general commission / brokerage — 2%</div>
-                <div>• <b>Sec 194D</b> insurance commission — 5% (or 10% non-indiv) · threshold ₹20K (FA 2025)</div>
-                <div>• <b>Sec 194DA</b> life-insurance maturity (non-Sec 10(10D)) — 5% on income portion · threshold ₹1L</div>
-                <div>• <b>Sec 194O</b> e-com platform on payment to seller — 1% (0.1% if ₹5L+ aggregate)</div>
-                <div>• <b>Sec 194G</b> lottery ticket commission — 5%</div>
+                <div>• <b>Commission / brokerage</b> (earlier 194H; Sec 393(1) item 1(ii)) — 2% · threshold ₹20K</div>
+                <div>• <b>Insurance commission</b> (earlier 194D; Sec 393(1) item 1(i)) — rates in force · threshold ₹20K</div>
+                <div>• <b>Lottery ticket commission</b> (earlier 194G; Sec 393(3) Sl. No. 4) — 2% · threshold ₹20K</div>
+                <div>• <b>Life insurance payout</b> (earlier 194DA) — 2% on the income part · threshold ₹1L</div>
+                <div>• <b>E-commerce operator to seller</b> (earlier 194-O; Sec 393(1) Sl. No. 8(v)) — 0.1% of gross sales</div>
               </div>
-              <div className="verdict warn"><div className="ic">⚠</div><div><b>BSNL/Vodafone v. ACIT</b> — Supreme Court held that telecom company's payment to distributors of prepaid SIM cards is commission attracting Sec 194H, despite "discount" labelling. Substance over form.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Threshold is per FY per deductee.</b> Multiple small payments aggregate. The threshold is on amount paid, not commission rate or qty.</div></div>
+              <div className="verdict warn"><div className="ic">⚠</div><div><b>Bharti Cellular Ltd v. ACIT (Supreme Court, 28-Feb-2024)</b> — telecom companies selling prepaid SIM cards and recharge vouchers to distributors at a reduced rate were held not liable to deduct TDS under Sec 194H, as the distributors bought on their own account and were not agents. The test is whether a principal-agent relationship exists, whatever the payment is called.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Threshold is per year per payee.</b> Small payments to the same person are added up. Once the year's total crosses ₹20,000, TDS is deducted on the whole amount, not just the excess.</div></div>
             </div>
           </div>
         </div>
@@ -13958,42 +13954,42 @@
       </div>;
     };
 
-    // GST Interest — Sec 50(1) 18% on tax, Sec 50(3) 24% on excess ITC.
+    // GST Interest — Sec 50(1) 18% on tax paid late; Sec 50(3) 18% on ITC wrongly availed and utilised (45th GST Council, from 1-Jul-2017).
     const GSTInterestTool = () => {
       const [mode, setMode] = useToolState("gstint.mode", "tax");
       const [amount, setAmount] = useToolState("gstint.amt", 100000);
       const [daysDelayed, setDaysDelayed] = useToolState("gstint.days", 30);
 
       const result = useMemo(() => {
-        const rate = mode === "itc" ? 0.24 : 0.18;
+        const rate = 0.18;
         const interest = Math.round(amount * rate * daysDelayed / 365);
         return { rate, interest };
       }, [mode, amount, daysDelayed]);
 
       return (
         <div className="panel">
-          <PanelHead title="GST Interest · Sec 50(1) / Sec 50(3)" em="— 18% tax · 24% excess ITC" sub="Sec 50(1) levies 18% p.a. simple interest on tax not paid by the due date. Sec 50(3) levies 24% p.a. on input tax credit availed but later reversed — punishes mismatched ITC. Both apply per day from the due date till actual payment." meta={`Sec 50 CGST<br/>18% / 24% p.a.`}/>
+          <PanelHead title="GST Interest · Sec 50(1) / Sec 50(3)" em="— 18% late tax · 18% ITC wrongly used" sub="Sec 50(1) levies 18% p.a. simple interest on tax paid after the due date. Sec 50(3) levies interest on input tax credit wrongly availed and utilised, from the date of utilisation till reversal; the GST Council fixed this at 18% from 1-Jul-2017. Credit wrongly availed but never utilised carries no interest." meta={`Sec 50 CGST · Rule 88B<br/>18% p.a.`}/>
           <div className="grid-2col">
             <div>
               <div className="field">
                 <label>Liability type</label>
                 <div className="seg-control">
-                  <button className={mode==="tax"?"active":""} onClick={()=>setMode("tax")}>Tax outstanding · 18%</button>
-                  <button className={mode==="itc"?"active":""} onClick={()=>setMode("itc")}>Excess ITC reversed · 24%</button>
+                  <button className={mode==="tax"?"active":""} onClick={()=>setMode("tax")}>Tax paid late · 18%</button>
+                  <button className={mode==="itc"?"active":""} onClick={()=>setMode("itc")}>ITC wrongly availed and utilised · 18%</button>
                 </div>
               </div>
-              <NumInput label={mode==="tax" ? "Tax outstanding" : "Excess ITC reversed"} value={amount} setValue={setAmount}/>
-              <NumInput label="Days delayed" value={daysDelayed} setValue={setDaysDelayed} suffix="" max={1000}/>
-              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Sec 50 amendment (FA 2022):</b> interest on tax is on net cash liability (after eligible ITC offset). Earlier, on gross liability. Major relief — saved ITC-rich taxpayers from interest on mere book-entry default.</div></div>
+              <NumInput label={mode==="tax" ? "Tax paid late (cash portion, see note)" : "ITC wrongly availed and utilised"} value={amount} setValue={setAmount}/>
+              <NumInput label={mode==="tax" ? "Days from due date to payment" : "Days from utilisation to reversal"} value={daysDelayed} setValue={setDaysDelayed} suffix="" max={1000}/>
+              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Cash portion only, for a late return:</b> where tax for a period is declared in a return filed after the due date, interest is charged only on the part paid through the electronic cash ledger (proviso to Sec 50(1), substituted by the Finance Act 2021 with effect from 1-Jul-2017). This does not apply where the return is filed after proceedings under Sec 73, 74 or 74A have started.</div></div>
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.72 0.18 25 / 0.1)",border:"1px solid var(--danger,#C0392B)",marginBottom:"12px"}}>
                 <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Interest @ {(result.rate*100).toFixed(0)}%</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--danger,#C0392B)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.interest)}</div>
-                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>On ₹{fmt(amount)} for {daysDelayed} days · simple interest</div>
+                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>₹{fmt(amount)} × 18% × {daysDelayed}/365 · simple interest</div>
               </div>
-              <div className="verdict warn"><div className="ic">⚠</div><div><b>ITC mismatch penalty:</b> if you claimed ITC on a supplier-not-uploaded invoice and that ITC is later reversed, Sec 50(3) 24% applies retrospectively from date of original credit. Track supplier compliance via GSTR-2B.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Sec 50(1) cap:</b> interest computed only on the net cash liability portion. If you had sufficient eligible ITC but failed to offset, interest is computed only on the cash gap — not the gross output tax.</div></div>
+              <div className="verdict warn"><div className="ic">⚠</div><div><b>ITC wrongly availed:</b> interest under Sec 50(3) runs only on the part actually utilised, from the date of utilisation till reversal or payment (Rule 88B(3)). Credit is treated as utilised when the electronic credit ledger balance falls below the wrongly availed amount. Credit that stayed unused in the ledger carries no interest.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Pay in cash:</b> interest is paid through the electronic cash ledger; input tax credit cannot be used for it. Work out CGST and SGST (or IGST) interest separately for each tax head.</div></div>
             </div>
           </div>
         </div>

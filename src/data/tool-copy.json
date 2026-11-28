@@ -1142,12 +1142,12 @@
   "gstint": {
     "h1": "GST interest calculator, Section 50",
     "title": "GST interest calculator, Section 50",
-    "description": "Calculate interest on late payment of GST and on excess input tax credit taken and used. Uses the figures you enter.",
-    "summary": "This tool calculates interest on GST paid late and interest on excess input tax credit claimed or reversed late. It is used by registered taxpayers who pay GST after the due date. You need to enter the amount of tax or credit and the number of days of delay, and the result shows the interest and the total payable.",
+    "description": "Calculate interest on late payment of GST and on input tax credit wrongly taken and used. Uses the figures you enter.",
+    "summary": "This tool calculates interest at 18 percent a year on GST paid late and on input tax credit wrongly taken and used, under section 50 of the CGST Act. It is used by registered taxpayers who pay GST after the due date or reverse wrongly used credit. You need to enter the amount of tax or credit and the number of days of delay, and the result shows the interest.",
     "steps": [
       "Enter the amount of tax or credit and the number of days of delay.",
-      "Choose the interest rate for the type of default to match your situation.",
-      "Read the interest and the total payable in the result."
+      "Choose late tax or wrongly used credit to match your situation.",
+      "Read the interest in the result."
     ],
     "note": "Interest on credit applies only when it was used; confirm the days between the due date and payment."
   },
@@ -1442,12 +1442,12 @@
   "sec194n": {
     "h1": "Cash withdrawal TDS, Section 194N",
     "title": "Cash withdrawal TDS, Section 194N",
-    "description": "Calculate TDS on large cash withdrawals from banks and post offices, which differs for filers and non-filers. Uses the figures you enter.",
-    "summary": "This tool calculates the tax deducted on cash withdrawals from banks, co-operative banks and post offices above the limits for filers and non-filers. It is used by account holders who withdraw large cash amounts. You need to enter the cash withdrawn in the year and whether you have filed returns, and the result shows the limit, the rate and the TDS on the excess.",
+    "description": "Calculate TDS on cash withdrawals above Rs 1 crore from a bank or post office, under the 2025 Act and the earlier section 194N. Uses the figures you enter.",
+    "summary": "This tool calculates the tax deducted on cash withdrawals from banks, co-operative banks and post offices once the year's total crosses Rs 1 crore, or Rs 3 crore for a co-operative society. From 1 April 2026 the rate is 2 percent on the entire amount under section 393(3) of the Income-tax Act, 2025; up to 31 March 2026 the earlier section 194N applied, with higher rates for non-filers. You need to enter the cash withdrawn in the year, the year and the type of account holder, and the result shows the TDS.",
     "steps": [
-      "Enter the cash withdrawn in the year and whether you have filed returns.",
-      "Choose your filing status to match your situation.",
-      "Read the limit, the rate and the TDS on the excess in the result."
+      "Enter the total cash withdrawn from one bank in the year.",
+      "Choose the year and the type of account holder, and for years up to 31 March 2026 your filing status.",
+      "Read the limit, the rate and the TDS in the result."
     ],
     "note": "The TDS is credited in your tax statement; confirm the limit and rate for your category."
   },
