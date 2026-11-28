@@ -1,5 +1,5 @@
 {
- "app": "/toolkit/app.bfbee69eb282.js",
+ "app": "/toolkit/app.556a959f54a6.js",
  "css": "/toolkit/toolkit.78efe9c2bf23.css",
  "categories": [
   {
@@ -1280,7 +1280,7 @@
    "catLabel": "TDS / TCS",
    "title": "Sec 194J · Professional & Technical Fees",
    "em": "10% pro · 2% tech · Rs 50K threshold (FA 2025)",
-   "sub": "TDS on fees for professional services (legal, medical, engineering, architectural, accountancy, technical consultancy, interior decoration etc.) at 10%, fees for technical services at 2% (FA 2020 reduced), director's sitting fees / non-compete / royalty at 10%. Threshold raised to Rs 50,000 from 1-Apr-2025 (FA 2025). No threshold for director fees."
+   "sub": "TDS on fees for professional services (legal, medical, engineering, architectural, accountancy, technical consultancy, interior decoration etc.) at 10%, fees for technical services at 2% (FA 2020 reduced), director's sitting fees / non-compete / royalty at 10% (2% for royalty on sale, distribution or exhibition of films). Threshold raised to Rs 50,000 from 1-Apr-2025 (FA 2025). No threshold for director fees."
   },
   {
    "key": "sec194h",

@@ -1424,23 +1424,23 @@
       // FA2025 Sec 194C — Contractor
       { code:"194C",  name:"Contractor / sub-contractor",          threshold:30000,    rate:0.01,   rateNonInd:0.02, form:"26Q", note:"Single ₹30k / aggregate ₹1L · 1% individual/HUF · 2% company/firm" },
       // FA2025 Sec 194D — Insurance commission. Rate rationalised to 2% w.e.f. 01-Oct-2024 (Finance Act 2024).
-      { code:"194D",  name:"Insurance commission",                 threshold:15000,    rate:0.02,   form:"26Q", note:"2% (reduced from 5% w.e.f. 01-Oct-2024) · threshold ₹15k" },
+      { code:"194D",  name:"Insurance commission",                 threshold:20000,    rate:0.02,   form:"26Q", note:"2% (reduced from 5% w.e.f. 01-Oct-2024) · FA2025 threshold ₹20k (was ₹15k)" },
       // FA2025 Sec 194DA — Life insurance maturity. Rate rationalised to 2% w.e.f. 01-Oct-2024.
       { code:"194DA", name:"Life insurance maturity proceeds",     threshold:100000,   rate:0.02,   form:"26Q", note:"2% on taxable portion (was 1% before 01-Oct-2024) · threshold ₹1L" },
       // FA2025 Sec 194G — Lottery ticket commission. Rate rationalised to 2% w.e.f. 01-Oct-2024.
-      { code:"194G",  name:"Lottery ticket commission",            threshold:15000,    rate:0.02,   form:"26Q", note:"2% (reduced from 5% w.e.f. 01-Oct-2024) · threshold ₹15k" },
+      { code:"194G",  name:"Lottery ticket commission",            threshold:20000,    rate:0.02,   form:"26Q", note:"2% (reduced from 5% w.e.f. 01-Oct-2024) · FA2025 threshold ₹20k (was ₹15k)" },
       // FA2025 Sec 194H — Commission / brokerage. Rate already 2% from Finance Act 2024.
       { code:"194H",  name:"Commission or brokerage",              threshold:20000,    rate:0.02,   form:"26Q", note:"2% (rationalised from 5%) · FA2025 threshold ₹20k" },
-      // FA2025 Sec 194I(a) — Rent P&M. Threshold enhanced to ₹6L by Finance Act 2025.
-      { code:"194I-a",name:"Rent — plant & machinery",             threshold:600000,   rate:0.02,   form:"26Q", note:"FA2025: annual threshold ₹6L (enhanced from ₹2.4L) · 2%" },
-      // FA2025 Sec 194I(b) — Rent land/building. Threshold enhanced to ₹6L by Finance Act 2025.
-      { code:"194I-b",name:"Rent — land / building / furniture",   threshold:600000,   rate:0.10,   form:"26Q", note:"FA2025: annual threshold ₹6L (enhanced from ₹2.4L) · 10%" },
+      // FA2025 Sec 194I(a) — Rent P&M. Threshold ₹50,000 for a month or part of a month.
+      { code:"194I-a",name:"Rent — plant & machinery",             threshold:50000,    rate:0.02,   form:"26Q", note:"FA2025: ₹50,000 for a month or part of a month (was ₹2.4L a year) · enter one month's rent · 2%" },
+      // FA2025 Sec 194I(b) — Rent land/building. Threshold ₹50,000 for a month or part of a month.
+      { code:"194I-b",name:"Rent — land / building / furniture",   threshold:50000,    rate:0.10,   form:"26Q", note:"FA2025: ₹50,000 for a month or part of a month (was ₹2.4L a year) · enter one month's rent · 10%" },
       // FA2025 Sec 194IB — Rent by individual/HUF not liable to audit. Rate 2% from FA2024.
       { code:"194IB", name:"Rent by indiv/HUF (non-audit)",        threshold:50000,    rate:0.02,   form:"26Q", note:"Monthly rent > ₹50k · 2% (reduced from 5% w.e.f. 01-Oct-2024)" },
       // FA2025 Sec 194J — Professional/technical fees.
       { code:"194J",  name:"Professional / technical fees",        threshold:50000,    rate:0.10,   rateTech:0.02, form:"26Q", note:"FA2025 threshold ₹50k · 2% technical services · 10% professional" },
       // FA2025 Sec 194LA — Compensation for compulsory acquisition of immovable property.
-      { code:"194LA", name:"Compensation — compulsory acquisition",threshold:250000,   rate:0.10,   form:"26Q", note:"10% · exempt if under RFCTLARR Act · threshold ₹2.5L" },
+      { code:"194LA", name:"Compensation — compulsory acquisition",threshold:500000,   rate:0.10,   form:"26Q", note:"10% · exempt if under RFCTLARR Act · FA2025 threshold ₹5L (was ₹2.5L)" },
       // FA2025 Sec 194M — Payment by individual/HUF to contractor/professional. Rate rationalised 2% w.e.f. 01-Oct-2024.
       { code:"194M",  name:"Payment by indiv/HUF to contractor/prof",threshold:5000000,rate:0.02,  form:"26Q", note:"Applies where payer not liable to audit · 2% (was 5%) · threshold ₹50L" },
       // FA2025 Sec 194N — Cash withdrawal from bank/co-op/post office.
@@ -1488,6 +1488,7 @@
       const [form13Rate, setForm13Rate] = useToolState("tds.f13r",5);
       const [batchCSV, setBatchCSV] = useToolState("tds.csv","Name,PAN,Amount,Section\nRam Ltd,ABCDR1234A,500000,194J\nSita Associates,ABCDS5678B,200000,194C");
 
+      const nonFilerApplies = y.key === "AY2025-26";  // Sec 206AB applied to payments up to 31-Mar-2025 only
       const calcTDS = (s, amt, pt, pan, nf, sr, f13, f13r) => {
         let rate = s.rate;
         if (s.code==="194C" && pt!=="individual") rate = s.rateNonInd||rate;
@@ -1496,7 +1497,7 @@
         if (f13) rate = f13r / 100;  // FA2025 Sec 197 — certificate rate overrides
         else {
           if (!pan) rate = Math.max(rate, 0.20);  // FA2025 Sec 206AA
-          if (nf && s.code!=="194N" && s.code!=="192") rate = Math.max(rate*2, 0.05);  // FA2025 Sec 206AB
+          if (nf && nonFilerApplies && s.code!=="194N" && s.code!=="192") rate = Math.max(rate*2, 0.05);  // Sec 206AB, omitted from 1-Apr-2025
         }
         const threshold = (s.code==="194A" && sr) ? 100000 : s.threshold;
         const below = threshold>0 && amt<threshold;
@@ -1515,7 +1516,7 @@
           lateNote = `${days} days (${months} mo) · ₹${fmt(lateInterest)} interest`;
         }
         return { ...r, lateInterest, lateNote };
-      },[activeSec, amount, payeeType, hasPan, isSenior, isNonFiler, deductionDate, depositDate, form13, form13Rate]);
+      },[activeSec, amount, payeeType, hasPan, isSenior, isNonFiler, deductionDate, depositDate, form13, form13Rate, nonFilerApplies]);
 
       const batchResults = useMemo(()=>{
         if (subTab!=="batch") return [];
@@ -1558,12 +1559,13 @@
                 <div style={{display:"flex",gap:"10px",flexWrap:"wrap"}}>
                   <label style={{display:"inline-flex",alignItems:"center",gap:"8px",fontSize:"13px"}}><input type="checkbox" checked={hasPan} onChange={e=>setHasPan(e.target.checked)}/>PAN furnished</label>
                   {activeSec.code==="194A" && <label style={{display:"inline-flex",alignItems:"center",gap:"8px",fontSize:"13px"}}><input type="checkbox" checked={isSenior} onChange={e=>setIsSenior(e.target.checked)}/>Senior (₹1L threshold)</label>}
-                  <label style={{display:"inline-flex",alignItems:"center",gap:"8px",fontSize:"13px"}}><input type="checkbox" checked={isNonFiler} onChange={e=>setIsNonFiler(e.target.checked)}/>Non-filer 206AB</label>
+                  {(nonFilerApplies || activeSec.code==="194N") && <label style={{display:"inline-flex",alignItems:"center",gap:"8px",fontSize:"13px"}}><input type="checkbox" checked={isNonFiler} onChange={e=>setIsNonFiler(e.target.checked)}/>{activeSec.code==="194N" ? "Non-filer (194N)" : "Non-filer 206AB"}</label>}
                   <label style={{display:"inline-flex",alignItems:"center",gap:"8px",fontSize:"13px"}}><input type="checkbox" checked={form13} onChange={e=>setForm13(e.target.checked)}/>Form 13 lower-deduction cert (Sec 197)</label>
                 </div>
                 {form13 && <div className="field-row" style={{marginTop:"8px"}}><NumInput label="Cert rate %" value={form13Rate} setValue={setForm13Rate} suffix="%" max={30}/></div>}
                 {!hasPan && !form13 && <div className="hint" style={{color:"var(--danger)"}}>206AA: rate → max(rate, 20%)</div>}
-                {isNonFiler && !form13 && <div className="hint" style={{color:"var(--warn)"}}>206AB: rate → max(2×rate, 5%)</div>}
+                {isNonFiler && nonFilerApplies && activeSec.code!=="194N" && !form13 && <div className="hint" style={{color:"var(--warn)"}}>206AB: rate → max(2×rate, 5%)</div>}
+                {!nonFilerApplies && activeSec.code!=="194N" && <div className="hint">Sec 206AB (higher TDS for non-filers) was omitted by the Finance Act 2025 from 1-Apr-2025.</div>}
                 {form13 && <div className="hint" style={{color:"var(--ok)"}}>Sec 197 cert overrides 206AA/206AB — use certificate rate.</div>}
               </div>
               <div style={{fontFamily:"var(--mono)",fontSize:"10px",letterSpacing:"0.1em",color:"var(--fg-soft)",textTransform:"uppercase"}}>Late deposit interest (Sec 201(1A))</div>
@@ -3963,65 +3965,80 @@
     // ============================================================================
 
     // ==================== 1. SEC 89(1) RELIEF FOR SALARY ARREARS ====================
+    // Relief for salary arrears (Sec 89(1) of the earlier law, section 157(1) of the Income-tax Act, 2025).
+    // Each earlier year is taxed at the rates of that year; years whose rates are not in tax-rules.json are not estimated.
+    const S89_YEARS = [
+      { key:"AY2026-27", label:"FY 2025-26 (AY 2026-27)" },
+      { key:"AY2025-26", label:"FY 2024-25 (AY 2025-26)" },
+      { key:"earlier",   label:"Earlier year (rates not built in)" },
+    ];
     const Sec89Tool = () => {
+      const curKey = DEFAULT_TAX_YEAR;
       const [salaryThisYear, setSalaryThisYear] = useToolState("s89.cur", 1500000);
       const [arrears, setArrears] = useToolState("s89.arr", 400000);
-      const [prevYears, setPrevYears] = useToolState("s89.prev", [
-        { ay: 2024, salary: 700000, arrearShare: 200000 },
-        { ay: 2025, salary: 900000, arrearShare: 200000 },
+      const [curRegime, setCurRegime] = useToolState("s89.reg", "new");
+      const [prevYears, setPrevYears] = useToolState("s89.rows", [
+        { yr: "AY2025-26", regime: "new", salary: 700000, arrearShare: 200000 },
+        { yr: "AY2026-27", regime: "new", salary: 900000, arrearShare: 200000 },
       ]);
-      const addYear = () => setPrevYears(v => [...v, { ay: 2026, salary: 0, arrearShare: 0 }]);
+      const addYear = () => setPrevYears(v => [...v, { yr: "AY2026-27", regime: "new", salary: 0, arrearShare: 0 }]);
       const setYearF = (i, k, val) => setPrevYears(v => v.map((x, j) => j === i ? { ...x, [k]: val } : x));
 
       const r = useMemo(() => {
-        // Tax with arrears in current year (single-year impact)
-        const taxWithArrears = calcIncomeTax({ grossIncome: salaryThisYear + arrears, regime: "new" });
-        const taxWithoutArrears = calcIncomeTax({ grossIncome: salaryThisYear, regime: "new" });
-        const additionalTaxThisYear = taxWithArrears.totalTax - taxWithoutArrears.totalTax;
-        // Tax if arrears were spread back to original years
-        let spreadTax = 0;
+        const tax = (gross, regime, yearKey) => calcIncomeTax({ grossIncome: gross, regime, yearKey }).totalTax;
+        const additionalTaxThisYear = tax(salaryThisYear + arrears, curRegime, curKey) - tax(salaryThisYear, curRegime, curKey);
+        let spreadTax = 0, missing = false;
         const yearDetails = prevYears.map(y => {
-          const taxWith = calcIncomeTax({ grossIncome: y.salary + y.arrearShare, regime: "new" });
-          const taxWithout = calcIncomeTax({ grossIncome: y.salary, regime: "new" });
-          const addl = taxWith.totalTax - taxWithout.totalTax;
+          if (!S89_YEARS.some(o => o.key === y.yr && o.key !== "earlier")) { missing = true; return { ...y, addl: null }; }
+          const addl = tax(y.salary + y.arrearShare, y.regime, y.yr) - tax(y.salary, y.regime, y.yr);
           spreadTax += addl;
           return { ...y, addl };
         });
-        const relief = Math.max(0, additionalTaxThisYear - spreadTax);
-        return { additionalTaxThisYear, spreadTax, relief, yearDetails };
-      }, [salaryThisYear, arrears, prevYears]);
+        const shared = prevYears.reduce((a, y) => a + (Number(y.arrearShare) || 0), 0);
+        const relief = missing ? null : Math.max(0, additionalTaxThisYear - spreadTax);
+        return { additionalTaxThisYear, spreadTax, relief, yearDetails, missing, shared };
+      }, [salaryThisYear, arrears, curRegime, prevYears]);
 
+      const sel = {width:"100%",padding:"8px 10px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"};
       return (
         <div className="panel">
-          <PanelHead title="Sec 89(1) Relief" em="— salary arrears" sub="Spread arrears back to relevant years and claim the difference as relief. Requires Form 10E filing before ITR." meta={`Sec 89(1) · Form 10E<br/>FY ${currentFY()}`}/>
+          <PanelHead title="Sec 89(1) Relief" em="— salary arrears" sub="Spread arrears back to relevant years and claim the difference as relief. Requires Form 10E filing before ITR." meta={`Sec 89(1) · now section 157(1)<br/>Current year TY ${rulesFor(curKey).fy}`}/>
           <div className="grid-2">
             <div className="form-group">
-              <NumInput label="Current year salary (without arrears)" value={salaryThisYear} setValue={setSalaryThisYear}/>
+              <NumInput label={`Current year salary, TY ${rulesFor(curKey).fy} (without arrears)`} value={salaryThisYear} setValue={setSalaryThisYear}/>
               <NumInput label="Total arrears received this year" value={arrears} setValue={setArrears}/>
+              <div className="field"><label>Regime for the current year</label><div className="seg-control">
+                <button className={curRegime==="new"?"active":""} onClick={()=>setCurRegime("new")}>New regime</button>
+                <button className={curRegime==="old"?"active":""} onClick={()=>setCurRegime("old")}>Old regime</button>
+              </div></div>
               <div style={{borderTop:"1px solid var(--line-soft)",paddingTop:"14px",marginTop:"4px"}}>
-                <div style={{fontSize:"11px",letterSpacing:"0.1em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Spread arrears to prior years</div>
+                <div style={{fontSize:"11px",letterSpacing:"0.1em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Spread arrears to the years they relate to</div>
                 {prevYears.map((y, i) => (
-                  <div key={i} style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr auto",gap:"8px",alignItems:"center",marginBottom:"8px"}}>
-                    <div className="field" style={{marginBottom:0}}><label>AY</label><input type="number" value={y.ay} onChange={e=>setYearF(i,"ay",parseInt(e.target.value)||0)}/></div>
+                  <div key={i} style={{display:"grid",gridTemplateColumns:"1.3fr 0.8fr 1fr 1fr auto",gap:"8px",alignItems:"end",marginBottom:"8px"}}>
+                    <div className="field" style={{marginBottom:0}}><label>Year</label><select value={y.yr} onChange={e=>setYearF(i,"yr",e.target.value)} style={sel}>{S89_YEARS.map(o=><option key={o.key} value={o.key}>{o.label}</option>)}</select></div>
+                    <div className="field" style={{marginBottom:0}}><label>Regime</label><select value={y.regime} onChange={e=>setYearF(i,"regime",e.target.value)} style={sel}><option value="new">New</option><option value="old">Old</option></select></div>
                     <NumInput label="Original salary" value={y.salary} setValue={n=>setYearF(i,"salary",n)}/>
                     <NumInput label="Arrear share" value={y.arrearShare} setValue={n=>setYearF(i,"arrearShare",n)}/>
                     <button onClick={()=>setPrevYears(prevYears.filter((_,j)=>j!==i))} style={{background:"rgba(192,57,43,0.12)",color:"var(--danger)",width:"28px",height:"28px",borderRadius:"4px",border:"none",cursor:"pointer"}}>×</button>
                   </div>
                 ))}
                 <button className="btn btn-ghost btn-sm" onClick={addYear}>+ Add prior year</button>
+                <div className="hint" style={{marginTop:"8px"}}>Each year is taxed at the slab rates, standard deduction and rebate of that year, under the regime chosen for it. Salary is treated as the only income; enter other income in the salary figure.</div>
               </div>
             </div>
             <div>
               <div className="result">
                 <div className="label">Section 89(1) Relief</div>
-                <div className="big"><span className="cur">₹</span>{fmt(r.relief)}</div>
-                <div className="sub">Subtract this from tax payable to claim relief</div>
+                <div className="big">{r.relief===null ? "Not calculated" : <><span className="cur">₹</span>{fmt(r.relief)}</>}</div>
+                <div className="sub">{r.relief===null ? "An earlier year with rates not built in is selected. Work out that year by hand or remove it." : "Subtract this from tax payable to claim relief"}</div>
                 <div className="breakdown">
                   <div className="bd-row"><span className="k">Extra tax if arrears taxed in current yr</span><span className="v">₹{fmt(r.additionalTaxThisYear)}</span></div>
-                  <div className="bd-row"><span className="k">Extra tax if spread to prior years</span><span className="v">₹{fmt(r.spreadTax)}</span></div>
-                  <div className="bd-row total"><span className="k">Relief u/s 89(1)</span><span className="v">₹{fmt(r.relief)}</span></div>
+                  {r.yearDetails.map((y,i)=>(<div key={i} className="bd-row"><span className="k">Extra tax in {(S89_YEARS.find(o=>o.key===y.yr)||S89_YEARS[2]).label}</span><span className="v">{y.addl===null?"Not calculated":`₹${fmt(y.addl)}`}</span></div>))}
+                  <div className="bd-row"><span className="k">Extra tax if spread to prior years</span><span className="v">{r.missing?"Not calculated":`₹${fmt(r.spreadTax)}`}</span></div>
+                  <div className="bd-row total"><span className="k">Relief u/s 89(1)</span><span className="v">{r.relief===null?"Not calculated":`₹${fmt(r.relief)}`}</span></div>
                 </div>
               </div>
+              {r.shared !== arrears && <div className="verdict warn"><div className="ic">!</div><div>The arrear shares entered (₹{fmt(r.shared)}) do not add up to the arrears received (₹{fmt(arrears)}).</div></div>}
               <div className="verdict warn"><div className="ic">!</div><div><b>Form 10E mandatory.</b> File Form 10E on the e-filing portal <em>before</em> filing the ITR — without it, the AO will not allow the relief.</div></div>
             </div>
           </div>
@@ -10085,7 +10102,7 @@
       const result = useMemo(() => {
         const threshold = paymentDate === "post" ? 50000 : 30000;
         let rate;
-        if (serviceType === "technical" || callCenter) rate = 0.02;
+        if (serviceType === "technical" || serviceType === "filmroyalty" || callCenter) rate = 0.02;
         else if (serviceType === "director" || serviceType === "noncompete" || serviceType === "royalty") rate = 0.10;
         else rate = 0.10; // professional default
         const fallbackRate = panFurnished === "no" ? 0.20 : null;
@@ -10097,7 +10114,7 @@
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 194J · Professional &amp; Technical Fees" em="— 10% pro · 2% tech · ₹50K threshold (FA 2025)" sub="TDS on fees for professional services (legal, medical, engineering, architectural, accountancy, technical consultancy, interior decoration etc.) at 10%, fees for technical services at 2% (FA 2020 reduced), director's sitting fees / non-compete / royalty at 10%. Threshold raised to ₹50,000 from 1-Apr-2025 (FA 2025). No threshold for director fees." meta={`Sec 194J · FA 2020 + 2025<br/>10% / 2% · ₹50K p.a.`}/>
+          <PanelHead title="Sec 194J · Professional &amp; Technical Fees" em="— 10% pro · 2% tech · ₹50K threshold (FA 2025)" sub="TDS on fees for professional services (legal, medical, engineering, architectural, accountancy, technical consultancy, interior decoration etc.) at 10%, fees for technical services at 2% (FA 2020 reduced), director's sitting fees / non-compete / royalty at 10% (2% for royalty on sale, distribution or exhibition of films). Threshold raised to ₹50,000 from 1-Apr-2025 (FA 2025). No threshold for director fees." meta={`Sec 194J · FA 2020 + 2025<br/>10% / 2% · ₹50K p.a.`}/>
           <div className="grid-2col">
             <div>
               <NumInput label="Annual payment to one person" value={amount} setValue={setAmount}/>
@@ -10108,7 +10125,8 @@
                   <option value="technical">Technical services · 2%</option>
                   <option value="director">Director sitting fees · 10% (no threshold)</option>
                   <option value="noncompete">Non-compete consideration · 10%</option>
-                  <option value="royalty">Royalty / film distribution · 10%</option>
+                  <option value="royalty">Royalty (other than films) · 10%</option>
+                  <option value="filmroyalty">Royalty for sale, distribution or exhibition of films · 2%</option>
                 </select>
               </div>
               <div className="field">
@@ -10147,7 +10165,7 @@
                 <div>Legal · Medical · Engineering · Architecture · Accountancy · Technical consultancy · Interior design · Authorised representation · Film artist · Company secretary · Information technology · Other notified (sports persons, anchors, commentators, event managers).</div>
               </div>
               <div className="verdict warn"><div className="ic">⚠</div><div><b>Director sitting fees</b> have no monetary threshold — TDS applies from the first rupee. Common audit lapse for small private companies paying ₹10-20K sitting fees.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Mutual deductors:</b> if both companies are below tax audit, neither needs to deduct Sec 194J. Once either crosses Sec 44AB audit limits, Sec 194J kicks in for them as deductor.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Who deducts:</b> companies, firms and other payers deduct on these fees whatever their turnover. Under the earlier Sec 194J, an individual or HUF deducted only if its turnover or receipts in the preceding year crossed the Sec 44AB audit limits; otherwise it deducts 2% only when payments to one contractor or professional exceed ₹50 lakh in the year (earlier Sec 194M, now section 393(1) Table Sl. No. 6(ii)). Fees paid by an individual or HUF only for personal purposes are outside the provision.</div></div>
             </div>
           </div>
         </div>
@@ -12465,13 +12483,13 @@
               <NumInput label="Other Goods Vehicles (LGV ≤ 12T)" value={lgvCount} setValue={setLgvCount} suffix="#" max={10}/>
               <NumInput label="Months operated (per vehicle, average)" value={monthsRun} setValue={setMonthsRun} hint="Use 12 unless purchased mid-year" suffix="" max={12}/>
               <NumInput label="Marginal slab %" value={taxSlab} setValue={setTaxSlab} suffix="" max={42}/>
-              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>10-vehicle ceiling:</b> if at any time during the FY you own &gt; 10 goods vehicles, you fall out of Sec 44AE and must maintain regular books + audit. Ownership counts include vehicles leased to you under finance lease.</div></div>
+              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>10-vehicle ceiling:</b> if at any time during the year you own more than 10 goods vehicles, the presumptive scheme does not apply and profit is worked out from regular books of account.</div></div>
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:result.eligible?"oklch(0.22 0.03 250 / 0.5)":"oklch(0.72 0.18 25 / 0.1)",border:`1px solid ${result.eligible?"var(--line-soft)":"var(--danger,#C0392B)"}`,marginBottom:"12px"}}>
                 <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>{result.eligible ? "✓ Sec 44AE eligible" : "✗ &gt; 10 vehicles"}</div>
-                <div style={{fontSize:"30px",fontWeight:900,color:result.eligible?"var(--gold,#FFB400)":"var(--danger,#C0392B)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>{result.eligible ? `₹${fmt(result.total)}` : "Switch to Sec 44AB"}</div>
-                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.eligible ? `Tax on deemed income ₹${fmt(result.deemedIncome)} @ ${taxSlab}% + 4% cess` : "Total vehicles owned exceeds the 10-vehicle ceiling. Maintain regular books and audit."}</div>
+                <div style={{fontSize:"30px",fontWeight:900,color:result.eligible?"var(--gold,#FFB400)":"var(--danger,#C0392B)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>{result.eligible ? `₹${fmt(result.total)}` : "Not eligible"}</div>
+                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.eligible ? `Tax on deemed income ₹${fmt(result.deemedIncome)} @ ${taxSlab}% + 4% cess` : "Total vehicles owned exceeds the 10-vehicle ceiling. Work out profit from regular books of account."}</div>
               </div>
               {result.eligible && (
                 <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
@@ -12480,8 +12498,8 @@
                   <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"6px",display:"flex",justifyContent:"space-between",fontSize:"14px"}}><span style={{fontWeight:700}}>Deemed income</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.deemedIncome)}</b></div>
                 </div>
               )}
-              <div className="verdict ok"><div className="ic">✓</div><div><b>No books, no audit:</b> Sec 44AE removes both Schedule BP and the Sec 44AB requirement. Just declare deemed income in ITR-4 / ITR-3. Pay 100% advance tax in one shot by 15-March (no quarterly instalments).</div></div>
-              <div className="verdict warn" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>Higher actual income:</b> if actual income exceeds the deemed amount, you can declare the higher figure. But once you opt out of Sec 44AE, you must maintain books and audit under Sec 44AB.</div></div>
+              <div className="verdict ok"><div className="ic">✓</div><div><b>No books, no audit:</b> when you declare at least the presumptive income, books of account and tax audit are not required for this business. Report the income in ITR-4 (or ITR-3). Advance tax is paid in the normal instalments; the single 15-March instalment under the earlier law covered only Sec 44AD and 44ADA.</div></div>
+              <div className="verdict warn" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>Higher or lower actual income:</b> if actual profit is higher, declare the higher figure. If you claim profit lower than the presumptive amount and your total income exceeds the basic exemption limit, you must keep books of account and get them audited (section 58(3) of the Income-tax Act, 2025).</div></div>
               <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>FA 2018 tonnage rule:</b> the per-vehicle ₹7,500 used to apply to HGVs too. FA 2018 introduced the tonnage-linked ₹1,000/ton/month for heavy vehicles, recognising bigger trucks earn more.</div></div>
             </div>
           </div>
