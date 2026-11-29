@@ -1335,11 +1335,11 @@
     "h1": "Winnings TDS calculator, Section 194B and 194BA",
     "title": "Section 194B winnings TDS",
     "description": "Calculate TDS on winnings from lotteries, games and online gaming, including net winnings in online games. Uses the figures you enter.",
-    "summary": "This tool calculates the tax deducted on winnings from lotteries, games and online gaming, including net winnings from online games. It is used by payers and recipients of winnings. You need to enter the winning amount, the aggregate winnings and, for online games, the deposits and withdrawals, and the result shows the TDS at the flat rate and the net amount paid.",
+    "summary": "This tool calculates the tax deducted on winnings from lotteries, games and online gaming, including net winnings from online games. It is used by payers and recipients of winnings. You need to enter the winning amount in the transaction or, for online games, the deposits and withdrawals, and whether the winner is resident, and the result shows the TDS at the flat rate.",
     "steps": [
-      "Enter the winning amount, the aggregate winnings and, for online games, the deposits and withdrawals.",
-      "Choose the type of game to match your situation.",
-      "Read the TDS at the flat rate and the net amount paid in the result."
+      "Enter the winning amount in the transaction or, for online games, the deposits and withdrawals.",
+      "Choose the type of game and whether the winner is resident to match your situation.",
+      "Read the TDS at the flat rate in the result."
     ],
     "note": "Rules differ for online gaming and horse racing; check the type of winning and the date."
   },

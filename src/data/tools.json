@@ -1,5 +1,5 @@
 {
- "app": "/toolkit/app.e2b42a7e9230.js",
+ "app": "/toolkit/app.d7de963b82e5.js",
  "css": "/toolkit/toolkit.78efe9c2bf23.css",
  "categories": [
   {
@@ -379,8 +379,8 @@
    "cat": "tax",
    "catLabel": "Direct Tax",
    "title": "Sec 50B · Slump Sale",
-   "em": "Consideration − Net worth · slab tax",
-   "sub": "Transfer of an undertaking as a going concern for a lump-sum without assigning individual values. Capital gain = lump-sum consideration (or FMV per Rule 11UAE, whichever higher post FA 2021) minus net worth. Taxed at applicable slab / corporate rate — NOT the 12.5% LTCG rate. Long-term if undertaking held &gt; 36 months."
+   "em": "Consideration − Net worth · LTCG 12.5%",
+   "sub": "Transfer of an undertaking as a going concern for a lump sum without values for individual assets (Sec 77 of the Income-tax Act 2025, earlier Sec 50B). Capital gain = the fair market value worked out under the rules (not less than the lump-sum consideration) minus net worth. Long-term if the undertaking was held for more than 36 months, taxed at 12.5% without indexation for transfers from 23-Jul-2024; otherwise short-term, taxed at the normal rate."
   },
   {
    "key": "sec43ca",
@@ -398,7 +398,7 @@
    "catLabel": "Direct Tax",
    "title": "Sec 40(a)(i) / (ia) · TDS Disallowance",
    "em": "100% NR / 30% resident",
-   "sub": "Expense is disallowed if TDS was not deducted or not deposited by the Sec 139(1) due date. Sec 40(a)(i): payments to non-resident — 100% disallowed. Sec 40(a)(ia): payments to resident — 30% disallowed (FA 2014 reduced from 100% to 30%). Re-allowed in the year of actual TDS deposit."
+   "sub": "Expense is disallowed if TDS was not deducted or not deposited by the due date for the return (Sec 263(1), earlier 139(1)). Sec 35(b)(ii) of the Income-tax Act 2025 (earlier 40(a)(i)): payments to a non-resident — 100% disallowed. Sec 35(b)(i) (earlier 40(a)(ia)): payments to a resident — 30% disallowed. Re-allowed in the year the TDS is actually paid."
   },
   {
    "key": "sec10aa",
@@ -407,7 +407,7 @@
    "catLabel": "Direct Tax",
    "title": "Sec 10AA · SEZ Unit Tax Holiday",
    "em": "100% × 5 + 50% × 5 + 50% × 5",
-   "sub": "Deduction available to a unit set up in a SEZ. Years 1-5: 100% of export profits. Years 6-10: 50%. Years 11-15: 50% of export profits OR amount transferred to SEZ Re-investment Reserve, whichever is lower. Sunset clause: new units after 31-Mar-2020 don't qualify. MAT/AMT @ 15% still applies on book profits."
+   "sub": "Deduction for a unit in a SEZ under Sec 10AA, continued from tax year 2026-27 by Sec 144 of the Income-tax Act 2025 and computed as under Sec 10AA. Years 1-5: 100% of export profits. Years 6-10: 50%. Years 11-15: up to 50% of export profits, limited to the amount transferred to the SEZ Re-investment Reserve. Only units that began operations by 31-Mar-2020 qualify. MAT still applies on book profits: 15% up to tax year 2025-26, 14% and a final tax from tax year 2026-27."
   },
   {
    "key": "sec14a",
@@ -623,7 +623,7 @@
    "catLabel": "Direct Tax",
    "title": "Sec 56(2)(x) · Gift Tax",
    "em": "gifts from non-relatives",
-   "sub": "Money, immovable or movable property received without (or for inadequate) consideration is taxable as 'Income from Other Sources' if it exceeds the Sec 56(2)(x) thresholds. Gifts from relatives, on marriage, or via will/inheritance are exempt regardless of amount."
+   "sub": "Money, immovable or movable property received without (or for inadequate) consideration is taxable as 'Income from Other Sources' if it exceeds the thresholds of Sec 92(2)(m) of the Income-tax Act 2025 (earlier Sec 56(2)(x)). Gifts from relatives, on marriage, or under a will or inheritance are exempt regardless of amount."
   },
   {
    "key": "angel",
@@ -654,11 +654,11 @@
   },
   {
    "key": "corp115",
-   "label": "Corporate · Sec 115BAA/BAB",
+   "label": "Corporate · Sec 200/201 (115BAA/BAB)",
    "cat": "tax",
    "catLabel": "Direct Tax",
    "title": "Corporate Tax Regime Decider",
-   "em": "normal vs Sec 115BAA vs Sec 115BAB",
+   "em": "normal vs Sec 200 / 201 (earlier 115BAA / 115BAB)",
    "sub": ""
   },
   {
@@ -821,7 +821,7 @@
    "catLabel": "Direct Tax",
    "title": "CII Indexation",
    "em": "cost inflation + LTCG Sec 112",
-   "sub": "Cost Inflation Index adjusts the purchase cost for inflation from FY 2001-02 (base 100) to FY 2026-27 (384). For transfers from 23-Jul-2024, long-term gains are taxed at 12.5% without indexation. A resident individual or HUF selling land or a building acquired before 23-Jul-2024 pays the lower of 12.5% without indexation and 20% with indexation. Tax shown is before surcharge and cess."
+   "sub": "Cost Inflation Index adjusts the purchase cost for inflation from FY 2001-02 (base 100) to FY 2026-27 (384). For transfers before 23-Jul-2024, long-term gains are taxed at 20% with indexation; from 23-Jul-2024, at 12.5% without indexation. A resident individual or HUF selling land or a building acquired before 23-Jul-2024 pays the lower of 12.5% without indexation and 20% with indexation. Tax shown is before surcharge and cess."
   },
   {
    "key": "pol80gg",
@@ -1217,7 +1217,7 @@
    "catLabel": "TDS / TCS",
    "title": "Sec 194B / Sec 194BA · Winnings TDS",
    "em": "30% flat · games & online gaming",
-   "sub": "Sec 194B: 30% on winnings from lotteries, crossword puzzles, card games, TV shows etc., threshold Rs 10,000 aggregate p.a. (FA 2023). Sec 194BB: 30% on horse race winnings. Sec 194BA: 30% on net winnings from online gaming — no threshold, computed on net (withdrawals over deposits), TDS at withdrawal and FY-end (FA 2023)."
+   "sub": "Sec 393(3) Table serial number 1 (earlier Sec 194B): 30% on winnings from lotteries, crossword puzzles, card games, TV shows and betting, where a single transaction exceeds Rs 10,000 (Finance Act 2025). Serial number 3 (earlier Sec 194BB): 30% on horse race winnings, same limit. Serial number 2 (earlier Sec 194BA): 30% on net winnings from online games, no limit, deducted at withdrawal and at the end of the tax year. No cess is added to TDS on payments to a resident."
   },
   {
    "key": "sec194lbb",
@@ -1226,7 +1226,7 @@
    "catLabel": "TDS / TCS",
    "title": "Sec 194LBB · AIF Cat I/II Distribution",
    "em": "10% resident · treaty NR",
-   "sub": "Investment fund registered under SEBI AIF Regulations as Category-I or Category-II deducts TDS on income paid or credited to unit-holders. 10% if unit-holder is resident, treaty rate for NR with PAN/TRC, 30% (or higher under Sec 206AA) otherwise. Cat-III AIFs are taxed at the fund level — Sec 194LBB does not apply."
+   "sub": "Investment fund registered under SEBI AIF Regulations as Category-I or Category-II deducts TDS on income paid or credited to unit-holders. 10% if unit-holder is resident, treaty rate for NR with PAN/TRC, 30% otherwise. Without PAN the rate is at least 20% under Sec 397(2) (earlier 206AA). Cat-III AIFs are taxed at the fund level — Sec 194LBB does not apply."
   },
   {
    "key": "sec194t",
@@ -1550,7 +1550,7 @@
    "catLabel": "Money & Loans",
    "title": "REIT / InvIT Taxation",
    "em": "Interest + dividend + RoC split",
-   "sub": "Distributions split into interest (slab + Sec 194LBA 10% TDS), dividend (tax-free unless SPV opted Sec 115BAA — then slab), and return-of-capital (reduces cost basis, taxed on sale). Units held &gt; 12 months get Sec 112A LTCG (12.5% post-23-Jul-2024 over Rs 1.25L); ≤ 12 months get Sec 111A 20%."
+   "sub": "Distributions split into interest (slab + Sec 194LBA 10% TDS), dividend (exempt under earlier Sec 10(23FD) unless the SPV opted for the 22% regime of Sec 200, earlier 115BAA — then slab), and return-of-capital (reduces cost basis until the total received exceeds the amount at which the unit was issued, after which the excess is taxed as other income). Units held &gt; 12 months get Sec 112A LTCG (12.5% post-23-Jul-2024 over Rs 1.25L); ≤ 12 months get Sec 111A 20%."
   },
   {
    "key": "loandeduct",
@@ -1657,8 +1657,8 @@
    "cat": "nri",
    "catLabel": "NRI / Cross-border",
    "title": "Sec 195 · NR Payment TDS",
-   "em": "Act vs DTAA · Sec 206AA fallback",
-   "sub": "TDS on any sum chargeable in India paid to a non-resident. The rate is the lower of the Act rate and the DTAA rate (if TRC + Form 10F held). Without PAN, Sec 206AA floors the rate at 20%. Surcharge and cess apply only when the IT Act rate is used. Net-of-tax (grossing-up) arrangements increase the TDS by the factor 1/(1−r)."
+   "em": "Act vs DTAA · Sec 397(2) fallback",
+   "sub": "TDS on any sum chargeable in India paid to a non-resident. The rate is the lower of the Act rate and the DTAA rate (if TRC + Form 10F held). Without PAN, Sec 397(2) (earlier 206AA) floors the rate at 20%; Sec 397(2)(c) excludes a non-resident other than a company from this for interest on specified long-term bonds and for payments prescribed by the rules. Surcharge and cess apply only when the IT Act rate is used. Net-of-tax (grossing-up) arrangements increase the TDS by the factor 1/(1−r)."
   },
   {
    "key": "form10f",

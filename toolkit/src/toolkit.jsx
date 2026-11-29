@@ -1524,11 +1524,17 @@
         let lateInterest=0, lateNote="";
         const r = calcTDS(activeSec, amount, payeeType, hasPan, isNonFiler, isSenior, form13, form13Rate, coopSoc);
         if (deductionDate && depositDate) {
-          const d1=new Date(deductionDate), d2=new Date(depositDate);
-          const days=Math.max(0,Math.round((d2-d1)/86400000));
-          const months=Math.ceil(days/30);
-          lateInterest = r.tds * 0.015 * months;  // Sec 398(3)(a)(ii) (earlier Sec 201(1A)): 1.5% pm deposit delay
-          lateNote = `${days} days (${months} mo) · ₹${fmt(lateInterest)} interest`;
+          const [y1,m1,dd1] = deductionDate.split("-").map(Number), [y2,m2,dd2] = depositDate.split("-").map(Number);
+          const t1 = Date.UTC(y1,m1-1,dd1), t2 = Date.UTC(y2,m2-1,dd2);
+          const days = Math.max(0, Math.round((t2-t1)/86400000));
+          // Due date: 7th of the next month, or 30 April for tax deducted in March. Paid by then: no interest.
+          const due = (m1===3) ? Date.UTC(y1,3,30) : Date.UTC(y1,m1,7);
+          const late = t2 > due;
+          // Sec 398(3)(a)(ii) (earlier Sec 201(1A)): 1.5% for every month or part of a month from deduction to payment.
+          // Calendar months are counted, the month of deduction and the month of payment each as a full month.
+          const months = late ? (y2-y1)*12 + (m2-m1) + 1 : 0;
+          lateInterest = r.tds * 0.015 * months;
+          lateNote = late ? `${days} days (${months} mo) · ₹${fmt(lateInterest)} interest` : `${days} days · paid by the due date, no interest`;
         }
         return { ...r, lateInterest, lateNote };
       },[activeSec, amount, payeeType, hasPan, isSenior, isNonFiler, deductionDate, depositDate, form13, form13Rate, nonFilerApplies, isTY, coopSoc]);
@@ -4233,7 +4239,7 @@
                   <div className="bd-row total"><span className="k">Effective rate (lower of two)</span><span className="v">{r.applicable}%</span></div>
                 </div>
               </div>
-              <div className="verdict"><div className="ic">i</div><div>Without TRC / Form 10F / PAN, <b>Sec 206AA</b> kicks in — withholding becomes the higher of 20% or the applicable rate. Always collect documents before remittance.</div></div>
+              <div className="verdict"><div className="ic">i</div><div>Without TRC / Form 10F / PAN, <b>Sec 397(2) (earlier 206AA)</b> kicks in — withholding becomes the higher of 20% or the applicable rate. Without the TRC and Form 10F the treaty rate is not available at all. Always collect documents before remittance.</div></div>
             </div>
           </div>
         </div>
@@ -5212,6 +5218,8 @@
       const [postOfficeInterest, setPostOfficeInterest] = useToolState("80tta.po", 8000);
       const [recurringInterest, setRecurringInterest] = useToolState("80tta.rd", 0);
       const [slab, setSlab] = useToolState("80tta.slab", 0.30);
+      const { y } = useYear();
+      const isTY = y.kind === "TY";
 
       const result = useMemo(() => {
         const isSenior = age !== "under60";
@@ -5219,23 +5227,23 @@
         let section, cap, eligible, deduction;
         if (isSenior) {
           // Sec 80TTB — covers SB + FD + RD + PO interest, cap ₹50K
-          section = "Sec 80TTB"; cap = 50000;
+          section = isTY ? "Sec 153 (earlier 80TTB)" : "Sec 80TTB"; cap = 50000;
           eligible = totalInterest;
           deduction = Math.min(eligible, cap);
         } else {
           // Sec 80TTA — covers SB and PO savings only (not FD/RD), cap ₹10K
-          section = "Sec 80TTA"; cap = 10000;
+          section = isTY ? "Sec 153 (earlier 80TTA)" : "Sec 80TTA"; cap = 10000;
           eligible = sbInterest + postOfficeInterest;
           deduction = Math.min(eligible, cap);
         }
         // Old-regime slab rate chosen by the user, plus 4% health and education cess (surcharge ignored)
         const taxSaved = Math.round(deduction * slab * 1.04);
         return { section, cap, eligible, deduction, totalInterest, taxSaved, isSenior };
-      }, [age, sbInterest, fdInterest, postOfficeInterest, recurringInterest, slab]);
+      }, [age, sbInterest, fdInterest, postOfficeInterest, recurringInterest, slab, isTY]);
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 80TTA / 80TTB" em="— savings & FD interest deduction" sub="Sec 153 of the Income-tax Act 2025 (earlier 80TTA and 80TTB): ₹10,000 deduction for individuals below 60 and HUFs on savings account interest with banks, co-operative banks and post offices (FD/RD not covered). ₹50,000 for resident senior citizens (60+) covering savings, FD, RD and post office deposit interest. Old regime only." meta={`FY ${currentFY()}<br/>Sec 153 (earlier 80TTA · 80TTB)`}/>
+          <PanelHead title="Sec 80TTA / 80TTB" em="— savings & FD interest deduction" sub="Sec 153 of the Income-tax Act 2025 (earlier 80TTA and 80TTB): ₹10,000 deduction for individuals below 60 and HUFs on savings account interest with banks, co-operative banks and post offices (FD/RD not covered). ₹50,000 for resident senior citizens (60+) covering savings, FD, RD and post office deposit interest. Old regime only." meta={isTY ? `${y.label}<br/>Sec 153 (earlier 80TTA · 80TTB)` : `${y.label}<br/>Sec 80TTA · 80TTB`}/>
           <div className="grid-2col">
             <div>
               <div className="field">
@@ -5786,6 +5794,7 @@
       const [improvement, setImprovement] = useToolState("cii.improve", 0);
       const [assetType, setAssetType] = useToolState("cii.asset", "property");
       const [residentIndHuf, setResidentIndHuf] = useToolState("cii.resInd", true);
+      const [saleBefore2307, setSaleBefore2307] = useToolState("cii.saleBefore", false);
       const isTY = y.kind === "TY";
 
       const result = useMemo(() => {
@@ -5796,24 +5805,24 @@
         const indexedImprove = Math.round(improvement * (sellIdx / buyIdx));
         const unindexedGain = saleValue - purchaseCost - improvement;
         const indexedGain = saleValue - indexedCost - indexedImprove;
-        // Sale before FY 2024-25: long-term gains at 20% with indexation (earlier Sec 112 before the Finance (No. 2) Act 2024).
-        // Sale in FY 2024-25 or later is treated as made on or after 23-Jul-2024: 12.5% without indexation, except that a
-        // resident individual / HUF selling land or a building acquired before 23-Jul-2024 pays the lower of 12.5% without
-        // indexation and 20% with indexation (Sec 197 of the 2025 Act, earlier Sec 112 proviso). A purchase in FY 2024-25
-        // may fall either side of 23-Jul-2024, so it is not treated as grandfathered here.
-        const oldLaw = saleStart <= 2023;
+        // Transfer before 23-Jul-2024 (any sale before FY 2024-25, or a FY 2024-25 sale marked as before that date): long-term
+        // gains at 20% with indexation (earlier Sec 112 before the Finance (No. 2) Act 2024). Transfer on or after 23-Jul-2024:
+        // 12.5% without indexation, except that a resident individual / HUF selling land or a building acquired before
+        // 23-Jul-2024 pays the lower of 12.5% without indexation and 20% with indexation (Sec 197 of the 2025 Act, earlier
+        // Sec 112 proviso). A purchase in FY 2024-25 may fall either side of 23-Jul-2024, so it is not treated as grandfathered.
+        const oldLaw = saleStart <= 2023 || (saleStart === 2024 && saleBefore2307);
         const isGrandfathered = !oldLaw && assetType === "property" && residentIndHuf && buyStart <= 2023;
         const taxNoIndex = Math.round(Math.max(0, unindexedGain) * 0.125);
         const taxWithIndex = Math.round(Math.max(0, indexedGain) * 0.20);
         const optimal = oldLaw ? taxWithIndex : isGrandfathered ? Math.min(taxNoIndex, taxWithIndex) : taxNoIndex;
-        const optimalRoute = oldLaw ? "20% with indexation (sale before FY 2024-25)" : isGrandfathered ? (taxWithIndex < taxNoIndex ? "20% indexed (lower of the two)" : "12.5% un-indexed (lower of the two)") : "12.5% un-indexed";
+        const optimalRoute = oldLaw ? "20% with indexation (transfer before 23-Jul-2024)" : isGrandfathered ? (taxWithIndex < taxNoIndex ? "20% indexed (lower of the two)" : "12.5% un-indexed (lower of the two)") : "12.5% un-indexed";
         const sameYear = saleStart === buyStart, badOrder = saleStart < buyStart;
         return { buyIdx, sellIdx, indexedCost, indexedImprove, unindexedGain, indexedGain, isGrandfathered, oldLaw, taxNoIndex, taxWithIndex, optimal, optimalRoute, sameYear, badOrder, buyStart };
-      }, [purchaseFY, saleFY, purchaseCost, saleValue, improvement, assetType, residentIndHuf, cii]);
+      }, [purchaseFY, saleFY, purchaseCost, saleValue, improvement, assetType, residentIndHuf, saleBefore2307, cii]);
 
       return (
         <div className="panel">
-          <PanelHead title="CII Indexation" em="— cost inflation + LTCG Sec 112" sub="Cost Inflation Index adjusts the purchase cost for inflation from FY 2001-02 (base 100) to FY 2026-27 (384). For transfers from 23-Jul-2024, long-term gains are taxed at 12.5% without indexation. A resident individual or HUF selling land or a building acquired before 23-Jul-2024 pays the lower of 12.5% without indexation and 20% with indexation. Tax shown is before surcharge and cess." meta={isTY ? `${y.label}<br/>Sec 72(8)(b) · Sec 197 (earlier 48 · 112)` : `${y.label}<br/>Sec 48 · Sec 112`}/>
+          <PanelHead title="CII Indexation" em="— cost inflation + LTCG Sec 112" sub="Cost Inflation Index adjusts the purchase cost for inflation from FY 2001-02 (base 100) to FY 2026-27 (384). For transfers before 23-Jul-2024, long-term gains are taxed at 20% with indexation; from 23-Jul-2024, at 12.5% without indexation. A resident individual or HUF selling land or a building acquired before 23-Jul-2024 pays the lower of 12.5% without indexation and 20% with indexation. Tax shown is before surcharge and cess." meta={isTY ? `${y.label}<br/>Sec 72(8)(b) · Sec 197 (earlier 48 · 112)` : `${y.label}<br/>Sec 48 · Sec 112`}/>
           <div className="grid-2col">
             <div>
               <div className="field">
@@ -5837,6 +5846,13 @@
                   {Object.keys(cii).map(fy=>(<option key={fy} value={fy}>FY {fy} (CII {cii[fy]})</option>))}
                 </select>
               </div>
+              {saleFY==="2024-25" && <div className="field"><label>Date of sale in FY 2024-25</label>
+                <div className="seg-control">
+                  <button className={saleBefore2307?"active":""} onClick={()=>setSaleBefore2307(true)}>Before 23-Jul-2024</button>
+                  <button className={!saleBefore2307?"active":""} onClick={()=>setSaleBefore2307(false)}>On or after 23-Jul-2024</button>
+                </div>
+                <div className="hint">Before 23-Jul-2024: long-term gains at 20% with indexation. On or after: 12.5% without indexation, with the lower-of-two option for land or a building held by a resident individual or HUF.</div>
+              </div>}
               {assetType==="property" && <label style={{display:"flex",alignItems:"center",gap:"10px",fontSize:"13px"}}><input type="checkbox" checked={residentIndHuf} onChange={e=>setResidentIndHuf(e.target.checked)}/>Seller is a resident individual or HUF</label>}
               {result.badOrder && <div className="hint" style={{color:"var(--danger)"}}>The sale year is before the purchase year.</div>}
               {result.sameYear && <div className="hint" style={{color:"var(--warn)"}}>Bought and sold in the same year: the gain is short-term (land, building and most other assets need more than 24 months; listed securities more than 12 months) and taxed without indexation.</div>}
@@ -6908,7 +6924,7 @@
       );
     };
 
-    // Corporate Tax Regime Decider — normal vs Sec 115BAA vs Sec 115BAB vs MSME Sec 115BAD.
+    // Corporate Tax Regime Decider — normal vs Sec 200 (earlier 115BAA) vs Sec 201 (earlier 115BAB).
     const CorpTaxTool = () => {
       const [entity, setEntity] = useToolState("corp.entity", "domestic-private");
       const [turnover, setTurnover] = useToolState("corp.turnover", 80000000);
@@ -6955,7 +6971,7 @@
         const normalCess = (normalTax + normalSur) * 0.04;
         const normalTotal = Math.round(normalTax + normalSur + normalCess);
 
-        // Sec 115BAA — 22% + 10% surcharge + 4% cess = 25.168% — no deductions
+        // Sec 200 (earlier 115BAA) — 22% + 10% surcharge + 4% cess = 25.168% — no deductions
         const baa_income = normalTaxable + pre115Deductions;
         const baa_tax = baa_income * 0.22;
         const baa_sur = baa_tax * 0.10;
@@ -6995,7 +7011,7 @@
 
       return (
         <div className="panel">
-          <PanelHead title="Corporate Tax Regime Decider" em="— normal vs Sec 115BAA vs Sec 115BAB" sub={`For domestic companies, the concessional regimes give up deductions and incentives for a lower flat rate. ${isTY?"Sec 200 (earlier 115BAA)":"Sec 115BAA"}: 22% (effective 25.168%). ${isTY?"Sec 201 (earlier 115BAB)":"Sec 115BAB"}: 15% (effective 17.16%), only for a manufacturing company set up on or after 1-Oct-2019 that began manufacturing by 31-Mar-2024. Once opted, the choice cannot be withdrawn. MAT does not apply to these regimes.`} meta={isTY ? `${y.label}<br/>Sec 200 · Sec 201 · Sec 206 (earlier 115BAA · 115BAB · 115JB)` : `${y.label}<br/>Sec 115BAA · Sec 115BAB · Sec 115JB`}/>
+          <PanelHead title="Corporate Tax Regime Decider" em="— normal vs Sec 200 / 201 (earlier 115BAA / 115BAB)" sub={`For domestic companies, the concessional regimes give up deductions and incentives for a lower flat rate. ${isTY?"Sec 200 (earlier 115BAA)":"Sec 115BAA"}: 22% (effective 25.168%). ${isTY?"Sec 201 (earlier 115BAB)":"Sec 115BAB"}: 15% (effective 17.16%), only for a manufacturing company set up on or after 1-Oct-2019 that began manufacturing by 31-Mar-2024. Once opted, the choice cannot be withdrawn. MAT does not apply to these regimes.`} meta={isTY ? `${y.label}<br/>Sec 200 · Sec 201 · Sec 206 (earlier 115BAA · 115BAB · 115JB)` : `${y.label}<br/>Sec 115BAA · Sec 115BAB · Sec 115JB`}/>
           <div className="grid-2col">
             <div>
               <div className="field">
@@ -7010,7 +7026,7 @@
               </div>
               <NumInput label={`Turnover or gross receipts (${toYear})`} value={turnover} setValue={setTurnover} hint={`Up to ₹400Cr in ${toYear} → 25%; else 30% (domestic company)`}/>
               <NumInput label="Normal taxable income (after deductions)" value={normalTaxable} setValue={setNormalTaxable}/>
-              <NumInput label="Deductions claimed (80-IA/IB/JJAA, etc.)" value={pre115Deductions} setValue={setPre115Deductions} hint="Foregone if opting Sec 115BAA/BAB"/>
+              <NumInput label="Deductions claimed (80-IA/IB/JJAA, etc.)" value={pre115Deductions} setValue={setPre115Deductions} hint={isTY ? "Foregone if opting Sec 200 / 201 (earlier 115BAA / 115BAB)" : "Foregone if opting Sec 115BAA/BAB"}/>
               {isCompany && <NumInput label={isTY ? "Book profit (MAT base, Sec 206, earlier 115JB)" : "Book profit u/s Sec 115JB (MAT base)"} value={bookProfit} setValue={setBookProfit}/>}
               {isDomCo && (
                 <div className="field">
@@ -7417,12 +7433,14 @@
       const [propValue, setPropValue] = useToolState("gift.propValue", 0);
       const [consideration, setConsideration] = useToolState("gift.consideration", 0);
       const [stampDuty, setStampDuty] = useToolState("gift.sdv", 0);
+      const { y } = useYear();
+      const isTY = y.kind === "TY";
 
       const result = useMemo(() => {
         let taxable = 0, reason = "", exempt = false;
         if (relation === "relative" || occasion === "marriage" || occasion === "will-inheritance" || occasion === "local-authority") {
           exempt = true;
-          reason = `Exempt — ${relation === "relative" ? "received from relative as defined u/s 56(2)(x) Explanation" : occasion === "marriage" ? "received on the occasion of marriage" : occasion === "will-inheritance" ? "received via will or inheritance" : "received from local authority / charitable trust"}.`;
+          reason = `Exempt — ${relation === "relative" ? "received from a relative" : occasion === "marriage" ? "received on the occasion of marriage" : occasion === "will-inheritance" ? "received under a will or by inheritance" : "received from a local authority or a registered charitable trust or institution"}.`;
         } else if (giftType === "money") {
           if (cashGifts > 50000) { taxable = cashGifts; reason = `Aggregate cash gifts ₹${fmt(cashGifts)} > ₹50,000 — entire amount taxable as Income from Other Sources.`; }
           else { reason = `Aggregate ₹${fmt(cashGifts)} ≤ ₹50,000 — fully exempt.`; }
@@ -7431,9 +7449,10 @@
           else { reason = `SDV ₹${fmt(stampDuty)} ≤ ₹50,000 — fully exempt.`; }
         } else if (giftType === "immovable-inadequate") {
           const diff = stampDuty - consideration;
-          const tenPctSdv = stampDuty * 0.10;
-          const safeHarbour = Math.max(50000, tenPctSdv);
-          if (diff > safeHarbour) { taxable = diff; reason = `Diff (SDV − consideration) ₹${fmt(diff)} exceeds safe harbour of higher of ₹50K / 10% of SDV (₹${fmt(safeHarbour)}) — full diff taxable.`; }
+          // Tolerance: higher of ₹50,000 and 10% of the consideration (Sec 92(2)(m)(ii)(B), earlier Sec 56(2)(x)(b)(B))
+          const tenPctCons = consideration * 0.10;
+          const safeHarbour = Math.max(50000, tenPctCons);
+          if (diff > safeHarbour) { taxable = diff; reason = `Diff (SDV − consideration) ₹${fmt(diff)} exceeds the higher of ₹50,000 and 10% of the consideration (₹${fmt(safeHarbour)}) — full diff taxable.`; }
           else { reason = `Diff ₹${fmt(diff)} within safe harbour ₹${fmt(safeHarbour)} — fully exempt.`; }
         } else if (giftType === "movable-no-consideration") {
           if (propValue > 50000) { taxable = propValue; reason = `FMV ₹${fmt(propValue)} > ₹50,000 — entire FMV taxable.`; }
@@ -7444,11 +7463,11 @@
           else { reason = `Diff ₹${fmt(diff)} ≤ ₹50,000 — fully exempt.`; }
         }
         return { taxable, reason, exempt };
-      }, [giftType, relation, occasion, cashGifts, propValue, consideration, stampDuty]);
+      }, [giftType, relation, occasion, cashGifts, propValue, consideration, stampDuty, isTY]);
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 56(2)(x) · Gift Tax" em="— gifts from non-relatives" sub="Money, immovable or movable property received without (or for inadequate) consideration is taxable as 'Income from Other Sources' if it exceeds the Sec 56(2)(x) thresholds. Gifts from relatives, on marriage, or via will/inheritance are exempt regardless of amount." meta={`FY ${currentFY()}<br/>Sec 56(2)(x) · IFOS`}/>
+          <PanelHead title="Sec 56(2)(x) · Gift Tax" em="— gifts from non-relatives" sub="Money, immovable or movable property received without (or for inadequate) consideration is taxable as 'Income from Other Sources' if it exceeds the thresholds of Sec 92(2)(m) of the Income-tax Act 2025 (earlier Sec 56(2)(x)). Gifts from relatives, on marriage, or under a will or inheritance are exempt regardless of amount." meta={isTY ? `${y.label}<br/>Sec 92(2)(m) (earlier 56(2)(x)) · IFOS` : `${y.label}<br/>Sec 56(2)(x) · IFOS`}/>
           <div className="grid-2col">
             <div>
               <div className="field">
@@ -7464,7 +7483,7 @@
                   <option value="regular">Regular (no special occasion)</option>
                   <option value="marriage">On marriage of recipient</option>
                   <option value="will-inheritance">Via will / inheritance</option>
-                  <option value="local-authority">From local authority / charitable trust</option>
+                  <option value="local-authority">From local authority / registered charitable trust</option>
                 </select>
               </div>
               <div className="field">
@@ -7473,7 +7492,7 @@
                   <option value="money">Money (cash / cheque / e-transfer)</option>
                   <option value="immovable-no-consideration">Immovable property — without consideration</option>
                   <option value="immovable-inadequate">Immovable property — inadequate consideration</option>
-                  <option value="movable-no-consideration">Movable (jewellery/shares/art) — without consideration</option>
+                  <option value="movable-no-consideration">Movable (shares, jewellery, bullion, art, VDA) — without consideration</option>
                   <option value="movable-inadequate">Movable — inadequate consideration</option>
                 </select>
               </div>
@@ -7497,10 +7516,10 @@
                 </div>
                 <div style={{fontSize:"12.5px",color:"var(--fg-dim)",lineHeight:1.55}}>{result.reason}</div>
               </div>
-              <div className="verdict"><div className="ic">i</div><div><b>"Relative" u/s 56(2)(x) Explanation</b>: spouse, sibling (own/spouse), lineal ascendant/descendant (own/spouse), spouse of any of these. <b>Not</b> cousin, aunt, niece, friend, fiancé.</div></div>
+              <div className="verdict"><div className="ic">i</div><div><b>"Relative" ({isTY ? "Sec 92(5)(g), earlier Sec 56(2)(x) Explanation" : "Sec 56(2)(x) Explanation"})</b>: spouse, sibling (own/spouse), lineal ascendant/descendant (own/spouse), spouse of any of these. <b>Not</b> cousin, aunt, niece, friend, fiancé.</div></div>
               <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Aggregation rule (money):</b> sum gifts from <em>all</em> non-relatives in the FY. If the total exceeds ₹50K, the <em>entire</em> sum is taxable — not just the excess.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Immovable "inadequate consideration" safe harbour:</b> diff must exceed the higher of ₹50K <em>or</em> 10% of SDV. Otherwise no addition u/s 56(2)(x)(b)(B).</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Report under Schedule OS</b> "Other Sources" → taxed at slab rate. Cost of acquisition for future sale becomes the SDV/FMV that was taxed here (Sec 49(4)).</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Immovable "inadequate consideration" tolerance:</b> the difference must exceed the higher of ₹50,000 <em>or</em> 10% of the consideration. Otherwise nothing is added under {isTY ? "Sec 92(2)(m)(ii)(B) (earlier 56(2)(x)(b)(B))" : "Sec 56(2)(x)(b)(B)"}.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Report under Schedule OS</b> "Other Sources" → taxed at slab rate. Cost of acquisition for a future sale becomes the SDV/FMV that was taxed here (earlier Sec 49(4)).</div></div>
             </div>
           </div>
         </div>
@@ -8008,7 +8027,7 @@
         const totalRent = monthlyRent * monthsRented;
         // Rate: 5% till 30-Sep-2024, 2% from 1-Oct-2024 (FA 2024)
         let rate = paymentDate === "post" ? 0.02 : 0.05;
-        if (landlordPAN === "no") rate = 0.20; // Sec 206AA fallback
+        if (landlordPAN === "no") rate = 0.20; // Sec 397(2)(b)(i) (earlier Sec 206AA), capped at last month's rent by Sec 397(2)(e)
         // Cap: TDS cannot exceed last month's rent (per second proviso to Sec 194IB)
         let tds = liable ? Math.round(totalRent * rate) : 0;
         const cap = monthlyRent;
@@ -8042,7 +8061,7 @@
                 <label>Landlord furnished PAN?</label>
                 <div className="seg-control">
                   <button className={landlordPAN==="yes"?"active":""} onClick={()=>setLandlordPAN("yes")}>Yes</button>
-                  <button className={landlordPAN==="no"?"active":""} onClick={()=>setLandlordPAN("no")}>No · Sec 206AA 20%</button>
+                  <button className={landlordPAN==="no"?"active":""} onClick={()=>setLandlordPAN("no")}>No · Sec 397(2) (earlier 206AA) 20%</button>
                 </div>
               </div>
               <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Difference vs Sec 194I:</b> Sec 194I applies to businesses requiring audit, has a higher ₹2.4L/yr threshold and 10% rate (land/building). Sec 194IB is the easier individual route — no TAN, deduct once a year.</div></div>
@@ -8053,14 +8072,14 @@
                 <div style={{fontSize:"30px",fontWeight:900,color:result.liable?"var(--gold,#FFB400)":"var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"10px"}}>₹{fmt(result.tds)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.liable ? `${(result.rate*100).toFixed(0)}% on ₹${fmt(result.totalRent)}` : `Rent ≤ ₹50K/month — Sec 194IB not applicable`}</div>
               </div>
-              {result.capped && <div className="verdict warn"><div className="ic">⚠</div><div><b>Capped to last month's rent (proviso to Sec 194IB(3)):</b> the TDS amount cannot exceed the rent paid for the last month. Original calc ₹{fmt(Math.round(result.totalRent*result.rate))} → capped to ₹{fmt(result.cap)}.</div></div>}
+              {result.capped && <div className="verdict warn"><div className="ic">⚠</div><div><b>Capped to last month's rent (Sec 397(2)(e), earlier Sec 194IB):</b> the TDS amount cannot exceed the rent paid for the last month. Original calc ₹{fmt(Math.round(result.totalRent*result.rate))} → capped to ₹{fmt(result.cap)}.</div></div>}
               <div style={{padding:"12px",borderRadius:"10px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginTop:"10px",fontSize:"12px",lineHeight:1.6,color:"var(--fg-dim)"}}>
                 <div style={{fontWeight:700,color:"var(--fg)",marginBottom:"6px"}}>Deductor's checklist</div>
                 <div>1. Deduct in March (or exit month) — single shot for the FY.</div>
                 <div>2. Deposit via Form 26QC at <b>tin-nsdl.com</b> within 30 days of month-end.</div>
                 <div>3. Issue Form 16C to landlord within 15 days of Form 26QC due date.</div>
                 <div>4. No TAN needed — use PAN of tenant and landlord.</div>
-                <div>5. Both tenant &amp; landlord PAN are mandatory; missing landlord PAN → Sec 206AA 20%.</div>
+                <div>5. Both tenant &amp; landlord PAN are mandatory; missing landlord PAN → 20% under Sec 397(2) (earlier 206AA), but not more than the last month's rent.</div>
               </div>
               <div className="verdict warn" style={{marginTop:"10px"}}><div className="ic">⚠</div><div><b>Late fee:</b> ₹200/day under Sec 234E (capped at TDS amount). Plus 1% interest per month for late deduction, 1.5% for late deposit. Penalty under Sec 271H up to TDS amount if &gt;1 year delay.</div></div>
             </div>
@@ -8703,7 +8722,7 @@
                 <label>Shareholder PAN furnished?</label>
                 <div className="seg-control">
                   <button className={panFurnished==="yes"?"active":""} onClick={()=>setPanFurnished("yes")}>Yes — 10%</button>
-                  <button className={panFurnished==="no"?"active":""} onClick={()=>setPanFurnished("no")}>No — Sec 206AA 20%</button>
+                  <button className={panFurnished==="no"?"active":""} onClick={()=>setPanFurnished("no")}>No — Sec 397(2) (earlier 206AA) 20%</button>
                 </div>
               </div>
             </div>
@@ -9074,7 +9093,7 @@
 
       return (
         <div className="panel">
-          <PanelHead title="REIT / InvIT Taxation" em="— Interest + dividend + RoC split" sub="Distributions split into interest (slab + Sec 194LBA 10% TDS), dividend (tax-free unless SPV opted Sec 115BAA — then slab), and return-of-capital (reduces cost basis, taxed on sale). Units held &gt; 12 months get Sec 112A LTCG (12.5% post-23-Jul-2024 over ₹1.25L); ≤ 12 months get Sec 111A 20%." meta={`Sec 194LBA · Sec 112A · Sec 10(23FC)<br/>FA 2024`}/>
+          <PanelHead title="REIT / InvIT Taxation" em="— Interest + dividend + RoC split" sub="Distributions split into interest (slab + Sec 194LBA 10% TDS), dividend (exempt under earlier Sec 10(23FD) unless the SPV opted for the 22% regime of Sec 200, earlier 115BAA — then slab), and return-of-capital (reduces cost basis until the total received exceeds the amount at which the unit was issued, after which the excess is taxed as other income). Units held &gt; 12 months get Sec 112A LTCG (12.5% post-23-Jul-2024 over ₹1.25L); ≤ 12 months get Sec 111A 20%." meta={`Sec 194LBA · Sec 112A · Sec 10(23FD)<br/>earlier sections · FA 2024`}/>
           <div className="grid-2col">
             <div>
               <NumInput label="Units held" value={units} setValue={setUnits} suffix="#" max={1000000}/>
@@ -9094,7 +9113,7 @@
               </div>
               <NumInput label="Marginal tax slab %" value={slab} setValue={setSlab} suffix="" max={42}/>
               <div className="field">
-                <label>SPV opted Sec 115BAA (22% corp)?</label>
+                <label>SPV opted Sec 200 (earlier 115BAA, 22%)?</label>
                 <div className="seg-control">
                   <button className={!spv115BAA?"active":""} onClick={()=>setSPV(false)}>No · dividend exempt</button>
                   <button className={spv115BAA?"active":""} onClick={()=>setSPV(true)}>Yes · dividend taxable</button>
@@ -9118,8 +9137,8 @@
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:"var(--fg-dim)"}}>+ 4% cess</span><b>₹{fmt(result.cgCess)}</b></div>
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"6px",display:"flex",justifyContent:"space-between",fontSize:"14px"}}><span style={{fontWeight:700}}>Total CG tax on sale</span><b style={{fontFamily:"var(--mono)",color:"var(--gold,#FFB400)"}}>₹{fmt(result.cgTax + result.cgCess)}</b></div>
               </div>
-              <div className="verdict"><div className="ic">i</div><div><b>FA 2023 dividend twist:</b> if the SPV elected the Sec 115BAA 22% concessional rate, the dividend it passes through the REIT is <em>taxable</em> in your hand. If SPV stayed under normal tax, dividend remains exempt under Sec 10(23FC).</div></div>
-              <div className="verdict warn" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>RoC tracks across years:</b> any return-of-capital reduces your cost basis. When the basis hits zero, further RoC becomes capital gain immediately. Track AIS Schedule of Income carefully each FY.</div></div>
+              <div className="verdict"><div className="ic">i</div><div><b>Dividend and the SPV's option:</b> if the SPV chose the 22% concessional rate (Sec 200, earlier 115BAA), the dividend passed through the trust is <em>taxable</em> in your hand. If the SPV stayed under the normal provisions, the dividend is exempt in your hand (earlier Sec 10(23FD)).</div></div>
+              <div className="verdict warn" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>RoC tracks across years:</b> return of capital not taxed as income reduces the cost of your units (Sec 72(4)). Once the total such amounts received on a unit exceed the amount at which it was issued, the excess is taxed as income from other sources (Sec 92(2)(k), earlier Sec 56(2)(xii), from 1-Apr-2023). This calculator does not track that cumulative total.</div></div>
               <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>FA 2024 holding-period change:</b> business-trust units now go long-term after 12 months (was 36). The Sec 112A 12.5%-over-₹1.25L treatment kicks in alongside listed equity.</div></div>
             </div>
           </div>
@@ -9832,7 +9851,7 @@
       );
     };
 
-    // Sec 195 — TDS on payments to non-residents: rate matrix, DTAA override, Sec 206AA fallback.
+    // Sec 195 — TDS on payments to non-residents: rate matrix, DTAA override, Sec 397(2) (earlier 206AA) fallback.
     const Sec195Tool = () => {
       const [paymentType, setPaymentType] = useToolState("s195.type", "fts");
       const [amount, setAmount] = useToolState("s195.amt", 1000000);
@@ -9843,7 +9862,7 @@
       const [grossUp, setGrossUp] = useToolState("s195.gu", false);
 
       const result = useMemo(() => {
-        // Sec 206AA fallback: 20% if no PAN, even on DTAA
+        // Sec 397(2)(b)(i) (earlier Sec 206AA): 20% if no PAN, even on DTAA; Sec 397(2)(c) relief for some non-residents is not modelled
         let chosenRate = actRate;
         if (trcHeld) chosenRate = Math.min(actRate, dtaaRate);
         if (!panFurnished) chosenRate = Math.max(chosenRate, 20);
@@ -9856,13 +9875,13 @@
         const cs = Math.round((baseTDS + sc) * cess);
         const totalTDS = baseTDS + sc + cs;
         const netPayout = grossUp ? amount : (amount - totalTDS);
-        const rateApplied = chosenRate === dtaaRate ? "DTAA" : (chosenRate === 20 && !panFurnished ? "Sec 206AA" : "IT Act");
+        const rateApplied = chosenRate === dtaaRate ? "DTAA" : (chosenRate === 20 && !panFurnished ? "Sec 397(2) (earlier 206AA)" : "IT Act");
         return { totalTDS, baseTDS, sc, cs, chosenRate, rateApplied, netPayout, useSurcharge };
       }, [paymentType, amount, actRate, dtaaRate, trcHeld, panFurnished, grossUp]);
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 195 · NR Payment TDS" em="— Act vs DTAA · Sec 206AA fallback" sub="TDS on any sum chargeable in India paid to a non-resident. The rate is the lower of the Act rate and the DTAA rate (if TRC + Form 10F held). Without PAN, Sec 206AA floors the rate at 20%. Surcharge and cess apply only when the IT Act rate is used. Net-of-tax (grossing-up) arrangements increase the TDS by the factor 1/(1−r)." meta={`Sec 195 · Sec 206AA · DTAA<br/>15CA + 15CB`}/>
+          <PanelHead title="Sec 195 · NR Payment TDS" em="— Act vs DTAA · Sec 397(2) fallback" sub="TDS on any sum chargeable in India paid to a non-resident. The rate is the lower of the Act rate and the DTAA rate (if TRC + Form 10F held). Without PAN, Sec 397(2) (earlier 206AA) floors the rate at 20%; Sec 397(2)(c) excludes a non-resident other than a company from this for interest on specified long-term bonds and for payments prescribed by the rules. Surcharge and cess apply only when the IT Act rate is used. Net-of-tax (grossing-up) arrangements increase the TDS by the factor 1/(1−r)." meta={`Sec 195 · Sec 397(2) (earlier 206AA) · DTAA<br/>15CA + 15CB`}/>
           <div className="grid-2col">
             <div>
               <div className="field">
@@ -9893,7 +9912,7 @@
                 <label>NR PAN furnished?</label>
                 <div className="seg-control">
                   <button className={panFurnished?"active":""} onClick={()=>setPanFurnished(true)}>Yes</button>
-                  <button className={!panFurnished?"active":""} onClick={()=>setPanFurnished(false)}>No — Sec 206AA floor 20%</button>
+                  <button className={!panFurnished?"active":""} onClick={()=>setPanFurnished(false)}>No — Sec 397(2) (earlier 206AA) floor 20%</button>
                 </div>
               </div>
               <div className="field">
@@ -10303,7 +10322,7 @@
                 <label>Payee PAN furnished?</label>
                 <div className="seg-control">
                   <button className={panFurnished==="yes"?"active":""} onClick={()=>setPanFurnished("yes")}>Yes</button>
-                  <button className={panFurnished==="no"?"active":""} onClick={()=>setPanFurnished("no")}>No — Sec 206AA 20%</button>
+                  <button className={panFurnished==="no"?"active":""} onClick={()=>setPanFurnished("no")}>No — Sec 397(2) (earlier 206AA) 20%</button>
                 </div>
               </div>
               {serviceType==="technical" && (
@@ -10381,7 +10400,7 @@
                 <label>Payee PAN furnished?</label>
                 <div className="seg-control">
                   <button className={panFurnished==="yes"?"active":""} onClick={()=>setPanFurnished("yes")}>Yes</button>
-                  <button className={panFurnished==="no"?"active":""} onClick={()=>setPanFurnished("no")}>No — Sec 206AA 20%</button>
+                  <button className={panFurnished==="no"?"active":""} onClick={()=>setPanFurnished("no")}>No — Sec 397(2) (earlier 206AA) 20%</button>
                 </div>
               </div>
               <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Discount vs commission:</b> Sec 194H targets payments that flow <em>from</em> the principal <em>to</em> the agent for services. Trade discounts deducted on the invoice are not commissions — no TDS.</div></div>
@@ -10470,7 +10489,7 @@
                 <label>Payee PAN furnished?</label>
                 <div className="seg-control">
                   <button className={panFurnished==="yes"?"active":""} onClick={()=>setPanFurnished("yes")}>Yes</button>
-                  <button className={panFurnished==="no"?"active":""} onClick={()=>setPanFurnished("no")}>No — Sec 206AA 20%</button>
+                  <button className={panFurnished==="no"?"active":""} onClick={()=>setPanFurnished("no")}>No — Sec 397(2) (earlier 206AA) 20%</button>
                 </div>
               </div>
             </div>
@@ -10546,7 +10565,7 @@
                 <label>Landlord PAN furnished?</label>
                 <div className="seg-control">
                   <button className={panFurnished==="yes"?"active":""} onClick={()=>setPanFurnished("yes")}>Yes</button>
-                  <button className={panFurnished==="no"?"active":""} onClick={()=>setPanFurnished("no")}>No — Sec 206AA 20%</button>
+                  <button className={panFurnished==="no"?"active":""} onClick={()=>setPanFurnished("no")}>No — Sec 397(2) (earlier 206AA) 20%</button>
                 </div>
               </div>
               <div className="field">
@@ -10794,55 +10813,58 @@
       </div>;
     };
 
-    // Sec 194B / Sec 194BA — Lottery, gambling, online gaming TDS (30% flat).
+    // Winnings TDS: Sec 393(3) Table serial numbers 1, 2 and 3 (earlier Sec 194B, 194BA and 194BB), at the rates in force (30%).
+    // ₹10,000 limit per single transaction for lottery and horse race (Finance Act 2025, and Sec 393(3) serial numbers 1 and 3);
+    // online games: net winnings, no limit. Cess is not added to TDS on payments to a resident; for a non-resident 4% cess
+    // is added here (surcharge, which depends on the amount, is not).
     const Sec194BTool = () => {
       const [mode, setMode] = useToolState("s194b.mode", "lottery");
       const [winnings, setWinnings] = useToolState("s194b.win", 50000);
       const [aggregateFY, setAggregateFY] = useToolState("s194b.agg", 60000);
       const [netDeposit, setNetDeposit] = useToolState("s194b.net", 25000);
       const [withdrawn, setWithdrawn] = useToolState("s194b.wd", 15000);
+      const [nonResident, setNonResident] = useToolState("s194b.nr", false);
 
       const result = useMemo(() => {
         const rate = 0.30;
         let tax, surcharge, cess, total, ground;
         if (mode === "lottery") {
-          // FA 2023: aggregate ₹10K threshold (was per single transaction)
-          const liable = aggregateFY > 10000 || winnings > 10000;
+          // From 1-Apr-2025: ₹10,000 per single transaction (the aggregate-for-the-year test was dropped by FA 2025)
+          const liable = winnings > 10000;
           tax = liable ? Math.round(winnings * rate) : 0;
-          ground = liable ? `30% on ₹${fmt(winnings)} (single)` : "Below aggregate ₹10K threshold (FA 2023)";
+          ground = liable ? `Sec 393(3) serial number 1 (earlier 194B): 30% on ₹${fmt(winnings)}` : "Not above ₹10,000 in this single transaction, so no TDS";
         } else if (mode === "horserace") {
           const liable = winnings > 10000;
           tax = liable ? Math.round(winnings * rate) : 0;
-          ground = liable ? `Sec 194BB 30% on ₹${fmt(winnings)}` : "Below ₹10K threshold";
+          ground = liable ? `Sec 393(3) serial number 3 (earlier 194BB): 30% on ₹${fmt(winnings)}` : "Not above ₹10,000 in this single transaction, so no TDS";
         } else {
-          // Sec 194BA online gaming: tax on net winnings at withdrawal/end of FY, no threshold
+          // Sec 393(3) serial number 2 (earlier Sec 194BA): net winnings at withdrawal / end of the tax year, no threshold
           const netWin = Math.max(0, withdrawn - netDeposit);
           tax = Math.round(netWin * rate);
-          ground = `Sec 194BA 30% on net winnings ₹${fmt(netWin)} (no threshold)`;
+          ground = `Sec 393(3) serial number 2 (earlier 194BA): 30% on net winnings ₹${fmt(netWin)} (no threshold)`;
         }
         surcharge = 0;
-        cess = Math.round(tax * 0.04);
+        cess = nonResident ? Math.round(tax * 0.04) : 0;
         total = tax + surcharge + cess;
         return { rate, tax, cess, total, ground };
-      }, [mode, winnings, aggregateFY, netDeposit, withdrawn]);
+      }, [mode, winnings, aggregateFY, netDeposit, withdrawn, nonResident]);
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 194B / Sec 194BA · Winnings TDS" em="— 30% flat · games & online gaming" sub="Sec 194B: 30% on winnings from lotteries, crossword puzzles, card games, TV shows etc., threshold ₹10,000 aggregate p.a. (FA 2023). Sec 194BB: 30% on horse race winnings. Sec 194BA: 30% on net winnings from online gaming — no threshold, computed on net (withdrawals over deposits), TDS at withdrawal and FY-end (FA 2023)." meta={`Sec 194B · Sec 194BA · Sec 115BBJ<br/>30% · cess 4%`}/>
+          <PanelHead title="Sec 194B / Sec 194BA · Winnings TDS" em="— 30% flat · games & online gaming" sub="Sec 393(3) Table serial number 1 (earlier Sec 194B): 30% on winnings from lotteries, crossword puzzles, card games, TV shows and betting, where a single transaction exceeds ₹10,000 (Finance Act 2025). Serial number 3 (earlier Sec 194BB): 30% on horse race winnings, same limit. Serial number 2 (earlier Sec 194BA): 30% on net winnings from online games, no limit, deducted at withdrawal and at the end of the tax year. No cess is added to TDS on payments to a resident." meta={`Sec 393(3) (earlier 194B · 194BA · 194BB)<br/>Sec 194(1) (earlier 115BB · 115BBJ) · 30%`}/>
           <div className="grid-2col">
             <div>
               <div className="field">
                 <label>Mode</label>
                 <select value={mode} onChange={e=>setMode(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
-                  <option value="lottery">Sec 194B — Lottery / crossword / card game</option>
-                  <option value="horserace">Sec 194BB — Horse race</option>
-                  <option value="online">Sec 194BA — Online gaming (Dream11, MPL, etc.)</option>
+                  <option value="lottery">Serial number 1 (earlier 194B) — Lottery / crossword / card game</option>
+                  <option value="horserace">Serial number 3 (earlier 194BB) — Horse race</option>
+                  <option value="online">Serial number 2 (earlier 194BA) — Online gaming</option>
                 </select>
               </div>
               {mode === "lottery" && (
                 <>
-                  <NumInput label="Single winning amount" value={winnings} setValue={setWinnings}/>
-                  <NumInput label="Aggregate winnings (FY)" value={aggregateFY} setValue={setAggregateFY}/>
+                  <NumInput label="Winning amount in this transaction" value={winnings} setValue={setWinnings} hint="TDS applies where a single transaction exceeds ₹10,000"/>
                 </>
               )}
               {mode === "horserace" && <NumInput label="Winning amount" value={winnings} setValue={setWinnings}/>}
@@ -10852,21 +10874,28 @@
                   <NumInput label="Total withdrawals during FY" value={withdrawn} setValue={setWithdrawn}/>
                 </>
               )}
-              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>No deduction, no setoff:</b> winnings are taxed under Sec 115BB (lottery) / Sec 115BBJ (online) at flat 30% — no Sec 80C/D, no slab, no loss-setoff allowed. Pure consumption tax.</div></div>
+              <div className="field">
+                <label>Winner</label>
+                <div className="seg-control">
+                  <button className={!nonResident?"active":""} onClick={()=>setNonResident(false)}>Resident · no cess on TDS</button>
+                  <button className={nonResident?"active":""} onClick={()=>setNonResident(true)}>Non-resident · plus 4% cess</button>
+                </div>
+              </div>
+              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>No deduction, no setoff:</b> winnings are taxed at a flat 30% under Sec 194(1) Table serial number 1 (earlier Sec 115BB) for lottery and similar winnings and serial number 5 (earlier Sec 115BBJ) for online games — no deductions, no slab, no loss set-off.</div></div>
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--gold,#FFB400)",marginBottom:"12px"}}>
                 <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ TDS deductible</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.total)}</div>
-                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.ground} + 4% cess</div>
+                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.ground}{nonResident ? " + 4% cess" : " · no cess for a resident"}</div>
               </div>
               <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Base TDS @ 30%</span><b>₹{fmt(result.tax)}</b></div>
-                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>+ 4% health &amp; education cess</span><b>₹{fmt(result.cess)}</b></div>
+                {nonResident && <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>+ 4% health &amp; education cess</span><b>₹{fmt(result.cess)}</b></div>}
               </div>
               <div className="verdict warn"><div className="ic">⚠</div><div><b>Prizes in kind:</b> if the prize is a car, holiday, gold etc., the payer must ensure tax has been paid before releasing it. Otherwise the payer is treated as assessee-in-default for the TDS.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Sec 194BA online gaming twist:</b> TDS is at the moment of withdrawal OR FY-end, whichever first — and the platform tracks user wallet on net basis. Deposits roll over; withdrawals net out prior winnings against deposits made.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Sec 115BBJ flat 30%:</b> the winner cannot use Sec 80C/D or basic-exemption headroom to shelter this. Goes into ITR Schedule OS — winnings.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Online games (serial number 2, earlier Sec 194BA):</b> TDS is at the moment of withdrawal OR FY-end, whichever first — and the platform tracks user wallet on net basis. Deposits roll over; withdrawals net out prior winnings against deposits made.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Flat 30% tax (Sec 194(1), earlier 115BB / 115BBJ):</b> the winner cannot use deductions or the basic exemption limit to shelter this. The return adds surcharge and 4% cess where they apply, less the TDS.</div></div>
             </div>
           </div>
         </div>
@@ -11102,7 +11131,7 @@
                 <label>PAN of recipient furnished?</label>
                 <div className="seg-control">
                   <button className={panFurnished==="yes"?"active":""} onClick={()=>setPanFurnished("yes")}>Yes</button>
-                  <button className={panFurnished==="no"?"active":""} onClick={()=>setPanFurnished("no")}>No — Sec 206AA 20%</button>
+                  <button className={panFurnished==="no"?"active":""} onClick={()=>setPanFurnished("no")}>No — Sec 397(2) (earlier 206AA) 20%</button>
                 </div>
               </div>
               <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>RFCTLAA 2013:</b> the Right to Fair Compensation and Transparency in Land Acquisition Act, 2013 — central government acquisitions under this Act are fully tax-exempt under Sec 96 of the Act read with Sec 10(37) IT Act.</div></div>
@@ -11165,7 +11194,7 @@
                 <label>Payee PAN furnished?</label>
                 <div className="seg-control">
                   <button className={panFurnished==="yes"?"active":""} onClick={()=>setPanFurnished("yes")}>Yes</button>
-                  <button className={panFurnished==="no"?"active":""} onClick={()=>setPanFurnished("no")}>No — Sec 206AA 20%</button>
+                  <button className={panFurnished==="no"?"active":""} onClick={()=>setPanFurnished("no")}>No — Sec 397(2) (earlier 206AA) 20%</button>
                 </div>
               </div>
               <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Use case:</b> a high-net-worth individual builds a personal house. Architect bill ₹70L, interior decorator ₹60L, builder advance ₹2cr. None of these are "business" so Sec 194C doesn't apply — Sec 194M does, with TDS at 2% on each.</div></div>
@@ -11297,32 +11326,34 @@
         const netWorth = adjustedAssets - bookLiabilities;
         const capitalGain = effectiveConsideration - netWorth;
         const isLT = holdingMonths > 36;
-        // Sec 50B: tax at slab/corp rate (not the 12.5% LTCG rate)
-        const tax = Math.round(capitalGain * taxRate / 100);
+        // Sec 77(1) (earlier Sec 50B(1)): long-term capital gain, taxed at 12.5% without indexation for transfers on or
+        // after 23-Jul-2024 (Sec 197, earlier Sec 112). Held 36 months or less: short-term, at the rate entered.
+        const appliedRate = isLT ? 12.5 : taxRate;
+        const tax = Math.round(Math.max(0, capitalGain) * appliedRate / 100);
         const cess = Math.round(tax * 0.04);
         const total = tax + cess;
-        return { effectiveConsideration, adjustedAssets, netWorth, capitalGain, isLT, tax, cess, total };
+        return { effectiveConsideration, adjustedAssets, netWorth, capitalGain, isLT, appliedRate, tax, cess, total };
       }, [consideration, bookAssets, bookLiabilities, revaluationReserve, holdingMonths, taxRate, fmv]);
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 50B · Slump Sale" em="— Consideration − Net worth · slab tax" sub="Transfer of an undertaking as a going concern for a lump-sum without assigning individual values. Capital gain = lump-sum consideration (or FMV per Rule 11UAE, whichever higher post FA 2021) minus net worth. Taxed at applicable slab / corporate rate — NOT the 12.5% LTCG rate. Long-term if undertaking held &gt; 36 months." meta={`Sec 50B · Rule 11UAE<br/>Sec 2(42C) "undertaking"`}/>
+          <PanelHead title="Sec 50B · Slump Sale" em="— Consideration − Net worth · LTCG 12.5%" sub="Transfer of an undertaking as a going concern for a lump sum without values for individual assets (Sec 77 of the Income-tax Act 2025, earlier Sec 50B). Capital gain = the fair market value worked out under the rules (not less than the lump-sum consideration) minus net worth. Long-term if the undertaking was held for more than 36 months, taxed at 12.5% without indexation for transfers from 23-Jul-2024; otherwise short-term, taxed at the normal rate." meta={`Sec 77 (earlier 50B) · Sec 197 (earlier 112)<br/>FMV rule (earlier Rule 11UAE)`}/>
           <div className="grid-2col">
             <div>
               <NumInput label="Lump-sum consideration" value={consideration} setValue={setConsideration}/>
-              <NumInput label="FMV per Rule 11UAE" value={fmv} setValue={setFmv} hint="Books, real-estate, financial instruments, etc."/>
+              <NumInput label="FMV under the rules (earlier Rule 11UAE)" value={fmv} setValue={setFmv} hint="Fair market value of the capital assets on the date of transfer"/>
               <NumInput label="Book value of all assets (undertaking)" value={bookAssets} setValue={setBookAssets}/>
               <NumInput label="Book value of all liabilities" value={bookLiabilities} setValue={setBookLiabilities}/>
               <NumInput label="Revaluation reserve / book uplift" value={revaluationReserve} setValue={setRevaluationReserve} hint="Excluded from net-worth computation"/>
               <NumInput label="Undertaking held (months)" value={holdingMonths} setValue={setHoldingMonths} suffix="" max={600}/>
-              <NumInput label="Applicable tax rate %" value={taxRate} setValue={setTaxRate} hint="22% Sec 115BAA / 25% normal / 30% individual top slab" suffix="" max={42}/>
-              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Net worth = book value of assets − liabilities,</b> excluding revaluation reserves and uplift from accounting estimates. Goodwill on the books is included; self-generated goodwill is taken at nil.</div></div>
+              <NumInput label="Tax rate % if short-term" value={taxRate} setValue={setTaxRate} hint="Used only if held 36 months or less: 22% Sec 200 (earlier 115BAA) / 25% or 30% company / slab rate. Long-term gain is taxed at 12.5%." suffix="" max={42}/>
+              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Net worth = value of assets − liabilities as per the books,</b> ignoring any revaluation. Depreciable assets are taken at the tax written down value of the block, self-generated goodwill and assets fully deducted at nil, and other assets at book value (Sec 77(5), earlier Explanation to Sec 50B).</div></div>
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
                 <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ {result.isLT ? "Long-term" : "Short-term"} capital gain</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.total)}</div>
-                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>Effective {taxRate}% on capital gain of ₹{fmt(result.capitalGain)} + 4% cess</div>
+                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.capitalGain < 0 ? `Capital loss of ₹${fmt(-result.capitalGain)} · no tax` : `${result.appliedRate}% on capital gain of ₹${fmt(result.capitalGain)} + 4% cess (surcharge not included)`}</div>
               </div>
               <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Effective consideration (higher of)</span><b>₹{fmt(result.effectiveConsideration)}</b></div>
@@ -11331,9 +11362,9 @@
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"6px",display:"flex",justifyContent:"space-between",fontSize:"13.5px"}}><span style={{fontWeight:700}}>Net worth</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.netWorth)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Capital gain (cons. − net worth)</span><b>₹{fmt(result.capitalGain)}</b></div>
               </div>
-              <div className="verdict warn"><div className="ic">⚠</div><div><b>FA 2021 amendment:</b> Sec 50B now applies even to "exchange" or non-cash slump transfers. The "fair market value" minimum stops sellers from gaming consideration downward. Rule 11UAE computes FMV based on assets + financial instruments + paintings — keep valuation records.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Sec 50B(2) special features:</b> no benefit of Sec 50C/Sec 50CA/Sec 43CA (immovable property &amp; share-deemed-FMV). No indexation. Buyer's cost = consideration (allocated by Rule 11UB).</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Form 3CEA</b> CA certificate is mandatory at the time of filing ITR for slump sale &gt; ₹1,00,00,000. Auditor certifies net worth computation.</div></div>
+              <div className="verdict warn"><div className="ic">⚠</div><div><b>FA 2021 amendment:</b> a slump sale now covers transfers for any consideration, including exchange. The fair market value of the capital assets on the date of transfer, worked out under the rules (earlier Rule 11UAE), is taken as the full value of consideration — keep valuation records.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>No indexation:</b> net worth is treated as the cost of acquisition and improvement, with no indexation. Each undertaking or division is tested for the 36-month holding period.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Accountant's report:</b> every slump sale needs a report from an accountant computing and certifying the net worth (Form 3CEA under the earlier rules), whatever the amount, furnished before the specified date (Sec 77(4), earlier Sec 50B(3)).</div></div>
             </div>
           </div>
         </div>
@@ -11418,6 +11449,11 @@
       const [paymentCategory, setPaymentCategory] = useToolState("s40a.cat", "resident");
       const [taxSlab, setTaxSlab] = useToolState("s40a.slab", 30);
       const [paidNextYear, setPaidNextYear] = useToolState("s40a.next", true);
+      const { y } = useYear();
+      const isTY = y.kind === "TY";
+      // Tax year 2026-27: Sec 35(b)(i) (resident, 30%) and Sec 35(b)(ii) (non-resident, 100%) of the Income-tax Act 2025
+      const S = isTY ? { nr:"Sec 35(b)(ii) (earlier 40(a)(i))", res:"Sec 35(b)(i) (earlier 40(a)(ia))", due:"Sec 263(1) (earlier 139(1))" }
+                     : { nr:"Sec 40(a)(i)", res:"Sec 40(a)(ia)", due:"Sec 139(1)" };
 
       const result = useMemo(() => {
         // Sec 40(a)(ia): resident payments — 30% disallowed if TDS not deducted/deposited by Sec 139(1) due date
@@ -11433,7 +11469,7 @@
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 40(a)(i) / (ia) · TDS Disallowance" em="— 100% NR / 30% resident" sub="Expense is disallowed if TDS was not deducted or not deposited by the Sec 139(1) due date. Sec 40(a)(i): payments to non-resident — 100% disallowed. Sec 40(a)(ia): payments to resident — 30% disallowed (FA 2014 reduced from 100% to 30%). Re-allowed in the year of actual TDS deposit." meta={`Sec 40(a)(i) · Sec 40(a)(ia)<br/>FA 2014 · 100% / 30%`}/>
+          <PanelHead title="Sec 40(a)(i) / (ia) · TDS Disallowance" em="— 100% NR / 30% resident" sub="Expense is disallowed if TDS was not deducted or not deposited by the due date for the return (Sec 263(1), earlier 139(1)). Sec 35(b)(ii) of the Income-tax Act 2025 (earlier 40(a)(i)): payments to a non-resident — 100% disallowed. Sec 35(b)(i) (earlier 40(a)(ia)): payments to a resident — 30% disallowed. Re-allowed in the year the TDS is actually paid." meta={isTY ? `${y.label}<br/>Sec 35(b) (earlier 40(a)(i) · 40(a)(ia)) · 100% / 30%` : `${y.label}<br/>Sec 40(a)(i) · Sec 40(a)(ia) · 100% / 30%`}/>
           <div className="grid-2col">
             <div>
               <NumInput label="Amount of expense / payment" value={expense} setValue={setExpense}/>
@@ -11452,7 +11488,7 @@
                 </div>
               </div>
               <div className="field">
-                <label>TDS deposited by Sec 139(1) due date?</label>
+                <label>TDS deposited by the {S.due} due date?</label>
                 <div className="seg-control">
                   <button className={tdsDeposited?"active":""} onClick={()=>setTdsDeposited(true)}>Yes</button>
                   <button className={!tdsDeposited?"active":""} onClick={()=>setTdsDeposited(false)}>No</button>
@@ -11471,7 +11507,7 @@
               <div style={{padding:"18px",borderRadius:"12px",background:result.compliant?"oklch(0.55 0.15 150 / 0.1)":"oklch(0.72 0.18 25 / 0.1)",border:`1px solid ${result.compliant?"var(--ok,#16a34a)":"var(--danger,#C0392B)"}`,marginBottom:"12px"}}>
                 <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>{result.compliant?"✓ Fully allowable":"✗ Partial / full disallowance"}</div>
                 <div style={{fontSize:"26px",fontWeight:900,color:result.compliant?"var(--ok,#16a34a)":"var(--danger,#C0392B)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>{result.disallowed===0 ? "₹0 disallowed" : `₹${fmt(result.disallowed)} disallowed`}</div>
-                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.compliant ? "TDS deducted &amp; deposited on time" : `${(result.disallowance*100).toFixed(0)}% of ₹${fmt(expense)} disallowed (${paymentCategory==="nr"?"NR Sec 40(a)(i)":"resident Sec 40(a)(ia)"})`}</div>
+                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.compliant ? "TDS deducted and deposited on time" : `${(result.disallowance*100).toFixed(0)}% of ₹${fmt(expense)} disallowed (${paymentCategory==="nr"?`non-resident, ${S.nr}`:`resident, ${S.res}`})`}</div>
               </div>
               {!result.compliant && (
                 <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
@@ -11480,9 +11516,9 @@
                   <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Net cost (timing only)</span><b>₹{fmt(result.taxImpact - Math.round(result.reallowedNextYear * taxSlab / 100))}</b></div>
                 </div>
               )}
-              <div className="verdict"><div className="ic">i</div><div><b>Resident relief (Sec 40(a)(ia) proviso):</b> if the payee has declared the receipt in their return and paid tax on it, the disallowance is reversed and only the interest under Sec 201 / Sec 234E + late-deduction interest applies. Get a CA cert in Form 26A.</div></div>
-              <div className="verdict warn" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>NR payment 100% disallowance:</b> Sec 40(a)(i) bites the full payment if TDS isn't deducted on amounts payable to non-residents. Re-allowed when TDS is finally paid — but the time-value of money cost is severe.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Interest under Sec 201:</b> 1% per month for late deduction, 1.5% for late deposit, irrespective of the disallowance. Plus Sec 234E ₹200/day late-filing fee for TDS returns. Stack adds up quickly.</div></div>
+              <div className="verdict"><div className="ic">i</div><div><b>Payee-paid relief:</b> if the payer is not treated as in default because the payee included the receipt in a return and paid the tax ({isTY ? "Sec 398(2), earlier first proviso to Sec 201(1)" : "first proviso to Sec 201(1)"}), the tax is deemed deducted and paid on the date of the payee's return, so the expense is allowed. An accountant's certificate is needed (Form 26A under the earlier rules). Interest for late deduction still applies.</div></div>
+              <div className="verdict warn" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>NR payment 100% disallowance:</b> {S.nr} disallows the full payment if TDS is not deducted or paid on amounts payable to a non-resident. It is re-allowed when the TDS is finally paid, and the payee-paid relief applies here too.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Interest under {isTY ? "Sec 398(3) (earlier 201(1A))" : "Sec 201(1A)"}:</b> 1% for every month or part of a month for late deduction, 1.5% for late deposit, whatever the disallowance. Plus the ₹200 a day late fee for TDS statements under {isTY ? "Sec 427 (earlier 234E)" : "Sec 234E"}.</div></div>
             </div>
           </div>
         </div>
@@ -11497,6 +11533,10 @@
       const [totalTurnover, setTotalTurnover] = useToolState("s10aa.tot", 100000000);
       const [reinvestReserve, setReinvestReserve] = useToolState("s10aa.res", 0);
       const [taxRate, setTaxRate] = useToolState("s10aa.rate", 25);
+      const { y } = useYear();
+      const isTY = y.kind === "TY";
+      // MAT: 15% up to tax year 2025-26; 14% and a final tax (no new credit) from tax year 2026-27 (Finance Act 2026)
+      const matRate = y.mat || 0.15;
 
       const result = useMemo(() => {
         let band, fraction;
@@ -11516,26 +11556,26 @@
         const taxableProfit = profit - exemption;
         const tax = Math.round(taxableProfit * taxRate / 100);
         const cess = Math.round(tax * 0.04);
-        // MAT applies on book profits at 15%
-        const matTax = Math.round(profit * 0.15);
+        // MAT on book profit (taken here as the profit entered)
+        const matTax = Math.round(profit * matRate);
         const totalTax = Math.max(tax + cess, matTax * 1.04);
         const taxWithoutHoliday = Math.round(profit * taxRate * 1.04 / 100);
         const taxSaved = Math.max(0, taxWithoutHoliday - totalTax);
         return { band, fraction, exportProfit, exemption, taxableProfit, tax, cess, matTax, totalTax, taxSaved };
-      }, [profit, yearOfUnit, exportTurnover, totalTurnover, reinvestReserve, taxRate]);
+      }, [profit, yearOfUnit, exportTurnover, totalTurnover, reinvestReserve, taxRate, matRate]);
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 10AA · SEZ Unit Tax Holiday" em="— 100% × 5 + 50% × 5 + 50% × 5" sub="Deduction available to a unit set up in a SEZ. Years 1-5: 100% of export profits. Years 6-10: 50%. Years 11-15: 50% of export profits OR amount transferred to SEZ Re-investment Reserve, whichever is lower. Sunset clause: new units after 31-Mar-2020 don't qualify. MAT/AMT @ 15% still applies on book profits." meta={`Sec 10AA · MAT 15%<br/>sunset 31-Mar-2020`}/>
+          <PanelHead title="Sec 10AA · SEZ Unit Tax Holiday" em="— 100% × 5 + 50% × 5 + 50% × 5" sub="Deduction for a unit in a SEZ under Sec 10AA, continued from tax year 2026-27 by Sec 144 of the Income-tax Act 2025 and computed as under Sec 10AA. Years 1-5: 100% of export profits. Years 6-10: 50%. Years 11-15: up to 50% of export profits, limited to the amount transferred to the SEZ Re-investment Reserve. Only units that began operations by 31-Mar-2020 qualify. MAT still applies on book profits: 15% up to tax year 2025-26, 14% and a final tax from tax year 2026-27." meta={isTY ? `${y.label}<br/>Sec 144 (earlier 10AA) · MAT 14%` : `${y.label}<br/>Sec 10AA · MAT 15%`}/>
           <div className="grid-2col">
             <div>
               <NumInput label="Profit of SEZ unit (this year)" value={profit} setValue={setProfit}/>
-              <NumInput label="Year of unit (1-15)" value={yearOfUnit} setValue={setYearOfUnit} hint="From year of commencement" suffix="" max={20}/>
+              <NumInput label="Year of unit (1-15)" value={yearOfUnit} setValue={setYearOfUnit} hint="Counted from the year operations began. A unit that began in FY 2019-20, the last year allowed, is in year 8 in FY 2026-27." suffix="" max={20}/>
               <NumInput label="Export turnover" value={exportTurnover} setValue={setExportTurnover}/>
               <NumInput label="Total turnover of unit" value={totalTurnover} setValue={setTotalTurnover}/>
               {yearOfUnit >= 11 && yearOfUnit <= 15 && <NumInput label="Amount transferred to SEZ Re-invest Reserve" value={reinvestReserve} setValue={setReinvestReserve} hint="Required for years 11-15 deduction"/>}
-              <NumInput label="Applicable corporate rate %" value={taxRate} setValue={setTaxRate} hint="25% small co. · 22% Sec 115BAA · 30% normal" suffix="" max={42}/>
-              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Export profit formula Sec 10AA(7):</b> profit × (export turnover / total turnover). Total turnover excludes exempt &amp; non-eligible income. Export turnover excludes freight, telecom &amp; insurance attributable to delivery if not received in convertible forex.</div></div>
+              <NumInput label="Applicable corporate rate %" value={taxRate} setValue={setTaxRate} hint="25% or 30% (normal company rates). A company that opts for Sec 200 (earlier 115BAA) cannot claim this deduction." suffix="" max={42}/>
+              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Export profit formula, Sec 10AA(7):</b> profit × (export turnover / total turnover). Export turnover is the export consideration received in India in convertible foreign exchange within six months of the year end, excluding freight, telecommunication charges and insurance attributable to delivery outside India, and foreign-exchange expenses of services rendered outside India.</div></div>
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
@@ -11545,14 +11585,14 @@
               </div>
               <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Export profit (proportional)</span><b>₹{fmt(Math.round(result.exportProfit))}</b></div>
-                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Sec 10AA exemption</span><b style={{color:"var(--ok,#16a34a)"}}>−₹{fmt(Math.round(result.exemption))}</b></div>
+                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>{isTY ? "Sec 144 deduction (earlier 10AA)" : "Sec 10AA deduction"}</span><b style={{color:"var(--ok,#16a34a)"}}>−₹{fmt(Math.round(result.exemption))}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Normal tax after deduction</span><b>₹{fmt(result.tax + result.cess)}</b></div>
-                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>MAT @ 15% on book profit + cess</span><b>₹{fmt(Math.round(result.matTax * 1.04))}</b></div>
+                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>MAT @ {(matRate*100).toFixed(0)}% on book profit + cess</span><b>₹{fmt(Math.round(result.matTax * 1.04))}</b></div>
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"6px",display:"flex",justifyContent:"space-between",fontSize:"14px"}}><span style={{fontWeight:700}}>Total tax (higher of two)</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(Math.round(result.totalTax))}</b></div>
               </div>
-              <div className="verdict warn"><div className="ic">⚠</div><div><b>MAT credit:</b> the MAT excess over normal tax becomes MAT credit, carryable for 15 AYs. SEZ units are notorious MAT credit hoarders since they hit MAT for years 1-5, then unwind in years 6-10 when 50% normal rate kicks in.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Re-investment reserve (years 11-15):</b> the amount must be utilised within 3 years for acquiring P&amp;M (other than land/building/office equipment). Reserve must be created out of book profits before the deduction.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Sunset clause:</b> new SEZ units after 31-Mar-2020 don't get Sec 10AA. Existing units continue their 15-year clock. Government's IFSCA &amp; GIFT City regimes have effectively succeeded SEZ for fresh tax-holiday investment.</div></div>
+              <div className="verdict warn"><div className="ic">⚠</div><div><b>MAT credit:</b> {isTY ? "from tax year 2026-27 MAT is a final tax for a company that stays under the normal provisions, so no new MAT credit arises, and credit brought forward can be set off only after moving to the concessional regime, within 25% of the tax for the year." : "the MAT paid over normal tax becomes MAT credit, which can be carried forward for 15 years and set off when normal tax exceeds MAT."}</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Re-investment reserve (years 11-15):</b> the amount must be debited to the profit and loss account, credited to the reserve and used to acquire plant or machinery first put to use within 3 years; until then it cannot be paid out as dividend or sent outside India. Unused or misused amounts are taxed later.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Sunset and return:</b> only units that began operations by 31-Mar-2020 qualify, and they continue their 15-year clock. The deduction is lost for a year in which the return is not filed by the due date.</div></div>
             </div>
           </div>
         </div>
@@ -12546,7 +12586,7 @@
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 194LBB · AIF Cat I/II Distribution" em="— 10% resident · treaty NR" sub="Investment fund registered under SEBI AIF Regulations as Category-I or Category-II deducts TDS on income paid or credited to unit-holders. 10% if unit-holder is resident, treaty rate for NR with PAN/TRC, 30% (or higher under Sec 206AA) otherwise. Cat-III AIFs are taxed at the fund level — Sec 194LBB does not apply." meta={`Sec 194LBB · pass-through<br/>Cat I &amp; II only`}/>
+          <PanelHead title="Sec 194LBB · AIF Cat I/II Distribution" em="— 10% resident · treaty NR" sub="Investment fund registered under SEBI AIF Regulations as Category-I or Category-II deducts TDS on income paid or credited to unit-holders. 10% if unit-holder is resident, treaty rate for NR with PAN/TRC, 30% otherwise. Without PAN the rate is at least 20% under Sec 397(2) (earlier 206AA). Cat-III AIFs are taxed at the fund level — Sec 194LBB does not apply." meta={`Sec 194LBB · pass-through<br/>Cat I &amp; II only`}/>
           <div className="grid-2col">
             <div>
               <NumInput label="Distribution amount" value={distribution} setValue={setDistribution}/>
@@ -12571,7 +12611,7 @@
                 <label>Unit-holder PAN furnished?</label>
                 <div className="seg-control">
                   <button className={panFurnished==="yes"?"active":""} onClick={()=>setPanFurnished("yes")}>Yes</button>
-                  <button className={panFurnished==="no"?"active":""} onClick={()=>setPanFurnished("no")}>No — Sec 206AA 20%</button>
+                  <button className={panFurnished==="no"?"active":""} onClick={()=>setPanFurnished("no")}>No — Sec 397(2) (earlier 206AA) 20%</button>
                 </div>
               </div>
               <div className="field">
@@ -13365,7 +13405,7 @@
                 <label>Partner PAN furnished?</label>
                 <div className="seg-control">
                   <button className={panFurnished==="yes"?"active":""} onClick={()=>setPanFurnished("yes")}>Yes</button>
-                  <button className={panFurnished==="no"?"active":""} onClick={()=>setPanFurnished("no")}>No — Sec 206AA 20%</button>
+                  <button className={panFurnished==="no"?"active":""} onClick={()=>setPanFurnished("no")}>No — Sec 397(2) (earlier 206AA) 20%</button>
                 </div>
               </div>
               <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>New section, new compliance:</b> Sec 194T is brand-new. Firms / LLPs that never had a TDS deduction obligation on partner payments must now obtain TAN, deduct &amp; deposit each quarter, file Form 26Q.</div></div>
@@ -14363,7 +14403,7 @@
       angel:        { label:"Sec 56(2)(viib) Angel Tax", comp: AngelTaxTool },
       partner:      { label:"Sec 40(b) Partnership Firm", comp: PartnershipTool },
       fno:          { label:"F&O / Derivatives",      comp: FNOTool },
-      corp115:      { label:"Corporate · Sec 115BAA/BAB", comp: CorpTaxTool },
+      corp115:      { label:"Corporate · Sec 200/201 (115BAA/BAB)", comp: CorpTaxTool },
       coop115:      { label:"Sec 115BAD/BAE Co-op",      comp: Sec115BADTool },
       sec79:        { label:"Sec 79 Share-change Loss",  comp: Sec79Tool },
       sec72a:       { label:"Sec 72A Amalgamation Loss", comp: Sec72ATool },
