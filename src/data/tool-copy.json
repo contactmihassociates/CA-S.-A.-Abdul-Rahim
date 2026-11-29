@@ -147,13 +147,13 @@
     "h1": "Dividend tax and TDS calculator",
     "title": "Dividend tax and TDS calculator",
     "description": "Estimate tax and TDS on dividend income, and the deduction for dividends passed on, for the selected year. Uses the figures you enter.",
-    "summary": "This tool estimates the tax payable on dividend income, the tax deducted at source on it and the deduction for dividend passed on to others. It is used by shareholders and companies that receive and distribute dividends. You need to enter the dividend received, the expenses claimed and your slab rate, and the result shows the taxable dividend, the TDS and the net tax.",
+    "summary": "This tool estimates the tax on dividend income, the tax deducted at source on it and the deduction for dividend passed on by a company. It is used by resident and non-resident shareholders and by companies. You need to enter the dividend received, the recipient type and your tax rate or, for a non-resident, the treaty rate, and the result shows the TDS, the taxable dividend and the tax.",
     "steps": [
-      "Enter the dividend received, the expenses claimed and your slab rate.",
-      "Choose the shareholder type and the payment date to match your situation.",
-      "Read the taxable dividend, the TDS and the net tax in the result."
+      "Enter the dividend received and your tax rate or, for a non-resident, the treaty rate.",
+      "Choose the recipient type, the payment date and the PAN status to match your situation.",
+      "Read the TDS, the taxable dividend and the tax in the result."
     ],
-    "note": "TDS is deducted only above the prescribed annual threshold per payer; check the threshold for your tax year."
+    "note": "The annual TDS limit applies only to an individual paid other than in cash; a non-resident has no limit."
   },
   "cgreinvest": {
     "h1": "Capital gain reinvestment exemption planner",
@@ -207,11 +207,11 @@
     "h1": "Section 54B agricultural land exemption",
     "title": "Section 54B agricultural land exemption",
     "description": "Calculate the exemption on gains from selling agricultural land when you buy new agricultural land within the prescribed period.",
-    "summary": "This tool calculates the exemption on the capital gain from the transfer of agricultural land when new agricultural land is bought within the time allowed. It is used by individuals and HUFs who sold agricultural land that was used for farming. You need to enter the capital gain, the amount spent on new land and the dates of sale and purchase, and the result shows the exempt amount, the taxable gain and the date by which to reinvest.",
+    "summary": "This tool calculates the exemption on the capital gain from the transfer of agricultural land when new agricultural land is bought within the time allowed. It is used by individuals and HUFs who sold land that was used for farming. You need to enter the capital gain, the amount spent on new land and any amount deposited in the capital gains account, and the result shows the exempt amount and the taxable gain.",
     "steps": [
-      "Enter the capital gain, the amount spent on new land and the dates of sale and purchase.",
-      "Choose the dates and the amount reinvested to match your situation.",
-      "Read the exempt amount, the taxable gain and the date by which to reinvest in the result."
+      "Enter the capital gain, the amount spent on new land and any amount deposited in the capital gains account.",
+      "Choose the land type, the assessee type, the use of the land and whether the purchase was within 2 years to match your situation.",
+      "Read the exempt amount and the taxable gain in the result."
     ],
     "note": "Land must have been used for agriculture before sale; unused money may need to be placed in a deposit account."
   },
@@ -219,11 +219,11 @@
     "h1": "Slump sale capital gains calculator",
     "title": "Slump sale capital gains calculator",
     "description": "Compute the capital gain on a slump sale from the consideration and the net worth of the undertaking transferred.",
-    "summary": "This tool computes the capital gain on a slump sale by deducting the net worth of the undertaking from the lump-sum consideration. It is used by business owners and companies selling an undertaking as a going concern. You need to enter the lump-sum consideration, the net worth of the undertaking and the date of the business start, and the result shows the net worth, the capital gain and its short-term or long-term nature.",
+    "summary": "This tool computes the capital gain on a slump sale by deducting the net worth of the undertaking from the lump-sum consideration or the fair market value, whichever is higher. It is used by business owners and companies selling an undertaking as a going concern. You need to enter the consideration, the fair market value, the book values of assets and liabilities, any revaluation and the months the undertaking was held, and the result shows the net worth, the gain and the tax.",
     "steps": [
-      "Enter the lump-sum consideration, the net worth of the undertaking and the date of the business start.",
-      "Choose the holding period of the undertaking to match your situation.",
-      "Read the net worth, the capital gain and its short-term or long-term nature in the result."
+      "Enter the consideration, the fair market value and the book values of assets and liabilities.",
+      "Enter any revaluation, the months held and the tax rate for a short-term gain to match your situation.",
+      "Read the net worth, the capital gain, its short-term or long-term nature and the tax in the result."
     ],
     "note": "Net worth follows a prescribed method and needs a certificate from an accountant; do not use rough accounting values."
   },
@@ -243,11 +243,11 @@
     "h1": "TDS disallowance calculator for Section 40(a)",
     "title": "TDS disallowance, Section 40(a)",
     "description": "Estimate the expense disallowed when tax was not deducted or deposited on time, for a resident or non-resident payee.",
-    "summary": "This tool estimates the part of an expense that is disallowed when tax was not deducted or was not deposited on time, for resident and non-resident payees. It is used by businesses and professionals whose accounts are audited. You need to enter the expense amount, the TDS applicable and the dates of deduction and deposit, and the result shows the disallowed amount and the stage at which it can be claimed later.",
+    "summary": "This tool estimates the part of an expense that is disallowed when tax was not deducted or was not deposited on time, for resident and non-resident payees. It is used by businesses and professionals whose accounts are audited. You need to enter the expense amount, the payee type, whether TDS was deducted and deposited by the return due date and your tax rate, and the result shows the disallowed amount and the year in which it can be claimed.",
     "steps": [
-      "Enter the expense amount, the TDS applicable and the dates of deduction and deposit.",
-      "Choose the payee type and the dates to match your situation.",
-      "Read the disallowed amount and the stage at which it can be claimed later in the result."
+      "Enter the expense amount and your tax rate.",
+      "Choose the payee type and whether TDS was deducted, deposited on time or paid in a later year to match your situation.",
+      "Read the disallowed amount, the extra tax and the year in which it can be claimed in the result."
     ],
     "note": "An expense disallowed can be claimed in a later year when tax is paid; check the conditions in the provision."
   },
@@ -327,13 +327,13 @@
     "h1": "Late filing fee calculator for Section 234F",
     "title": "Late filing fee calculator for Section 234F",
     "description": "Calculate the fee for filing an income tax return after the due date, with interest for delay on the unpaid tax.",
-    "summary": "This tool calculates the fee for filing a return after the due date and the interest for delay on the tax that remained unpaid. It is used by taxpayers who missed the due date for filing their return. You need to enter the total income, the tax payable, the due date and the actual or expected filing date, and the result shows the fee, the interest for delay and the total extra cost.",
+    "summary": "This tool calculates the fee for filing a return after the due date and the interest for delay on the tax that remained unpaid. It is used by taxpayers who missed the due date for filing their return. You need to enter the total income, the tax payable, the due date and the actual or expected filing date, and the result shows the fee, the months of interest, the interest and the total extra cost.",
     "steps": [
       "Enter the total income, the tax payable, the due date and the actual or expected filing date.",
-      "Choose the income band and the number of days of delay to match your situation.",
-      "Read the fee, the interest for delay and the total extra cost in the result."
+      "Choose the filing stage to match your situation.",
+      "Read the fee, the months counted, the interest and the total extra cost in the result."
     ],
-    "note": "The fee depends on the total income; also check the interest on unpaid tax and the last date allowed for a belated return."
+    "note": "Interest runs for every month or part of a month from the day after the due date; also check the last date allowed for a belated return."
   },
   "sec234d": {
     "h1": "Interest on excess refund calculator",
@@ -363,11 +363,11 @@
     "h1": "Pension commutation exemption calculator",
     "title": "Pension commutation exemption",
     "description": "Find the tax-free portion of a lump sum received for commuting a part of pension. Based on the details you enter.",
-    "summary": "This tool finds the exempt and taxable parts of a lump sum received in exchange for giving up a portion of the pension. It is used by retired employees who receive a pension. You need to enter the commuted amount, the percentage commuted and whether gratuity is received, and the result shows the exempt part and the taxable part of the lump sum.",
+    "summary": "This tool finds the exempt and taxable parts of a lump sum received in exchange for giving up a portion of the pension. It is used by retired employees who receive a pension. You need to enter the commuted value of the full pension, the percentage commuted, the employer category and whether gratuity is received, and the result shows the exempt part, the taxable part and the tax on it.",
     "steps": [
-      "Enter the commuted amount, the percentage commuted and whether gratuity is received.",
-      "Choose whether you are a government employee to match your situation.",
-      "Read the exempt part and the taxable part of the lump sum in the result."
+      "Enter the commuted value of the full pension, the percentage commuted and your tax rate.",
+      "Choose the employer category and whether gratuity is received to match your situation.",
+      "Read the exempt part, the taxable part and the tax in the result."
     ],
     "note": "The exemption differs for government and other employees; confirm your employer category."
   },
@@ -465,7 +465,7 @@
       "Choose the age group of each insured group to match your situation.",
       "Read the deduction allowed for each group and the total in the result."
     ],
-    "note": "Premium paid in cash does not qualify except for checkups; confirm the limits for your tax year."
+    "note": "Premium paid in cash does not qualify; only the preventive check-up, up to Rs 5,000 in all, may be paid in cash."
   },
   "hravsgg": {
     "h1": "HRA or Section 80GG rent relief calculator",
@@ -684,16 +684,16 @@
     "note": "These levies are set by each state and change; confirm the current rate with the sub-registrar's office."
   },
   "sec194q": {
-    "h1": "Section 194Q and 206C(1H) decider",
-    "title": "Section 194Q and 206C(1H) decider",
-    "description": "Decide whether tax is deducted on a purchase of goods or collected on a sale of goods, based on turnover and the amount.",
-    "summary": "This tool decides whether tax applies on the purchase of goods or on the sale of goods, by testing turnover and the amount of the transaction. It is used by buyers and sellers of goods in business. You need to enter the turnover of the buyer, the purchase value in the year and the PAN status, and the result shows which provision applies and the amount of tax.",
+    "h1": "TDS on purchase of goods, Section 194Q",
+    "title": "TDS on purchase of goods, Section 194Q",
+    "description": "Check whether a buyer must deduct TDS on purchases of goods above Rs 50 lakh, and the amount, based on turnover and PAN status.",
+    "summary": "This tool checks whether a buyer must deduct tax on purchases of goods from a seller, by testing the buyer's turnover and the purchases in the year, and works out the amount. It is used by buyers and sellers of goods in business. You need to enter the buyer's turnover for the preceding year, the purchases from the seller in the year and the PAN status, and the result shows whether tax is deducted and how much.",
     "steps": [
-      "Enter the turnover of the buyer, the purchase value in the year and the PAN status.",
-      "Choose the role of buyer or seller to match your situation.",
-      "Read which provision applies and the amount of tax in the result."
+      "Enter the buyer's turnover for the preceding year and the purchases from the seller in the year.",
+      "Choose the role of buyer or seller and the PAN status to match your situation.",
+      "Read whether tax is deducted and the amount in the result."
     ],
-    "note": "Only one of the two provisions applies to a transaction; confirm the order of precedence."
+    "note": "Tax collection by the seller on the sale of goods stopped from 1 April 2025; only the buyer's deduction remains."
   },
   "setoff": {
     "h1": "Loss set-off and carry forward planner",
@@ -1236,16 +1236,16 @@
     "note": "A higher rate applies where the PAN is not furnished; confirm the rate and threshold for the date of payment."
   },
   "tcs": {
-    "h1": "TCS calculator, Section 206C",
-    "title": "TCS calculator, Section 206C",
-    "description": "Calculate tax collected at source on specified sales and receipts, and the rate that applies to the transaction.",
-    "summary": "This tool calculates the tax collected at source on specified transactions, with the rate and threshold for each category. It is used by sellers who collect tax and buyers who pay it. You need to enter the amount of the sale or receipt and the category of the transaction, and the result shows the rate, the TCS amount and the amount after collection.",
+    "h1": "TCS calculator, Section 394 (earlier 206C)",
+    "title": "TCS calculator, Section 394",
+    "description": "Calculate tax collected at source on remittances, tour packages, scrap, minerals and other receipts, with the rate in force and the no-PAN rate.",
+    "summary": "This tool calculates the tax collected at source on the receipts listed in the law, such as foreign remittances, overseas tour packages, scrap, minerals and motor vehicles, with the rate and threshold for each. It is used by sellers and dealers who collect tax and by buyers who pay it. You need to enter the amount and the category and say whether a PAN was given, and the result shows the rate and the TCS.",
     "steps": [
-      "Enter the amount of the sale or receipt and the category of the transaction.",
-      "Choose the category and the buyer status to match your situation.",
-      "Read the rate, the TCS amount and the amount after collection in the result."
+      "Enter the amount of the sale, receipt or remittance.",
+      "Choose the category and whether the buyer gave a PAN to match your situation.",
+      "Read the rate, the amount on which tax is collected and the TCS in the result."
     ],
-    "note": "A higher rate applies without a PAN; the TCS shows in Form 26AS and can be claimed as credit."
+    "note": "Without a PAN the rate is twice the normal rate or 5 percent, whichever is higher, but not above 20 percent."
   },
   "tdslate": {
     "h1": "TDS late filing fee and interest calculator",
@@ -1455,13 +1455,13 @@
     "h1": "Rent TDS for individuals, Section 194IB",
     "title": "Rent TDS for individuals, Section 194IB",
     "description": "Calculate TDS by an individual or HUF tenant on monthly rent above the limit, without a TAN. Uses the figures you enter.",
-    "summary": "This tool calculates the tax deducted by an individual or HUF tenant on monthly rent above the limit, without the need for a TAN. It is used by tenants who are individuals or HUFs and not under audit. You need to enter the monthly rent, the number of months and the PAN status, and the result shows whether the limit is crossed, the rate and the TDS.",
+    "summary": "This tool calculates the tax deducted by an individual or HUF tenant on rent above Rs 50,000 for a month, without the need for a TAN. It is used by tenants who are individuals or HUFs and not required to deduct under the rule for businesses. You need to enter the monthly rent, the number of months and the PAN status, and the result shows whether the limit is crossed, the rate and the TDS.",
     "steps": [
       "Enter the monthly rent, the number of months and the PAN status.",
       "Choose the months of rent to match your situation.",
       "Read whether the limit is crossed, the rate and the TDS in the result."
     ],
-    "note": "The tax is deducted once in the year or at the end of tenancy; file the challan on time."
+    "note": "The tax is deducted once, for the last month of the year or of the tenancy, and paid through Form 141, earlier Form 26QC."
   },
   "sec194ia": {
     "h1": "Property purchase TDS (Form 141, earlier section 194-IA)",
@@ -1586,14 +1586,14 @@
   "sec115bbe": {
     "h1": "Unexplained income tax, Section 115BBE",
     "title": "Unexplained income tax, Section 115BBE",
-    "description": "Estimate tax at the special rate on unexplained credits, investments and expenditure, with surcharge and cess.",
-    "summary": "This tool estimates the tax at the special rate on unexplained cash credits, investments, money and expenditure, including surcharge and cess. It is used by taxpayers facing additions in assessment and their advisers. You need to enter the amount added to income and any other income of the year, and the result shows the tax on the unexplained income, the surcharge, the cess and the total.",
+    "description": "Estimate tax on unexplained credits, investments and expenditure at the special rate, 30 percent from tax year 2026-27, with surcharge, cess and penalty.",
+    "summary": "This tool estimates the tax at the special rate on unexplained cash credits, investments, money and expenditure, with surcharge, cess and the penalty that may follow. It is used by taxpayers facing additions in assessment and their advisers. You need to choose the year, the nature of the addition and whether the income was shown in the return, and enter the amount, and the result shows the tax, the penalty and the total.",
     "steps": [
-      "Enter the amount added to income and any other income of the year.",
-      "Choose the type of addition to match your situation.",
-      "Read the tax on the unexplained income, the surcharge, the cess and the total in the result."
+      "Enter the amount of the unexplained income.",
+      "Choose the year, the nature of the addition and whether the income was shown in the return to match your situation.",
+      "Read the tax, the surcharge, the cess, the penalty and the total in the result."
     ],
-    "note": "No deduction or set-off is allowed against the income; penalty provisions are separate."
+    "note": "No deduction or set-off is allowed against this income; the rate fell from 60 to 30 percent from tax year 2026-27."
   },
   "sec270a": {
     "h1": "Under-reporting penalty, Section 270A",
@@ -1779,11 +1779,11 @@
     "h1": "REIT and InvIT taxation calculator",
     "title": "REIT and InvIT taxation calculator",
     "description": "Split distributions from REITs and InvITs into interest, dividend and return of capital, and estimate the tax.",
-    "summary": "This tool splits distributions from a REIT or InvIT into interest, dividend and return of capital, and estimates the tax and the gain on sale of units. It is used by investors in real estate and infrastructure trusts. You need to enter the units held, the purchase and sale values per unit and the annual distribution, and the result shows the taxable income, the capital gain and the TDS.",
+    "summary": "This tool splits distributions from a REIT or InvIT into interest, dividend and return of capital, and estimates the tax, the TDS and the gain on sale of units. It is used by investors in real estate and infrastructure trusts. You need to enter the units held, the purchase and sale values per unit, the annual distribution and its split, and the issue value and earlier return of capital per unit, and the result shows the taxable income, the TDS and the capital gain.",
     "steps": [
       "Enter the units held, the purchase and sale values per unit and the annual distribution.",
-      "Choose the split of the distribution to match your situation.",
-      "Read the taxable income, the capital gain and the TDS in the result."
+      "Choose the split of the distribution, the SPV's tax option and the issue value to match your situation.",
+      "Read the taxable income, the TDS and the capital gain in the result."
     ],
     "note": "The split is declared by the trust each year; use the figures from its statement."
   },
@@ -1947,13 +1947,13 @@
     "h1": "Schedule FA foreign asset disclosure guide",
     "title": "Schedule FA foreign asset guide",
     "description": "Check which foreign assets and income must be reported in the return of a resident, and the penalty for non-disclosure.",
-    "summary": "This tool checks which foreign assets and foreign income a resident and ordinarily resident individual must report in the return, and the penalty for non-disclosure. It is used by residents of India who hold foreign bank accounts, shares or property. You need to enter the type of asset, the value and the peak balance, and the result shows whether disclosure is needed and the schedules to fill in.",
+    "summary": "This tool checks whether a resident and ordinarily resident individual must report foreign assets in the return and shows the penalty exposure if they are not reported. It is used by residents of India who hold foreign bank accounts, shares, property or interests in trusts. You need to enter the value of each kind of foreign asset and say whether it was reported and how it was funded, and the result shows whether disclosure is needed and any penalty.",
     "steps": [
-      "Enter the type of asset, the value and the peak balance.",
-      "Choose the type of asset to match your situation.",
-      "Read whether disclosure is needed and the schedules to fill in in the result."
+      "Enter the value of foreign bank balances, securities, property and interests in trusts or entities.",
+      "Choose the residential status, signing authority, whether the assets were reported and how they were funded to match your situation.",
+      "Read whether disclosure is needed and the penalty exposure in the result."
     ],
-    "note": "Disclosure is separate from taxation; check the limits and the calendar year of reporting."
+    "note": "Reporting is required whatever the value; the Rs 10 lakh penalty does not apply where assets other than property total Rs 20 lakh or less."
   },
   "rentreceipt": {
     "h1": "Rent receipt generator",

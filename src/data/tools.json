@@ -1,5 +1,5 @@
 {
- "app": "/toolkit/app.d7de963b82e5.js",
+ "app": "/toolkit/app.7530e73396ee.js",
  "css": "/toolkit/toolkit.78efe9c2bf23.css",
  "categories": [
   {
@@ -325,8 +325,8 @@
    "cat": "tax",
    "catLabel": "Direct Tax",
    "title": "Dividend · Sec 194 + Sec 80M",
-   "em": "Slab rate · 10% TDS over Rs 10K",
-   "sub": "DDT abolished from FY 2020-21 — dividends are now taxable in the shareholder's hands at slab/applicable rate. Sec 194 requires 10% TDS by the company if annual dividend exceeds Rs 10,000 (FA 2025 raised from Rs 5,000 w.e.f. 1-Apr-2025). Domestic companies receiving and re-paying dividends can claim Sec 80M deduction."
+   "em": "Slab rate · 10% TDS · non-resident 20% or treaty rate",
+   "sub": "Dividends are taxed in the shareholder's hands. A domestic company deducts 10% TDS from a resident shareholder (Sec 393(1) Table Sl. No. 7 of the Income-tax Act 2025, earlier Sec 194); an individual paid other than in cash is exempt from TDS up to Rs 10,000 a year (Rs 5,000 before 1-Apr-2025). A non-resident bears TDS at the rate in force, 20% under Sec 207 (earlier 115A), with surcharge where applicable and cess, or the lower DTAA rate if a TRC and Form 41 (earlier Form 10F) are held (Sec 393(2)). Domestic companies passing on dividends can claim the earlier Sec 80M deduction."
   },
   {
    "key": "cgreinvest",
@@ -371,7 +371,7 @@
    "catLabel": "Direct Tax",
    "title": "Sec 54B · Agricultural Land Exemption",
    "em": "Reinvest in new agri land · 2 yrs",
-   "sub": "Individual / HUF can claim exemption on capital gain from transfer of agricultural land used by self/parent for ≥ 2 yrs preceding transfer, IF the gain is reinvested in another agricultural land (urban or rural) within 2 years. Rural agricultural land is not a capital asset under Sec 2(14)(iii) — no gain to begin with. Lock-in 3 years post acquisition; sale earlier reverses."
+   "sub": "Sec 83 of the Income-tax Act 2025 from tax year 2026-27 (earlier Sec 54B). An individual or HUF selling land used for agriculture by the assessee, a parent or the HUF in the 2 years before the transfer is exempt to the extent the gain is spent on other agricultural land (urban or rural) bought within 2 years. Rural agricultural land is not a capital asset at all, so there is no gain to begin with. If the new land is sold within 3 years, its cost is reduced by the exempt gain."
   },
   {
    "key": "slumpsale",
@@ -461,7 +461,7 @@
    "catLabel": "Compliance",
    "title": "Sec 234F · Belated Filing Fee",
    "em": "Rs 1,000 / Rs 5,000 · plus Sec 234A",
-   "sub": "Late-filing fee under Sec 234F: Rs 5,000 if return is filed after the Sec 139(1) due date but before 31-December of the AY (Rs 1,000 if total income ≤ Rs 5L). Plus Sec 234A simple interest @ 1% per month on tax outstanding. Refund returns escape Sec 234A but Sec 234F still applies."
+   "sub": "Late-filing fee under Sec 234F (Sec 428 of the Income-tax Act 2025 from tax year 2026-27): Rs 5,000 if the return is filed after the due date (Rs 1,000 if total income does not exceed Rs 5 lakh). Plus Sec 234A (Sec 423) simple interest at 1% for every month or part of a month on the tax unpaid, counted from the day after the due date to the date of filing. Refund returns escape the interest but the fee still applies."
   },
   {
    "key": "sec234d",
@@ -488,7 +488,7 @@
    "catLabel": "Direct Tax",
    "title": "Sec 10(10A) · Pension Commutation",
    "em": "Govt fully exempt · others fractional",
-   "sub": "Lump-sum received in exchange for foregoing part of your future pension. Govt employees (incl. defence, civil, statutory body) get 100% exemption. Non-govt employees: 1/3 of total commutable pension if gratuity was received, 1/2 otherwise. Uncommuted (monthly) pension is always taxable as salary."
+   "sub": "Lump sum received for giving up part of your future pension. From tax year 2026-27 the exemption is in Sec 19(1) Table Sl. No. 7 to 9 of the Income-tax Act 2025 (earlier Sec 10(10A)). Employees of the Central or State Government, defence services, local authorities and corporations set up by a Central or State Act: fully exempt. Other employees, including those of government companies: the commuted value of 1/3 of the pension if gratuity is also received, 1/2 otherwise. Commutation from a pension fund under Schedule VII (earlier Sec 10(23AAB)) is fully exempt. Uncommuted (monthly) pension is taxable as salary."
   },
   {
    "key": "sec112a",
@@ -560,7 +560,7 @@
    "catLabel": "Direct Tax",
    "title": "Sec 80D · Health Insurance (Detailed)",
    "em": "Self + parents + senior cap + preventive",
-   "sub": "Self/family: Rs 25,000 (≤59) or Rs 50,000 (60+). Parents: Rs 25,000 (≤59) or Rs 50,000 (60+) — separate cap. Preventive health checkup Rs 5,000 included <em>within</em> the overall cap (not extra). Multi-year lump-sum premium prorated. Old regime only — new regime ignores Sec 80D."
+   "sub": "Sec 126 of the Income-tax Act 2025 from tax year 2026-27 (earlier Sec 80D). Self, spouse and dependent children: Rs 25,000, or Rs 50,000 where the insured person is a senior citizen (60+). Parents: a separate Rs 25,000 or Rs 50,000. Preventive health check-up up to Rs 5,000 in aggregate is included <em>within</em> these limits, not extra. A premium paid in one sum for more than one year is spread equally over those years. Old regime only."
   },
   {
    "key": "hravsgg",
@@ -726,12 +726,12 @@
   },
   {
    "key": "sec194q",
-   "label": "Sec 194Q / Sec 206C(1H)",
+   "label": "Sec 194Q TDS on Goods",
    "cat": "tds",
    "catLabel": "TDS / TCS",
-   "title": "Sec 194Q / Sec 206C(1H) Decider",
-   "em": "goods purchase TDS vs sale TCS",
-   "sub": "From 01-July-2021, both Sec 194Q (1% TDS on goods purchase by buyer with &gt;Rs 10Cr TO) and Sec 206C(1H) (0.1% TCS on goods sale by seller with &gt;Rs 10Cr TO) coexist. Where both apply on the same transaction, Sec 194Q overrides — only buyer deducts."
+   "title": "TDS on Purchase of Goods",
+   "em": "0.1% above Rs 50L · buyer turnover above Rs 10 crore",
+   "sub": "A buyer whose business turnover exceeded Rs 10 crore in the preceding tax year deducts 0.1% TDS on purchases from a resident seller above Rs 50 lakh in the tax year, on the amount above Rs 50 lakh (Sec 393(1) Table Sl. No. 8(ii) of the Income-tax Act 2025, earlier Sec 194Q). TCS on the sale of goods (earlier Sec 206C(1H)) does not apply from 1-Apr-2025, so the seller collects nothing."
   },
   {
    "key": "setoff",
@@ -1144,8 +1144,8 @@
    "cat": "tds",
    "catLabel": "TDS / TCS",
    "title": "TCS Calculator",
-   "em": "Sec 206C",
-   "sub": "Tax Collected at Source on specified transactions. Reflects in 26AS; claim as credit in ITR."
+   "em": "Sec 394 (earlier 206C)",
+   "sub": "Tax collected at source on the receipts listed in Sec 394(1) of the Income-tax Act 2025, with the rates in force from 1-Apr-2026. TCS on the sale of other goods (earlier Sec 206C(1H)) does not apply from 1-Apr-2025. The collectee claims the TCS as credit in the return."
   },
   {
    "key": "tdslate",
@@ -1307,7 +1307,7 @@
    "catLabel": "TDS / TCS",
    "title": "Sec 194IB · Rent TDS by Individual",
    "em": "> Rs 50K/month, no TAN needed",
-   "sub": "Individual / HUF tenants (not subject to tax audit) paying rent above Rs 50,000 per month must deduct TDS on the annual rent. Rate dropped from 5% → 2% w.e.f. 1-Oct-2024 (FA 2024). Deducted in March or when vacating, deposited via Form 26QC within 30 days, certificate Form 16C."
+   "sub": "Individual / HUF tenants (other than those covered by the TDS rule for specified persons) paying rent above Rs 50,000 for a month or part of a month deduct 2% TDS (5% before 1-Oct-2024) on the rent, once, for the last month of the tax year or of the tenancy (Sec 393(1) Table Sl. No. 2(i) of the Income-tax Act 2025, earlier Sec 194IB). The TDS is paid and reported in Form 141 (earlier Form 26QC) on the e-filing portal, using PAN, without a TAN."
   },
   {
    "key": "sec194ia",
@@ -1405,8 +1405,8 @@
    "cat": "compliance",
    "catLabel": "Compliance",
    "title": "Sec 115BBE · Unexplained Income",
-   "em": "60% tax + 25% SC + 4% cess",
-   "sub": "Special rate on income additions under Sec 68 (cash credits), Sec 69 (unexplained investments), Sec 69A (unexplained money/bullion), Sec 69B (excess investment), Sec 69C (unexplained expenditure), Sec 69D (hundi). Flat 60% + 25% surcharge + 4% cess = ~78%, plus Sec 271AAC 10% penalty if not voluntarily disclosed = ~84% effective. No deduction, no setoff."
+   "em": "30% from TY 2026-27 · 60% earlier · 25% SC + 4% cess",
+   "sub": "Special rate on unexplained credits, investments, money or assets, expenditure and hundi amounts (Sec 102 to 106 of the Income-tax Act 2025, earlier Sec 68 to 69D). From tax year 2026-27, Sec 195 taxes this income at 30% (60% before the Finance Act 2026) plus 25% surcharge and 4% cess, about 39%; if the Assessing Officer finds income not shown in the return, it is treated as misreporting with a penalty of 200% of the tax (Sec 439). Up to FY 2025-26 the earlier Sec 115BBE applies: 60% plus surcharge and cess, about 78%, and a 10% penalty under Sec 271AAC. No deduction or set-off of loss is allowed against this income."
   },
   {
    "key": "sec270a",
@@ -1550,7 +1550,7 @@
    "catLabel": "Money & Loans",
    "title": "REIT / InvIT Taxation",
    "em": "Interest + dividend + RoC split",
-   "sub": "Distributions split into interest (slab + Sec 194LBA 10% TDS), dividend (exempt under earlier Sec 10(23FD) unless the SPV opted for the 22% regime of Sec 200, earlier 115BAA — then slab), and return-of-capital (reduces cost basis until the total received exceeds the amount at which the unit was issued, after which the excess is taxed as other income). Units held &gt; 12 months get Sec 112A LTCG (12.5% post-23-Jul-2024 over Rs 1.25L); ≤ 12 months get Sec 111A 20%."
+   "sub": "Distributions split into interest (slab + 10% TDS under Sec 393(1) Table Sl. No. 4(ii), earlier 194LBA), dividend (exempt under earlier Sec 10(23FD) unless the SPV opted for the 22% regime of Sec 200, earlier 115BAA — then slab, with 10% TDS), and return-of-capital (reduces cost basis until the total received exceeds the amount at which the unit was issued, after which the excess is taxed as other income). Units held &gt; 12 months get Sec 112A LTCG (12.5% post-23-Jul-2024 over Rs 1.25L); ≤ 12 months get Sec 111A 20%."
   },
   {
    "key": "loandeduct",
@@ -1675,8 +1675,8 @@
    "cat": "nri",
    "catLabel": "NRI / Cross-border",
    "title": "Schedule FA · Foreign Asset",
-   "em": "BMA 2015 · Rs 10L + 90% FMV",
-   "sub": "Resident-and-Ordinarily-Resident (ROR) individuals must disclose foreign bank accounts, securities, immovable property, trusts, and signing authority in Schedule FA of ITR. Black Money Act 2015 imposes Rs 10L penalty for non-disclosure (Sec 43) and 90% of FMV + prosecution for wilful concealment (Sec 50). Threshold: any asset, any value — no minimum."
+   "em": "BMA 2015 · Rs 10L penalty · Rs 20L relief",
+   "sub": "A resident and ordinarily resident (ROR) individual must report foreign bank accounts, securities, immovable property, interests in trusts and entities, signing authority and foreign income in Schedule FA of the return, whatever the value. Under the Black Money Act 2015, not filing the return or not reporting the asset can attract a Rs 10 lakh penalty (Sec 42/43), which from 1-Oct-2024 does not apply where the assets other than immovable property total Rs 20 lakh or less. An asset bought from income never taxed in India is taxed at 30% of its value with a penalty of three times that tax (Sec 41)."
   },
   {
    "key": "rentreceipt",
