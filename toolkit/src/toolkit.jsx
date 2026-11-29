@@ -2925,7 +2925,7 @@
       },[tab,income,tdsAmount,tdsDelayDays,tdsNonDeduct,gstForm,gstDelayDays,gstTurnover,nilReturn,lateTax,gstType,gstDays]);
       return (
         <div className="panel">
-          <PanelHead title="Late Fee & Penalty" em="— 234F · 234E · 271H · GST · Sec 50" sub="Income tax late-filing fee (Sec 428, earlier 234F), TDS statement late fee (Sec 427, earlier 234E), penalty for late TDS statements (Sec 461, earlier 271H) and for non-deduction (Sec 448, earlier 271C), GST late fees for GSTR-1/3B and Sec 50 interest." meta="Income-tax Act 2025 Sec 427/428/448/461<br/>CGST Sec 47/50"/>
+          <PanelHead title="Late Fee & Penalty" em="— Sec 428 · 427 · 461 (earlier 234F · 234E · 271H) · GST Sec 50" sub="Income tax late-filing fee (Sec 428, earlier 234F), TDS statement late fee (Sec 427, earlier 234E), penalty for late TDS statements (Sec 461, earlier 271H) and for non-deduction (Sec 448, earlier 271C), GST late fees for GSTR-1/3B and Sec 50 interest." meta="Income-tax Act 2025 Sec 427/428/448/461<br/>CGST Sec 47/50"/>
           <div className="subtabs">
             {[["itr","234F · ITR"],["tds","TDS Penalty"],["gst","GST Late Fee"],["sec50","Sec 50 Interest"]].map(([k,l])=>(
               <button key={k} className={tab===k?"active":""} onClick={()=>setTab(k)}>{l}</button>
@@ -3713,54 +3713,63 @@
       );
     };
 
-    // ==================== 7. FORM 15G / 15H ELIGIBILITY ====================
+    // ==================== 7. FORM 121 (EARLIER FORM 15G / 15H) ELIGIBILITY ====================
+    // Declaration for no TDS: Sec 393(6) of the Income-tax Act 2025, Rule 211 and Form 121 of the Income-tax Rules 2026 (earlier Sec 197A, Forms 15G and 15H).
     const Form15GHTool = () => {
       const [age, setAge] = useToolState("f15.age",45);
       const [interest, setInterest] = useToolState("f15.int",60000);
       const [totalIncome, setTotalIncome] = useToolState("f15.ti",450000);
       const [isResident, setIsResident] = useToolState("f15.res",true);
+      const [regime, setRegime] = useToolState("f15.reg","new");
       const r = useMemo(()=>{
-        if (!isResident) return {form:"None",eligible:false,reason:"Non-residents cannot submit 15G/15H"};
-        const slabExempt = age>=60 ? 300000 : 250000;
-        // Tax payable approximation (old regime, no deductions)
-        let tax = 0;
-        if (totalIncome > slabExempt) tax = Math.min(totalIncome-slabExempt, 250000) * 0.05;
-        if (totalIncome > 500000) tax += Math.min(totalIncome-500000, 500000) * 0.20;
-        if (totalIncome > 1000000) tax += (totalIncome-1000000) * 0.30;
-        // 87A rebate (₹12,500 cap if TI ≤ ₹5L)
-        if (totalIncome<=500000) tax = Math.max(0, tax-12500);
-        if (age>=60){
-          // 15H: only need tax = 0 (no separate cap on interest)
-          if (tax<=0) return {form:"15H",eligible:true,reason:"Senior citizen, tax payable on total income is ₹0 — can submit 15H"};
-          return {form:"15H",eligible:false,reason:`Senior citizen, but tax payable ≈ ₹${fmt(tax)} > 0 — 15H NOT permitted`};
-        }
-        // 15G: tax=0 AND interest ≤ basic exemption
-        if (tax<=0 && interest<=slabExempt) return {form:"15G",eligible:true,reason:"Resident <60 · tax payable ₹0 · interest ≤ ₹2.5L — 15G valid"};
-        if (interest>slabExempt) return {form:"15G",eligible:false,reason:`Interest ₹${fmt(interest)} > ₹2.5L exemption — 15G NOT permitted (15G has interest-cap rule)`};
-        return {form:"15G",eligible:false,reason:`Tax payable ≈ ₹${fmt(tax)} > 0 — 15G NOT permitted`};
-      },[age,interest,totalIncome,isResident]);
+        const R = rulesFor("TY2026-27");
+        const senior = age >= 60;
+        const oldAge = age >= 80 ? "super" : senior ? "senior" : "under60";
+        const isNew = regime === "new";
+        // Total income entered is after deductions; slab tax less the rebate (with marginal relief under the new regime).
+        const slabs = isNew ? slabsFromRules(R) : oldSlabsFor(oldAge);
+        const limit = isNew ? R.newSlabs[0][1] : R.oldExempt[oldAge];
+        let tax = computeTaxBySlab(totalIncome, slabs).tax;
+        const rb = R.rebate87A[isNew ? "new" : "old"];
+        if (totalIncome <= rb.incomeLimit) tax = Math.max(0, tax - rb.max);
+        else if (rb.marginalRelief) tax = Math.min(tax, totalIncome - rb.incomeLimit);
+        tax = Math.round(tax);
+        const base = { tax, limit, senior };
+        if (!isResident) return {...base, eligible:false, reason:"A non-resident cannot use Form 121: TDS on payments to non-residents falls under Sec 393(2), which the declaration does not cover."};
+        if (tax > 0) return {...base, eligible:false, reason:`Estimated tax on total income is about ₹${fmt(tax)}, not nil, so Form 121 cannot be given.`};
+        if (!senior && interest > limit) return {...base, eligible:false, reason:`Tax is nil, but the income covered by the declaration, ₹${fmt(interest)}, exceeds ₹${fmt(limit)}, the amount not chargeable to tax. Below 60 this rules out Form 121.`};
+        return {...base, eligible:true, reason: senior ? "Resident aged 60 or more with nil tax on estimated total income: Form 121 can be given (earlier Form 15H)." : `Resident below 60, nil tax and covered income within ₹${fmt(limit)}: Form 121 can be given (earlier Form 15G).`};
+      },[age,interest,totalIncome,isResident,regime]);
       return (
         <div className="panel">
-          <PanelHead title="Form 15G / 15H" em="— eligibility wizard" sub="Yes/no answer on whether you may submit Form 15G or 15H to your bank to suppress TDS u/s 197A." meta="Sec 197A · Rule 29C"/>
+          <PanelHead title="Form 121 (earlier 15G / 15H)" em="— declaration for no TDS" sub="Checks whether you may give the payer a declaration so that no TDS is deducted (Sec 393(6) of the Income-tax Act 2025, earlier Sec 197A). From tax year 2026-27 a single Form 121 replaces Forms 15G and 15H. The tax on your estimated total income must be nil; below 60, the income covered by the declaration must also not exceed the amount not chargeable to tax." meta="Sec 393(6) · Rule 211<br/>Form 121 (earlier 15G / 15H)"/>
           <div className="grid-2">
             <div className="form-group">
               <NumInput label="Age" value={age} setValue={setAge} suffix="yr" max={120}/>
-              <NumInput label="Estimated total income this FY" value={totalIncome} setValue={setTotalIncome}/>
-              <NumInput label="Estimated annual interest receivable" value={interest} setValue={setInterest} hint="Bank FDs / recurring / NSC etc."/>
-              <label style={{display:"flex",alignItems:"center",gap:10,fontSize:13}}><input type="checkbox" checked={isResident} onChange={e=>setIsResident(e.target.checked)}/>I am a Resident (NRIs cannot submit 15G/15H)</label>
+              <div className="field">
+                <label>Tax regime</label>
+                <div className="seg-control">
+                  <button className={regime==="new"?"active":""} onClick={()=>setRegime("new")}>New (default)</button>
+                  <button className={regime==="old"?"active":""} onClick={()=>setRegime("old")}>Old</button>
+                </div>
+              </div>
+              <NumInput label="Estimated total income this tax year" value={totalIncome} setValue={setTotalIncome} hint="After deductions"/>
+              <NumInput label="Income covered by the declaration" value={interest} setValue={setInterest} hint="Interest, dividend, rent and similar income for the year"/>
+              <label style={{display:"flex",alignItems:"center",gap:10,fontSize:13}}><input type="checkbox" checked={isResident} onChange={e=>setIsResident(e.target.checked)}/>I am a resident (non-residents cannot give Form 121)</label>
             </div>
             <div>
               <div className="result">
-                <div className="label">Form & eligibility</div>
-                <div className="big">{r.eligible?r.form:"Not eligible"}</div>
+                <div className="label">Form 121 eligibility</div>
+                <div className="big">{r.eligible?"Form 121":"Not eligible"}</div>
                 <div className="sub">{r.reason}</div>
                 <div className="breakdown">
-                  <div className="bd-row"><span className="k">15G — under 60</span><span className="v">Tax = ₹0 AND interest ≤ basic exemption</span></div>
-                  <div className="bd-row"><span className="k">15H — senior (≥60)</span><span className="v">Tax payable on TI = ₹0 (any interest)</span></div>
-                  <div className="bd-row"><span className="k">Penalty for wrong declaration</span><span className="v">Sec 277 — up to 7 yr imprisonment</span></div>
+                  <div className="bd-row"><span className="k">Estimated tax ({regime==="new"?"new":"old"} regime, after rebate)</span><span className="v">₹{fmt(r.tax)}</span></div>
+                  <div className="bd-row"><span className="k">Below 60: covered income limit</span><span className="v">₹{fmt(r.limit)}</span></div>
+                  <div className="bd-row"><span className="k">60 or more</span><span className="v">Nil tax only; no income limit</span></div>
+                  <div className="bd-row"><span className="k">False declaration (Sec 482)</span><span className="v">Fine; prison up to 6 months or 2 years if tax evaded exceeds ₹10L or ₹50L</span></div>
                 </div>
               </div>
-              <div className="verdict warn"><div className="ic">!</div><div>Submit a fresh form every FY. False declarations attract prosecution u/s 277. Banks deduct TDS by default unless the form is on file before interest credit.</div></div>
+              <div className="verdict warn"><div className="ic">!</div><div>Give a fresh Form 121 to each payer every tax year, before the income is first credited. The payer allots it a unique number and reports it in the quarterly TDS statement. The estimate treats all income at slab rates; income taxed at special rates may not get the rebate.</div></div>
             </div>
           </div>
         </div>
@@ -4127,7 +4136,7 @@
       const sel = {width:"100%",padding:"8px 10px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"};
       return (
         <div className="panel">
-          <PanelHead title="Sec 89(1) Relief" em="— salary arrears" sub="Spread arrears back to relevant years and claim the difference as relief. Requires Form 10E filing before ITR." meta={`Sec 89(1) · now section 157(1)<br/>Current year TY ${rulesFor(curKey).fy}`}/>
+          <PanelHead title="Sec 89(1) Relief" em="— salary arrears" sub="Spread arrears back to relevant years and claim the difference as relief. Requires Form 39 (Form 10E under the earlier law) to be filed before the return." meta={`Sec 89(1) · now section 157(1)<br/>Current year TY ${rulesFor(curKey).fy}`}/>
           <div className="grid-2">
             <div className="form-group">
               <NumInput label={`Current year salary, TY ${rulesFor(curKey).fy} (without arrears)`} value={salaryThisYear} setValue={setSalaryThisYear}/>
@@ -4164,7 +4173,7 @@
                 </div>
               </div>
               {r.shared !== arrears && <div className="verdict warn"><div className="ic">!</div><div>The arrear shares entered (₹{fmt(r.shared)}) do not add up to the arrears received (₹{fmt(arrears)}).</div></div>}
-              <div className="verdict warn"><div className="ic">!</div><div><b>Form 10E mandatory.</b> File Form 10E on the e-filing portal <em>before</em> filing the ITR — without it, the AO will not allow the relief.</div></div>
+              <div className="verdict warn"><div className="ic">!</div><div><b>Form 39 mandatory.</b> From tax year 2026-27, file Form 39 (earlier Form 10E, which still applies to claims under the earlier law) on the e-filing portal <em>before</em> filing the return. Without it, the relief can be disallowed.</div></div>
             </div>
           </div>
         </div>
@@ -6563,31 +6572,28 @@
       );
     };
 
-    // LRS / Sec 206C(1G) — TCS on foreign remittance + foreign tour package.
+    // LRS remittance TCS: Sec 394(1) Table Sl. No. 7 and 8 of the Income-tax Act 2025 (earlier Sec 206C(1G)), rates from 1-Apr-2026.
     const LRSTool = () => {
       const [purpose, setPurpose] = useToolState("lrs.purpose", "investment");
       const [amount, setAmount] = useToolState("lrs.amount", 1500000);
-      const [educLoan, setEducLoan] = useToolState("lrs.educLoan", false);
+      const [hasPAN, setHasPAN] = useToolState("lrs.pan", true);
 
       const result = useMemo(() => {
-        const threshold = (purpose === "investment" || purpose === "gift" || purpose === "medical" || purpose === "education-own") ? 700000 : 0;
-        const aboveThreshold = Math.max(0, amount - threshold);
-        let rate;
-        let reason;
-        if (purpose === "education-loan-funded") { rate = 0.005; reason = "Sec 206C(1G) reduced rate — 0.5% above ₹7L when education funded by Sec 80E loan."; }
-        else if (purpose === "education-own") { rate = 0.05; reason = "Self-funded education above ₹7L → 5% TCS."; }
-        else if (purpose === "medical") { rate = 0.05; reason = "Medical treatment abroad above ₹7L → 5% TCS."; }
-        else if (purpose === "tour") { rate = amount <= 700000 ? 0.05 : 0.20; reason = amount <= 700000 ? "Foreign tour package up to ₹7L → 5% TCS (no threshold)." : "Foreign tour package above ₹7L → 20% TCS (post Oct-2023)."; }
-        else if (purpose === "investment" || purpose === "gift") { rate = 0.20; reason = "Investment/maintenance/gift via LRS above ₹7L → 20% TCS (post Oct-2023)."; }
-        else { rate = 0; reason = "Purpose not covered."; }
-        const tcsBase = (purpose === "tour" && amount <= 700000) ? amount : aboveThreshold;
+        const limit = 1000000;
+        let rate, reason, tcsBase, threshold;
+        if (purpose === "education-loan-funded") { rate = 0; tcsBase = 0; threshold = 0; reason = "Nil: no TCS where the amount remitted is a loan from a financial institution for education (Sec 394(4)(b))."; }
+        else if (purpose === "tour") { rate = 0.02; tcsBase = amount; threshold = 0; reason = "Overseas tour programme package: 2% on the whole amount, collected by the seller of the package (Table Sl. No. 8). Up to 31-Mar-2026 it was 5% up to ₹10 lakh and 20% above."; }
+        else if (purpose === "education-own" || purpose === "medical") { rate = 0.02; tcsBase = Math.max(0, amount - limit); threshold = limit; reason = "Education or medical treatment: 2% on the amount above ₹10 lakh in the tax year (Table Sl. No. 7(a)); 5% up to 31-Mar-2026."; }
+        else { rate = 0.20; tcsBase = Math.max(0, amount - limit); threshold = limit; reason = "Other purposes, such as investment, gifts or maintenance of relatives: 20% on the amount above ₹10 lakh in the tax year (Table Sl. No. 7(b))."; }
+        // No PAN: higher of twice the rate or 5%, not exceeding 20% (Sec 397(2)(b)(ii), earlier 206CC)
+        if (!hasPAN && rate > 0) rate = Math.min(0.20, Math.max(rate * 2, 0.05));
         const tcs = Math.round(tcsBase * rate);
-        return { threshold, aboveThreshold, rate, tcs, reason, tcsBase };
-      }, [purpose, amount, educLoan]);
+        return { threshold, rate, tcs, reason, tcsBase };
+      }, [purpose, amount, hasPAN]);
 
       return (
         <div className="panel">
-          <PanelHead title="LRS & Sec 206C(1G) TCS" em="— foreign remittance TCS" sub="From 01-Oct-2023, TCS on outward remittances under the Liberalised Remittance Scheme jumped to 20% (from 5%) on most purposes. Education funded by Sec 80E loan still attracts only 0.5%. Tour packages: 5% up to ₹7L, 20% beyond. Threshold ₹7L per FY, per remitter." meta={`FY ${currentFY()}<br/>Sec 206C(1G) · LRS`}/>
+          <PanelHead title="LRS · TCS on Foreign Remittance" em="— Sec 394 (earlier 206C(1G))" sub="Tax collected at source on remittances under the Liberalised Remittance Scheme (Sec 394(1) Table Sl. No. 7 of the Income-tax Act 2025, earlier Sec 206C(1G)), at the rates in force from 1-Apr-2026: 20% on the amount above ₹10 lakh in the tax year for most purposes, 2% above ₹10 lakh for education or medical treatment (5% up to 31-Mar-2026), and nil where the remittance is an education loan from a financial institution. An overseas tour programme package bears 2% on any amount (Table Sl. No. 8)." meta={`Sec 394(1) Sl. No. 7 and 8<br/>earlier Sec 206C(1G)`}/>
           <div className="grid-2col">
             <div>
               <div className="field">
@@ -6595,27 +6601,31 @@
                 <select value={purpose} onChange={e=>setPurpose(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="investment">Investment / property / maintenance abroad</option>
                   <option value="gift">Gift to non-resident relative</option>
-                  <option value="education-own">Education abroad — self-funded</option>
-                  <option value="education-loan-funded">Education abroad — Sec 80E loan funded</option>
+                  <option value="education-own">Education abroad, own funds</option>
+                  <option value="education-loan-funded">Education abroad, loan from a financial institution</option>
                   <option value="medical">Medical treatment abroad</option>
-                  <option value="tour">Foreign tour package (overseas operator)</option>
+                  <option value="tour">Overseas tour programme package</option>
                 </select>
               </div>
-              <NumInput label="Remittance amount" value={amount} setValue={setAmount}/>
-              <div style={{padding:"12px",borderRadius:"10px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px dashed var(--line-soft)",fontSize:"11.5px",color:"var(--fg-dim)",marginTop:"10px",lineHeight:1.55}}>
-                <b style={{color:"#fff"}}>LRS limit:</b> ₹2.5 Cr (USD 250,000) per resident individual per FY. Bank deducts TCS at source while processing the SWIFT.
+              <NumInput label={purpose==="tour"?"Package amount":"Remittance amount"} value={amount} setValue={setAmount} hint={purpose==="tour"?undefined:"Total remitted in the tax year through this dealer"}/>
+              <div className="field">
+                <label>Remitter furnished PAN?</label>
+                <div className="seg-control">
+                  <button className={hasPAN?"active":""} onClick={()=>setHasPAN(true)}>Yes</button>
+                  <button className={!hasPAN?"active":""} onClick={()=>setHasPAN(false)}>No — higher rate</button>
+                </div>
               </div>
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:result.tcs>0?"oklch(0.72 0.18 25 / 0.1)":"oklch(0.55 0.15 150 / 0.1)",border:`1px solid ${result.tcs>0?"var(--danger,#C0392B)":"var(--ok,#16a34a)"}`,marginBottom:"12px"}}>
                 <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"8px"}}>◆ TCS payable</div>
                 <div style={{fontSize:"26px",fontWeight:900,color:result.tcs>0?"var(--danger,#C0392B)":"var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",lineHeight:1}}>₹{fmt(result.tcs)}</div>
-                <div style={{fontSize:"12px",color:"var(--fg-dim)",marginTop:"6px"}}>Rate: {(result.rate*100)}% on ₹{fmt(result.tcsBase)} {result.threshold > 0 ? `(above ₹${fmt(result.threshold)} threshold)` : "(no threshold)"}</div>
+                <div style={{fontSize:"12px",color:"var(--fg-dim)",marginTop:"6px"}}>Rate: {+(result.rate*100).toFixed(2)}% on ₹{fmt(result.tcsBase)} {result.threshold > 0 ? `(above ₹${fmt(result.threshold)})` : "(no threshold)"}</div>
               </div>
               <div style={{padding:"14px",borderRadius:"10px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px",fontSize:"12px",color:"var(--fg-dim)",lineHeight:1.55}}>{result.reason}</div>
-              <div className="verdict ok"><div className="ic">✓</div><div><b>TCS is fully refundable / adjustable</b> against your income tax liability when you file ITR. It appears in Form 26AS / AIS — claim against advance tax or refund.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Tour package "operator" matters:</b> if you book via Indian travel agent (Thomas Cook, MakeMyTrip, etc.), Sec 206C(1G)(b) applies on the agent. If you book direct on a foreign website, your bank deducts under Sec 206C(1G)(a) on the SWIFT.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Credit card spending abroad</b> — RBI deferred TCS on international CC spends; not currently subject to Sec 206C(1G) (as of Jun-2023 circular). Only LRS-routed remittances trigger TCS.</div></div>
+              {!hasPAN && <div className="verdict warn"><div className="ic">!</div><div><b>No PAN, Sec 397(2)(b)(ii) (earlier 206CC):</b> TCS is collected at the higher of twice the normal rate or 5%, but not more than 20%.</div></div>}
+              <div className="verdict ok" style={{marginTop:"8px"}}><div className="ic">✓</div><div><b>TCS is a credit, not a cost:</b> it appears in your annual tax statement and is set off against your tax, or refunded, when you file the return.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Tour package:</b> the seller of the package collects the 2%. The bank does not collect TCS again on an amount on which the seller has already collected it (Sec 394(4)(a)).</div></div>
             </div>
           </div>
         </div>
@@ -8021,7 +8031,7 @@
       );
     };
 
-    // Sec 194IB — Individual tenant rent TDS (> ₹50K/month, no TAN, Form 26QC).
+    // Sec 194IB — Individual tenant rent TDS (> ₹50K/month, no TAN, Form 141, earlier 26QC).
     const Sec194IBTool = () => {
       const [monthlyRent, setMonthlyRent] = useToolState("s194ib.rent", 60000);
       const [monthsRented, setMonthsRented] = useToolState("s194ib.months", 12);
@@ -8219,7 +8229,7 @@
       );
     };
 
-    // Sec 269ST / SS / T — cash receipt, loan-acceptance and loan-repayment limits.
+    // Cash limits: Sec 186 / 185 / 188 of the Income-tax Act 2025 (earlier 269ST / 269SS / 269T); penalties Sec 451 / 450 / 453 (earlier 271DA / 271D / 271E).
     const Cash269Tool = () => {
       const [mode, setMode] = useToolState("c269.mode", "269st");
       const [amount, setAmount] = useToolState("c269.amt", 250000);
@@ -8228,11 +8238,11 @@
       const [govtTouched, setGovtTouched] = useToolState("c269.govt", false);
 
       const result = useMemo(() => {
-        if (govtTouched) return { ok: true, reason: "Govt / bank / co-op bank / post office receipts are exempt under proviso to Sec 269ST/SS/T." };
+        if (govtTouched) return { ok: true, reason: mode === "269st" ? "Receipts by the Government, a bank, a post office savings bank or a co-operative bank are outside Sec 186." : "Loans and deposits taken from or by the Government, a bank, a post office savings bank, a co-operative bank, a statutory corporation or a Government company are outside Sec 185 and Sec 188." };
         let limit, section, penaltySection, penaltyText;
-        if (mode === "269st") { limit = 200000; section = "Sec 269ST"; penaltySection = "Sec 271DA"; penaltyText = "100% of the amount received in violation."; }
-        else if (mode === "269ss") { limit = 20000; section = "Sec 269SS"; penaltySection = "Sec 271D"; penaltyText = "100% of the loan/deposit/advance received in cash."; }
-        else { limit = 20000; section = "Sec 269T"; penaltySection = "Sec 271E"; penaltyText = "100% of the repayment made in cash."; }
+        if (mode === "269st") { limit = 200000; section = "Sec 186 (earlier 269ST)"; penaltySection = "Sec 451 (earlier 271DA)"; penaltyText = "penalty equal to the amount received."; }
+        else if (mode === "269ss") { limit = 20000; section = "Sec 185 (earlier 269SS)"; penaltySection = "Sec 450 (earlier 271D)"; penaltyText = "penalty equal to the loan, deposit or specified sum accepted."; }
+        else { limit = 20000; section = "Sec 188 (earlier 269T)"; penaltySection = "Sec 453 (earlier 271E)"; penaltyText = "penalty equal to the amount repaid."; }
         const violation = amount >= limit;
         const penalty = violation ? amount : 0;
         return { ok: !violation, limit, section, penaltySection, penaltyText, penalty };
@@ -8240,18 +8250,18 @@
 
       return (
         <div className="panel">
-          <PanelHead title="Cash Limits · Sec 269ST / SS / T" em="— ₹2L receipt · ₹20K loan rules" sub="Sec 269ST bars receiving ≥ ₹2,00,000 in cash from one person in a day / single transaction / single event. Sec 269SS bars accepting loan/deposit/specified advance ≥ ₹20,000 in cash. Sec 269T mirrors the same for repayment. Penalty under Sec 271DA/D/E equals 100% of the violating amount." meta={`Penalties 100%<br/>Sec 271DA · Sec 271D · Sec 271E`}/>
+          <PanelHead title="Cash Limits · Sec 186 / 185 / 188" em="— earlier 269ST / SS / T · ₹2L receipt · ₹20K loan rules" sub="Receiving ₹2,00,000 or more in cash from a person in a day, for a single transaction or for one event or occasion is barred (Sec 186 of the Income-tax Act 2025, earlier Sec 269ST). Taking a loan, deposit or specified sum of ₹20,000 or more in cash, counting earlier amounts from the same person still unpaid, is barred (Sec 185, earlier 269SS), and so is repaying one in cash (Sec 188, earlier 269T). The penalty equals the amount involved (Sec 451, 450 and 453, earlier 271DA, 271D and 271E)." meta={`Penalty = amount involved<br/>Sec 451 · Sec 450 · Sec 453`}/>
           <div className="grid-2col">
             <div>
               <div className="field">
-                <label>Which section?</label>
+                <label>Which rule?</label>
                 <div className="seg-control">
-                  <button className={mode==="269st"?"active":""} onClick={()=>setMode("269st")}>Sec 269ST receipt</button>
-                  <button className={mode==="269ss"?"active":""} onClick={()=>setMode("269ss")}>Sec 269SS loan in</button>
-                  <button className={mode==="269t"?"active":""} onClick={()=>setMode("269t")}>Sec 269T loan repay</button>
+                  <button className={mode==="269st"?"active":""} onClick={()=>setMode("269st")}>Receipt · Sec 186</button>
+                  <button className={mode==="269ss"?"active":""} onClick={()=>setMode("269ss")}>Loan taken · Sec 185</button>
+                  <button className={mode==="269t"?"active":""} onClick={()=>setMode("269t")}>Loan repaid · Sec 188</button>
                 </div>
               </div>
-              <NumInput label={mode==="269ss"?"Cash loan/deposit accepted":mode==="269t"?"Cash loan repayment made":"Cash receipt from one person/event"} value={amount} setValue={setAmount}/>
+              <NumInput label={mode==="269ss"?"Cash loan/deposit accepted":mode==="269t"?"Cash loan repayment made":"Cash receipt from one person/event"} value={amount} setValue={setAmount} hint={mode==="269ss"?"Include earlier loans from the same person still unpaid":mode==="269t"?"Include interest and other deposits of the same person held on that date":undefined}/>
               {mode==="269st" && (
                 <div className="field">
                   <label>Type of receipt</label>
@@ -8270,29 +8280,28 @@
                 </div>
               </div>
               <div className="field">
-                <label>Govt / bank / post office involved?</label>
+                <label>Government / bank / post office involved?</label>
                 <div className="seg-control">
                   <button className={!govtTouched?"active":""} onClick={()=>setGovtTouched(false)}>No</button>
-                  <button className={govtTouched?"active":""} onClick={()=>setGovtTouched(true)}>Yes — exempt</button>
+                  <button className={govtTouched?"active":""} onClick={()=>setGovtTouched(true)}>Yes — excluded</button>
                 </div>
               </div>
-              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Sec 269ST splits:</b> three separate triggers — (a) one transaction, (b) one day from same person, (c) one event/occasion (e.g. wedding deposits). Crossing any one is a violation, you can't game it by booking three ₹1.5L receipts.</div></div>
+              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Three tests under Sec 186:</b> (a) the total from one person in a day, (b) a single transaction, (c) transactions for one event or occasion from a person. Crossing any one is a breach; splitting one sale into smaller receipts does not avoid it.</div></div>
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:result.ok?"oklch(0.55 0.15 150 / 0.1)":"oklch(0.72 0.18 25 / 0.1)",border:`1px solid ${result.ok?"var(--ok,#16a34a)":"var(--danger,#C0392B)"}`,marginBottom:"12px"}}>
                 <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>{result.ok ? "✓ Within limits" : "✗ Violation"}</div>
                 <div style={{fontSize:"26px",fontWeight:900,color:result.ok?"var(--ok,#16a34a)":"var(--danger,#C0392B)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>{result.ok ? "₹0 penalty" : `₹${fmt(result.penalty)} penalty`}</div>
-                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.ok ? (result.reason || `Amount ₹${fmt(amount)} below ${result.section} limit of ₹${fmt(result.limit)}.`) : `Amount ₹${fmt(amount)} ≥ ${result.section} limit of ₹${fmt(result.limit)} — ${result.penaltySection}: ${result.penaltyText}`}</div>
+                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.ok ? (result.reason || `Amount ₹${fmt(amount)} below the ${result.section} limit of ₹${fmt(result.limit)}.`) : `Amount ₹${fmt(amount)} reaches the ${result.section} limit of ₹${fmt(result.limit)}. ${result.penaltySection}: ${result.penaltyText}`}</div>
               </div>
               <div style={{padding:"12px",borderRadius:"10px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px",fontSize:"12px",lineHeight:1.6,color:"var(--fg-dim)"}}>
                 <div style={{fontWeight:700,color:"var(--fg)",marginBottom:"6px"}}>Modes that are <em>always</em> safe</div>
-                <div>• Account-payee cheque / bank draft</div>
-                <div>• ECS / NEFT / RTGS / IMPS / UPI</div>
-                <div>• Credit / debit card</div>
-                <div>• Any prescribed electronic mode (Rule 6ABBA: BHIM-UPI, RuPay, etc.)</div>
+                <div>• Account-payee cheque / account-payee bank draft</div>
+                <div>• Electronic clearing through a bank account</div>
+                <div>• Other prescribed electronic modes: credit or debit card, net banking, IMPS, UPI, RTGS, NEFT, BHIM Aadhaar Pay and CBDC wallets (Rule 48 of the Income-tax Rules 2026, earlier Rule 6ABBA)</div>
               </div>
-              <div className="verdict warn"><div className="ic">⚠</div><div><b>Penalty is on the receiver/payer, not the counterparty.</b> Burden of proving "reasonable cause" under Sec 273B rests with the assessee — bare commercial expediency rarely qualifies.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Reporting:</b> SFT-014 mandates banks to report cash deposits ≥ ₹10L/yr in savings, ≥ ₹50L in current accounts. AIS will pick this up — match before filing ITR.</div></div>
+              <div className="verdict warn"><div className="ic">⚠</div><div><b>The penalty falls on the person who receives, accepts or repays in cash,</b> not on the other side. Keep evidence of any genuine reason for the cash transaction; commercial convenience alone rarely helps.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Agricultural income and co-operatives:</b> Sec 185 does not apply where both parties have agricultural income and neither has income chargeable to tax. For a primary agricultural credit society or a primary co-operative agricultural and rural development bank and its members, the loan or deposit limit is ₹2,00,000.</div></div>
             </div>
           </div>
         </div>
@@ -9176,7 +9185,7 @@
       );
     };
 
-    // Sec 54EC — NHAI/REC/PFC/IRFC bonds: ₹50L cap, 5-year lock, taxable 5.25% coupon.
+    // Capital gain bonds: Sec 85 of the Income-tax Act 2025 (earlier Sec 54EC). ₹50L cap (Sec 85(2)), 5-year lock-in (Sec 85(3), (4)).
     const Sec54ECTool = () => {
       const [ltcg, setLtcg] = useToolState("s54ec.ltcg", 6000000);
       const [investAmount, setInvestAmount] = useToolState("s54ec.amt", 5000000);
@@ -9202,27 +9211,28 @@
         const fiveYearInterest = annualInterest * 5;
         const fiveYearTaxOnInterest = taxOnInterestAnnual * 5;
         let reversal = 0;
-        if (premature) reversal = sec54ECExemption; // exemption reverses, treated as LTCG in year of transfer/loan
+        if (premature) reversal = sec54ECExemption; // Sec 85(3), (4): exempt gain becomes LTCG of the year of transfer, conversion or loan
         return { eligibleInvest, sec54ECExemption, taxableLTCG, ltcgTax, ltcgCess, totalLtcgTax, taxWithoutSec54EC, taxSaved, annualInterest, taxOnInterestAnnual, postTaxInterestAnnual, fiveYearInterest, fiveYearTaxOnInterest, reversal };
       }, [ltcg, investAmount, issuer, rate, slab, withinWindow, premature]);
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 54EC · Capital Gain Bonds" em="— NHAI · REC · PFC · IRFC" sub="Park land/building LTCG in specified bonds within 6 months of transfer for an exemption capped at ₹50L per FY (across both FYs straddling the 6-month window — FA 2014 clarification). 5-year lock-in. Coupon ~5.25% p.a. taxable as Other Sources. Premature sale or loan against bonds reverses the exemption." meta={`Sec 54EC · ₹50L cap<br/>5-yr lock-in`}/>
+          <PanelHead title="Sec 85 · Capital Gain Bonds" em="— earlier Sec 54EC · ₹50L cap · 5-year lock-in" sub="Long-term capital gain on land or building is exempt to the extent it is invested, within six months of the transfer, in bonds redeemable after five years: NHAI and REC bonds, and other bonds notified by the Central Government, such as those of PFC, IRFC and HUDCO (Sec 85 of the Income-tax Act 2025 from tax year 2026-27, earlier Sec 54EC). The investment cannot exceed ₹50 lakh in a tax year, or in the year of transfer and the next year together. Interest on the bonds is taxable. A transfer, conversion into money or loan against the bonds within five years makes the exempt gain taxable in that year." meta={`Sec 85 (earlier 54EC)<br/>₹50L cap · 5-yr lock-in`}/>
           <div className="grid-2col">
             <div>
               <NumInput label="LTCG on land/building" value={ltcg} setValue={setLtcg}/>
-              <NumInput label="Bond investment" value={investAmount} setValue={setInvestAmount} hint="Max ₹50L combined across FYs" max={5000000}/>
+              <NumInput label="Bond investment" value={investAmount} setValue={setInvestAmount} hint="Up to ₹50 lakh in all (Sec 85(2))" max={5000000}/>
               <div className="field">
                 <label>Issuer</label>
                 <select value={issuer} onChange={e=>setIssuer(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="rec">REC</option>
-                  <option value="nhai">NHAI (issuance paused since Apr-2022)</option>
-                  <option value="pfc">PFC</option>
-                  <option value="irfc">IRFC</option>
+                  <option value="nhai">NHAI</option>
+                  <option value="pfc">PFC (notified)</option>
+                  <option value="irfc">IRFC (notified)</option>
+                  <option value="hudco">HUDCO (notified, issued from 1-Apr-2025)</option>
                 </select>
               </div>
-              <NumInput label="Coupon rate %" value={rate} setValue={setRate} hint="Current ~5.25%" suffix="" max={10}/>
+              <NumInput label="Coupon rate %" value={rate} setValue={setRate} hint="Rate offered by the issuer" suffix="" max={10}/>
               <NumInput label="Marginal tax slab % (for coupon)" value={slab} setValue={setSlab} suffix="" max={42}/>
               <div className="field">
                 <label>Investment within 6 months of transfer?</label>
@@ -9232,10 +9242,10 @@
                 </div>
               </div>
               <div className="field">
-                <label>Premature sale / loan against bonds?</label>
+                <label>Sale, conversion or loan against bonds within 5 years?</label>
                 <div className="seg-control">
                   <button className={!premature?"active":""} onClick={()=>setPremature(false)}>No</button>
-                  <button className={premature?"active":""} onClick={()=>setPremature(true)}>Yes — reverses exemption</button>
+                  <button className={premature?"active":""} onClick={()=>setPremature(true)}>Yes — exemption withdrawn</button>
                 </div>
               </div>
             </div>
@@ -9243,20 +9253,21 @@
               <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.55 0.15 150 / 0.1)",border:"1px solid var(--ok,#16a34a)",marginBottom:"12px"}}>
                 <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ LTCG tax saved</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.taxSaved)}</div>
-                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>Without Sec 54EC: ₹{fmt(result.taxWithoutSec54EC)} → With Sec 54EC: ₹{fmt(result.totalLtcgTax)}</div>
+                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>Without the bonds: ₹{fmt(result.taxWithoutSec54EC)} → With the bonds: ₹{fmt(result.totalLtcgTax)}</div>
               </div>
               <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Eligible investment</span><b>₹{fmt(result.eligibleInvest)}</b></div>
-                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Sec 54EC exemption</span><b style={{color:"var(--ok,#16a34a)"}}>₹{fmt(result.sec54ECExemption)}</b></div>
+                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Exemption (Sec 85)</span><b style={{color:"var(--ok,#16a34a)"}}>₹{fmt(result.sec54ECExemption)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Taxable LTCG remaining</span><b>₹{fmt(result.taxableLTCG)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>LTCG tax @ 12.5% + cess</span><b>₹{fmt(result.totalLtcgTax)}</b></div>
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"6px",display:"flex",justifyContent:"space-between",fontSize:"13.5px"}}><span style={{color:"var(--fg-dim)"}}>Annual coupon</span><b>₹{fmt(Math.round(result.annualInterest))}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Post-tax annual income</span><b>₹{fmt(Math.round(result.postTaxInterestAnnual))}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>5-year tax on coupons</span><b>₹{fmt(Math.round(result.fiveYearTaxOnInterest))}</b></div>
               </div>
-              {result.reversal > 0 && <div className="verdict warn"><div className="ic">⚠</div><div><b>Exemption reversal:</b> the ₹{fmt(result.reversal)} exemption reverses and becomes deemed LTCG in the year of premature transfer/loan — taxable at 12.5% with no fresh exemption.</div></div>}
-              <div className="verdict ok" style={{marginTop:"8px"}}><div className="ic">✓</div><div><b>₹50L cap is across years:</b> applies once across the original-FY and the next-FY (CBDT clarification post-FA 2014). You can't escape by splitting ₹50L into two FYs within the 6-month window.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Worth it?</b> Compare 5.25% taxable (~3.7% post-tax at 30% slab) against the 12.5% one-time saving on LTCG. For a ₹50L deferral, saving ₹6.25L tax usually beats earning ₹13L pre-tax over 5 years.</div></div>
+              {result.reversal > 0 && <div className="verdict warn"><div className="ic">⚠</div><div><b>Exemption withdrawn:</b> the ₹{fmt(result.reversal)} exempted becomes long-term capital gain of the tax year in which the bonds are transferred or converted into money. A loan or advance against the bonds counts as conversion on the date of the loan (Sec 85(3) and (4)).</div></div>}
+              <div className="verdict ok" style={{marginTop:"8px"}}><div className="ic">✓</div><div><b>₹50L cap covers two years:</b> the investment from the gain cannot exceed ₹50 lakh in a tax year, or in the year of transfer and the next year together (Sec 85(2), earlier the second proviso to Sec 54EC(1)). Splitting it across the six-month window does not raise the limit.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>No double benefit:</b> the amount invested in the bonds cannot also be claimed as a deduction under Sec 123 (earlier Sec 80C) (Sec 85(5)).</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Worth it?</b> Here the bonds save ₹{fmt(result.taxSaved)} of tax now. They pay ₹{fmt(Math.round(result.annualInterest))} a year at {rate}%, taxed at your slab, and the money is locked for five years. The real cost is any lower return than other investments over those years.</div></div>
             </div>
           </div>
         </div>
@@ -9477,9 +9488,9 @@
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"6px",display:"flex",justifyContent:"space-between",fontSize:"13.5px"}}><span style={{fontWeight:700}}>Δ Additional tax payable</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.taxOnUnderReported)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Penalty rate</span><b>{(result.rate*100).toFixed(0)}%</b></div>
               </div>
-              <div className="verdict ok"><div className="ic">✓</div><div><b>Sec 270AA immunity (under-reporting only):</b> available if you (a) pay tax + interest as per demand notice within 30 days, (b) do not file appeal against the assessment, AND (c) file Form 68 within 30 days. Penalty is fully waived. Not available for misreporting.</div></div>
+              <div className="verdict ok"><div className="ic">✓</div><div><b>Sec 270AA immunity, up to FY 2025-26 (under-reporting only):</b> available if you pay the tax and interest within the period in the demand notice, do not appeal, and apply in Form 68 within one month from the end of the month in which the order is received. Not available for misreporting. <b>From tax year 2026-27 (Sec 440):</b> waiver also extends to misreporting if, besides the tax and interest, additional income-tax of 100% of the tax on the under-reported income (120% for unexplained income under Sec 439(11)(g)) is paid in lieu of the penalty, with no appeal; apply within one month from the end of the month in which the order is received.</div></div>
               <div className="verdict warn" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>Misreporting is 4× worse</b> — and AO often <em>starts</em> by alleging misreporting to extract a higher penalty. Documentation of bona fide basis (CA opinion, valuation reports, transfer-pricing studies) is the best defence.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Concurrent with Sec 271AAC?</b> No — if the addition is taxed under Sec 115BBE, the special Sec 271AAC 10% penalty applies <em>instead of</em> Sec 270A.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Unexplained income (earlier Sec 68 to 69D):</b> up to FY 2025-26, income taxed under Sec 115BBE attracted the separate 10% penalty under Sec 271AAC <em>instead of</em> Sec 270A. From tax year 2026-27 that separate penalty is omitted; such income (Sec 102 to 106 of the Income-tax Act 2025) determined by the Assessing Officer and not shown in the return is misreporting under Sec 439(11)(g), with a penalty of 200% of the tax (see the unexplained income calculator).</div></div>
             </div>
           </div>
         </div>
@@ -9622,92 +9633,92 @@
       );
     };
 
-    // GST Refund — exports without payment of tax, inverted duty, excess ITC.
+    // GST Refund — Sec 54 CGST Act: unutilised ITC on zero-rated supplies (Rule 89(4)), IGST on exports (Rule 96),
+    // inverted duty structure (Rule 89(5) as substituted by Notification 14/2022-Central Tax).
     const GSTRefundTool = () => {
       const [refundType, setRefundType] = useToolState("gstref.type", "export");
-      const [turnover, setTurnover] = useToolState("gstref.to", 5000000);
       const [exportTurnover, setExportTurnover] = useToolState("gstref.exp", 4000000);
       const [adjTotalTO, setAdjTotalTO] = useToolState("gstref.adj", 5500000);
       const [netITC, setNetITC] = useToolState("gstref.itc", 600000);
       const [igstPaid, setIgstPaid] = useToolState("gstref.igst", 720000);
-      const [inputTaxRate, setInputTaxRate] = useToolState("gstref.intax", 18);
       const [outputTaxRate, setOutputTaxRate] = useToolState("gstref.outtax", 5);
-      const [taxableValue, setTaxableValue] = useToolState("gstref.val", 10000000);
-      const [adjustedITC, setAdjustedITC] = useToolState("gstref.aitc", 1800000);
+      const [invTurnover, setInvTurnover] = useToolState("gstref.val", 10000000);
+      const [invAdjTO, setInvAdjTO] = useToolState("gstref.adjinv", 10000000);
+      const [invNetITC, setInvNetITC] = useToolState("gstref.inetitc", 1200000);
+      const [itcInSvc, setItcInSvc] = useToolState("gstref.itcis", 1500000);
 
       const result = useMemo(() => {
         if (refundType === "export") {
-          // Refund = (Net ITC × Turnover of zero-rated supply) / Adjusted Total Turnover
+          // Rule 89(4): Net ITC × turnover of zero-rated supply ÷ adjusted total turnover
           const refund = Math.round(netITC * exportTurnover / Math.max(1, adjTotalTO));
-          return { refund, formula: "Rule 89(4): (Net ITC × ZR Turnover) / Adj Total Turnover", form: "RFD-01 with statement 3" };
+          return { refund, formula: "Rule 89(4): Net ITC × zero-rated turnover ÷ adjusted total turnover", form: "Form GST RFD-01" };
         } else if (refundType === "exportigst") {
-          // Refund of IGST paid on export — automatic via shipping bill
-          return { refund: igstPaid, formula: "IGST paid on export — auto-refund via shipping bill (Rule 96)", form: "Shipping bill is the refund claim" };
+          return { refund: igstPaid, formula: "IGST paid on exported goods: the shipping bill is treated as the refund application (Rule 96)", form: "Shipping bill is the refund claim" };
         } else if (refundType === "inverted") {
-          // Inverted duty: Refund = ((Turnover × Net ITC / AdjTOT) − Tax payable on inverted-rated supply)
-          // Post-FA-2022 amended formula: Max refund = ITC accumulated due to inverted structure
-          // Simplified: Max refund = Net ITC × Inverted-rated TO / Adj Total TO − (Output tax on inverted supply × Net ITC / ITC availed on inputs)
-          const outputTax = Math.round(taxableValue * outputTaxRate / 100);
-          const inputTax = Math.round(taxableValue * inputTaxRate / 100);
-          const accumulated = inputTax - outputTax;
-          const maxRefund = Math.max(0, accumulated);
-          return { refund: maxRefund, formula: "Rule 89(5) (amended FA 2022): Max refund = ITC accumulated due to inverted structure", form: "RFD-01 with statement 1A", outputTax, inputTax, accumulated };
+          // Rule 89(5): {inverted turnover × Net ITC ÷ ATT} − {tax on inverted supply × (Net ITC ÷ ITC on inputs and input services)}
+          const outputTax = Math.round(invTurnover * outputTaxRate / 100);
+          const share = Math.round(invTurnover * invNetITC / Math.max(1, invAdjTO));
+          const less = Math.round(outputTax * invNetITC / Math.max(1, itcInSvc));
+          const refund = Math.max(0, share - less);
+          return { refund, formula: "Rule 89(5): (inverted turnover × Net ITC ÷ adjusted total turnover) − (tax on inverted supply × Net ITC ÷ ITC on inputs and input services)", form: "Form GST RFD-01", outputTax, share, less };
         }
         return { refund: 0, formula: "", form: "" };
-      }, [refundType, turnover, exportTurnover, adjTotalTO, netITC, igstPaid, inputTaxRate, outputTaxRate, taxableValue, adjustedITC]);
+      }, [refundType, exportTurnover, adjTotalTO, netITC, igstPaid, outputTaxRate, invTurnover, invAdjTO, invNetITC, itcInSvc]);
 
       return (
         <div className="panel">
-          <PanelHead title="GST Refund · Exports & Inverted Duty" em="— Rule 89 + Rule 96 routes" sub="Three refund channels: zero-rated supply without IGST payment under LUT (formula refund of unused ITC); export with IGST payment (auto-refund via shipping bill); and inverted-duty structure where input GST &gt; output GST. Application via Form RFD-01 within 2 years of relevant date." meta={`Rule 89 · Rule 96<br/>RFD-01 · 2-yr window`}/>
+          <PanelHead title="GST Refund · Exports & Inverted Duty" em="— Sec 54 · Rule 89 · Rule 96" sub="Three refund routes under Sec 54 of the CGST Act: unused ITC on zero-rated supplies made under LUT without paying IGST (Rule 89(4)); IGST paid on exported goods, refunded through the shipping bill (Rule 96); and ITC accumulated because the tax rate on inputs is higher than on output supplies (Rule 89(5)). Apply in Form GST RFD-01 within two years of the relevant date." meta={`Sec 54 · Rule 89 · Rule 96<br/>RFD-01 · 2-year limit`}/>
           <div className="grid-2col">
             <div>
               <div className="field">
                 <label>Refund category</label>
                 <select value={refundType} onChange={e=>setRefundType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
-                  <option value="export">Zero-rated export under LUT (Rule 89(4))</option>
-                  <option value="exportigst">Export with IGST payment (Rule 96)</option>
-                  <option value="inverted">Inverted-duty structure (Rule 89(5))</option>
+                  <option value="export">Zero-rated supply under LUT (Rule 89(4))</option>
+                  <option value="exportigst">Export of goods with IGST payment (Rule 96)</option>
+                  <option value="inverted">Inverted duty structure (Rule 89(5))</option>
                 </select>
               </div>
               {refundType === "export" && (
                 <>
-                  <NumInput label="Export turnover (zero-rated)" value={exportTurnover} setValue={setExportTurnover}/>
-                  <NumInput label="Adjusted total turnover (excl. exempt)" value={adjTotalTO} setValue={setAdjTotalTO}/>
-                  <NumInput label="Net ITC (avail in tax period)" value={netITC} setValue={setNetITC}/>
+                  <NumInput label="Turnover of zero-rated supply" value={exportTurnover} setValue={setExportTurnover} hint="Goods: the lower of the FOB value in the shipping bill and the invoice value"/>
+                  <NumInput label="Adjusted total turnover" value={adjTotalTO} setValue={setAdjTotalTO} hint="Excluding exempt supplies"/>
+                  <NumInput label="Net ITC for the period" value={netITC} setValue={setNetITC}/>
                 </>
               )}
               {refundType === "exportigst" && (
-                <NumInput label="IGST paid on exports (this period)" value={igstPaid} setValue={setIgstPaid} hint="Auto-refunded against shipping bill"/>
+                <NumInput label="IGST paid on exports (this period)" value={igstPaid} setValue={setIgstPaid} hint="Refunded against the shipping bill"/>
               )}
               {refundType === "inverted" && (
                 <>
-                  <NumInput label="Inverted-rated turnover" value={taxableValue} setValue={setTaxableValue}/>
-                  <NumInput label="Output GST rate %" value={outputTaxRate} setValue={setOutputTaxRate} suffix="" max={28}/>
-                  <NumInput label="Effective input GST rate %" value={inputTaxRate} setValue={setInputTaxRate} hint="Weighted average of inputs" suffix="" max={28}/>
+                  <NumInput label="Turnover of inverted rated supply" value={invTurnover} setValue={setInvTurnover}/>
+                  <NumInput label="Output GST rate %" value={outputTaxRate} setValue={setOutputTaxRate} suffix="" max={40}/>
+                  <NumInput label="Adjusted total turnover" value={invAdjTO} setValue={setInvAdjTO} hint="Excluding exempt supplies"/>
+                  <NumInput label="Net ITC (on inputs only)" value={invNetITC} setValue={setInvNetITC} hint="Excludes input services and capital goods"/>
+                  <NumInput label="ITC availed on inputs and input services" value={itcInSvc} setValue={setItcInSvc}/>
                 </>
               )}
-              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>2-year clock starts from the "relevant date":</b> for exports — date of shipping bill; for inverted — last date of FY in which claim arises; for ITC — last date of period when claim arises.</div></div>
+              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Two years from the relevant date (Sec 54(1)):</b> for an inverted duty claim it is the due date of the return under Sec 39 for the period in which the claim arises (Explanation 2(e) to Sec 54), not the end of the financial year. For refunds relating to exports, the relevant date is tied to the export of the goods or, for services, the receipt of payment; see Explanation 2 to Sec 54.</div></div>
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.55 0.15 150 / 0.1)",border:"1px solid var(--ok,#16a34a)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Refund eligible</div>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Maximum refund</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.refund)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.form}</div>
               </div>
               <div style={{padding:"12px",borderRadius:"10px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px",fontSize:"11.5px",color:"var(--fg-dim)",lineHeight:1.55}}>
                 <div style={{fontWeight:700,color:"var(--fg)",marginBottom:"6px",fontSize:"12px"}}>Formula applied</div>
                 <code style={{fontSize:"10.5px",color:"var(--gold,#FFB400)"}}>{result.formula}</code>
-                {refundType === "inverted" && result.accumulated !== undefined && (
+                {refundType === "inverted" && result.share !== undefined && (
                   <div style={{marginTop:"8px"}}>
+                    <div>Share of Net ITC for inverted turnover — ₹{fmt(result.share)}</div>
                     <div>Output tax @ {outputTaxRate}% — ₹{fmt(result.outputTax)}</div>
-                    <div>Input tax @ {inputTaxRate}% — ₹{fmt(result.inputTax)}</div>
-                    <div>Accumulated ITC — ₹{fmt(result.accumulated)}</div>
+                    <div>Less: output tax × Net ITC ÷ ITC on inputs and services — ₹{fmt(result.less)}</div>
                   </div>
                 )}
               </div>
-              <div className="verdict ok"><div className="ic">✓</div><div><b>Provisional refund 90%</b> of claim is granted within 7 days for exports under Rule 91 — final order on Form RFD-06 within 60 days. Interest @ 6% if delayed beyond 60 days.</div></div>
-              <div className="verdict warn" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>FA 2022 inverted-duty restriction:</b> refund of input services & capital goods is <em>not</em> available under the inverted-duty route — only ITC on inputs (raw materials, goods). Worth checking your input mix before claiming.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>LUT advantage:</b> exports under LUT (Letter of Undertaking) avoid the IGST blockage — file LUT online once per FY via Form GST RFD-11. Without LUT, you must pay IGST and claim refund.</div></div>
+              <div className="verdict ok"><div className="ic">✓</div><div><b>Provisional refund of 90%:</b> for zero-rated supplies, 90% of the claim is refunded provisionally within seven days of the acknowledgement (Sec 54(6), Rule 91). The Finance Act 2026 extends provisional refund to inverted duty claims from 1-Nov-2026. The final order is due within 60 days of a complete application (Sec 54(7)); interest at 6% is payable on delay beyond that (Sec 56).</div></div>
+              <div className="verdict warn" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>Inputs only:</b> in Rule 89(5), Net ITC is the credit on inputs; input services and capital goods are left out. The credit must build up because inputs bear a higher rate than the output, and the route does not cover inputs and output that are the same goods (Circular 173/05/2022-GST).</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>LUT advantage:</b> exports under a Letter of Undertaking avoid paying IGST up front. Furnish the LUT online for each financial year in Form GST RFD-11. Without it, you pay IGST and claim it back.</div></div>
             </div>
           </div>
         </div>
@@ -10246,69 +10257,85 @@
       );
     };
 
-    // Sec 269SU — mandatory acceptance of prescribed electronic modes (BHIM-UPI, RuPay) for ₹50cr+ businesses.
+    // Electronic payment facility: Sec 187 of the Income-tax Act 2025 and Rule 133 of the Income-tax Rules 2026 (earlier Sec 269SU, Rule 119AA); penalty Sec 452 (earlier 271DB).
     const Sec269SUTool = () => {
       const [turnover, setTurnover] = useToolState("s269su.to", 600000000);
-      const [b2bShare, setB2bShare] = useToolState("s269su.b2b", 80);
+      const [period, setPeriod] = useToolState("s269su.period", "new");
+      const [b2bOnly, setB2bOnly] = useToolState("s269su.b2bonly", false);
+      const [nonCashPct, setNonCashPct] = useToolState("s269su.noncash", 100);
       const [hasUPI, setHasUPI] = useToolState("s269su.upi", false);
       const [hasRuPay, setHasRuPay] = useToolState("s269su.rupay", false);
       const [hasBHIM, setHasBHIM] = useToolState("s269su.bhim", false);
+      const [hasCBDC, setHasCBDC] = useToolState("s269su.cbdc", false);
       const [daysNonCompliant, setDaysNonCompliant] = useToolState("s269su.days", 0);
 
+      const isNew = period === "new";
       const result = useMemo(() => {
-        const liable = turnover > 500000000; // > ₹50 crore preceding FY
-        const electronicSetupOk = hasUPI && hasRuPay && hasBHIM;
+        const aboveLimit = turnover > 500000000; // above ₹50 crore in the preceding year
+        // Earlier relaxation for B2B-only persons with 95% or more non-cash receipts (Department FAQ on Sec 269SU, Circular 12/2020)
+        const relaxed = !isNew && b2bOnly && nonCashPct >= 95;
+        const liable = aboveLimit && !relaxed;
+        const missing = [];
+        if (!hasRuPay) missing.push("RuPay debit card");
+        if (!hasBHIM) missing.push("UPI");
+        if (!hasUPI) missing.push("UPI QR code");
+        if (isNew && !hasCBDC) missing.push("CBDC wallet");
+        const electronicSetupOk = missing.length === 0;
         const violationDays = liable && !electronicSetupOk ? daysNonCompliant : 0;
-        const penalty = violationDays * 5000; // Sec 271DB ₹5,000/day
-        return { liable, electronicSetupOk, violationDays, penalty };
-      }, [turnover, b2bShare, hasUPI, hasRuPay, hasBHIM, daysNonCompliant]);
+        const penalty = violationDays * 5000; // Sec 452 (earlier 271DB): ₹5,000 for every day of failure
+        return { aboveLimit, relaxed, liable, missing, electronicSetupOk, violationDays, penalty };
+      }, [turnover, isNew, b2bOnly, nonCashPct, hasUPI, hasRuPay, hasBHIM, hasCBDC, daysNonCompliant]);
+      const toggle = (label, value, set) => (
+        <div className="field">
+          <label>{label}</label>
+          <div className="seg-control">
+            <button className={!value?"active":""} onClick={()=>set(false)}>No</button>
+            <button className={value?"active":""} onClick={()=>set(true)}>Yes</button>
+          </div>
+        </div>
+      );
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 269SU · Mandatory Digital Modes" em="— ₹50cr+ business · ₹5,000/day" sub="Businesses with sales/turnover/receipts &gt; ₹50 crore in the preceding FY must mandatorily accept payment through prescribed electronic modes — BHIM-UPI, UPI QR, RuPay debit card (Rule 119AA). No surcharge can be levied on customers using these modes. Sec 271DB imposes ₹5,000 per day of non-compliance." meta={`Sec 269SU · Sec 271DB<br/>Rule 119AA · 2019 onwards`}/>
+          <PanelHead title="Sec 187 · Electronic Payment Modes" em="— earlier Sec 269SU · turnover above ₹50 crore · ₹5,000 a day" sub="A person carrying on business or profession whose sales, turnover or gross receipts exceeded ₹50 crore in the preceding tax year must offer the prescribed electronic modes of payment, in addition to any others (Sec 187 of the Income-tax Act 2025; the earlier Sec 269SU covered business only). Under Rule 133 of the Income-tax Rules 2026 these are RuPay debit card, UPI, UPI QR code and full-KYC CBDC wallets; the earlier Rule 119AA listed the first three. The penalty is ₹5,000 for every day of failure (Sec 452, earlier 271DB)." meta={`Sec 187 · Sec 452<br/>Rule 133 (earlier 119AA)`}/>
           <div className="grid-2col">
             <div>
-              <NumInput label="Turnover (preceding FY)" value={turnover} setValue={setTurnover}/>
-              <NumInput label="B2C share of turnover %" value={b2bShare} setValue={setB2bShare} hint="100% B2B businesses still need facility available" suffix="" max={100}/>
               <div className="field">
-                <label>BHIM-UPI accepted?</label>
+                <label>Year</label>
                 <div className="seg-control">
-                  <button className={!hasBHIM?"active":""} onClick={()=>setHasBHIM(false)}>No</button>
-                  <button className={hasBHIM?"active":""} onClick={()=>setHasBHIM(true)}>Yes</button>
+                  <button className={isNew?"active":""} onClick={()=>setPeriod("new")}>Tax year 2026-27 onward</button>
+                  <button className={!isNew?"active":""} onClick={()=>setPeriod("old")}>FY 2025-26 or earlier</button>
                 </div>
               </div>
-              <div className="field">
-                <label>UPI QR code displayed?</label>
-                <div className="seg-control">
-                  <button className={!hasUPI?"active":""} onClick={()=>setHasUPI(false)}>No</button>
-                  <button className={hasUPI?"active":""} onClick={()=>setHasUPI(true)}>Yes</button>
-                </div>
-              </div>
-              <div className="field">
-                <label>RuPay debit accepted?</label>
-                <div className="seg-control">
-                  <button className={!hasRuPay?"active":""} onClick={()=>setHasRuPay(false)}>No</button>
-                  <button className={hasRuPay?"active":""} onClick={()=>setHasRuPay(true)}>Yes</button>
-                </div>
-              </div>
-              <NumInput label="Days non-compliant (current FY)" value={daysNonCompliant} setValue={setDaysNonCompliant} suffix="" max={365}/>
-              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Even pure B2B businesses</b> with ₹50cr+ turnover have to make the facility available — the section refers to "any person carrying on business". Practical safety: print UPI QR on premises &amp; cards.</div></div>
+              <NumInput label="Sales, turnover or gross receipts (preceding year)" value={turnover} setValue={setTurnover}/>
+              {toggle("RuPay debit card accepted?", hasRuPay, setHasRuPay)}
+              {toggle("UPI (BHIM-UPI) accepted?", hasBHIM, setHasBHIM)}
+              {toggle("UPI QR code (BHIM-UPI QR) displayed?", hasUPI, setHasUPI)}
+              {isNew && toggle("Full-KYC CBDC wallet payments accepted?", hasCBDC, setHasCBDC)}
+              <NumInput label="Days without the facility (this year)" value={daysNonCompliant} setValue={setDaysNonCompliant} suffix="" max={366}/>
+              {!isNew && <>
+                {toggle("Only business-to-business transactions?", b2bOnly, setB2bOnly)}
+                {b2bOnly && <NumInput label="Share of all receipts by modes other than cash %" value={nonCashPct} setValue={setNonCashPct} suffix="" max={100}/>}
+              </>}
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:result.liable && !result.electronicSetupOk ? "oklch(0.72 0.18 25 / 0.1)" : "oklch(0.55 0.15 150 / 0.1)",border:`1px solid ${result.liable && !result.electronicSetupOk ? "var(--danger,#C0392B)" : "var(--ok,#16a34a)"}`,marginBottom:"12px"}}>
                 <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>{result.liable ? (result.electronicSetupOk ? "✓ Compliant" : "✗ Non-compliant") : "Not applicable"}</div>
-                <div style={{fontSize:"26px",fontWeight:900,color:result.liable && !result.electronicSetupOk ? "var(--danger,#C0392B)" : "var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>{result.penalty > 0 ? `₹${fmt(result.penalty)} penalty` : (result.liable ? "₹0 penalty" : "Turnover below ₹50cr")}</div>
-                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.liable ? (result.electronicSetupOk ? "All 3 modes available — no Sec 271DB exposure." : `${result.violationDays} × ₹5,000 = ₹${fmt(result.penalty)}`) : "Section applies only if preceding FY turnover > ₹50 crore."}</div>
+                <div style={{fontSize:"26px",fontWeight:900,color:result.liable && !result.electronicSetupOk ? "var(--danger,#C0392B)" : "var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>{result.penalty > 0 ? `₹${fmt(result.penalty)} penalty` : (result.liable ? "₹0 penalty" : (result.relaxed ? "Relaxed" : "Turnover within ₹50cr"))}</div>
+                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.liable ? (result.electronicSetupOk ? `All prescribed modes offered — no ${isNew ? "Sec 452" : "Sec 271DB"} exposure.` : `Missing: ${result.missing.join(", ")}. ${result.violationDays} × ₹5,000 = ₹${fmt(result.penalty)}`) : (result.relaxed ? "Business-to-business only with 95% or more of receipts other than cash: outside the earlier rule." : "Applies only if the preceding year's sales, turnover or gross receipts exceeded ₹50 crore.")}</div>
               </div>
               <div style={{padding:"12px",borderRadius:"10px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px",fontSize:"12px",lineHeight:1.6,color:"var(--fg-dim)"}}>
-                <div style={{fontWeight:700,color:"var(--fg)",marginBottom:"6px"}}>Prescribed modes (Rule 119AA)</div>
-                <div>• UPI (BHIM-UPI, Paytm-UPI, GooglePay-UPI etc.)</div>
-                <div>• UPI QR code (collectible PoS or static QR)</div>
-                <div>• RuPay debit card</div>
-                <div style={{marginTop:"6px",color:"var(--gold,#FFB400)"}}>Note: PhonePe, Visa/Mastercard credit, net-banking are nice-to-haves but don't satisfy Sec 269SU on their own.</div>
+                <div style={{fontWeight:700,color:"var(--fg)",marginBottom:"6px"}}>Prescribed modes ({isNew ? "Rule 133" : "Rule 119AA"})</div>
+                <div>• Debit card powered by RuPay</div>
+                <div>• UPI (BHIM-UPI)</div>
+                <div>• UPI QR code (BHIM-UPI QR code)</div>
+                {isNew && <div>• Tier-III full-KYC central bank digital currency (CBDC) wallets</div>}
+                <div style={{marginTop:"6px",color:"var(--gold,#FFB400)"}}>Any UPI app meets the UPI mode. Credit cards, other debit card networks and net banking do not replace the RuPay debit card mode.</div>
               </div>
-              <div className="verdict warn"><div className="ic">⚠</div><div><b>No surcharge to customers:</b> Sec 10A of Payment &amp; Settlement Systems Act bars merchant from passing on MDR for these modes. Even a ₹1 convenience fee is illegal — RBI &amp; bank can yank the merchant account.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Sec 271DB penalty</b> is per <em>day</em> of default. The defence is "reasonable cause" — typically lost only when business never set up UPI/RuPay. Routine downtime is not penalised.</div></div>
+              {isNew
+                ? <div className="verdict"><div className="ic">i</div><div><b>Earlier relaxation for B2B sellers:</b> under the earlier law, the Department's FAQ (based on CBDT Circular 12/2020) said Sec 269SU did not apply to a person with only business-to-business transactions if at least 95% of all amounts received in the year came by modes other than cash. Rule 133 does not repeat this; confirm that it continues under Sec 187 before relying on it.</div></div>
+                : <div className="verdict"><div className="ic">i</div><div><b>Earlier relaxation for B2B sellers:</b> a person with only business-to-business transactions was outside Sec 269SU if at least 95% of all amounts received in the year came by modes other than cash (Department's FAQ, CBDT Circular 12/2020).</div></div>}
+              <div className="verdict warn" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>Penalty runs per day:</b> ₹5,000 for every day the facility is not provided ({isNew ? "Sec 452" : "Sec 271DB"}). From tax year 2026-27 a profession with receipts above ₹50 crore is also covered.</div></div>
             </div>
           </div>
         </div>
@@ -13292,7 +13319,7 @@
               </div>
               <div className="verdict warn"><div className="ic">⚠</div><div><b>OIDAR pre/post FA 2023:</b> earlier "essentially automated with minimal human intervention" was a defence; FA 2023 removed it, broadening OIDAR coverage. Netflix, Spotify, AWS console, Adobe CC all now firmly within OIDAR.</div></div>
               <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Self-invoice required:</b> RCM transactions need the recipient to issue a self-invoice (Rule 46) — typically dated as the payment / accounting date. Without self-invoice, ITC may be denied at audit.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Sec 80EE LRS limit:</b> if remittance is for personal services (Netflix subscription paid by individual) above ₹7L, Sec 206C(1G) TCS 5% also applies. See LRS calculator.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>LRS TCS:</b> an individual who pays for foreign services through a remittance under the Liberalised Remittance Scheme may also bear TCS under Sec 394 (earlier 206C(1G)): 20% on the amount above ₹10 lakh in the tax year for most purposes. See the LRS calculator.</div></div>
             </div>
           </div>
         </div>
@@ -14443,7 +14470,7 @@
       buyback:      { label:"Sec 115QA Buyback",        comp: BuybackTaxTool },
       dividend:     { label:"Dividend · Sec 194 · Sec 80M", comp: DividendTool },
       cgreinvest:   { label:"54 / 54F / 54EC",       comp: CGReinvestTool },
-      sec54ec:      { label:"Sec 54EC Cap-Gain Bonds",  comp: Sec54ECTool },
+      sec54ec:      { label:"Sec 85 / 54EC Bonds",      comp: Sec54ECTool },
       sec80iac:     { label:"Sec 80IAC Startup Ded.",   comp: Sec80IACTool },
       sec54gb:      { label:"Sec 54GB Property→Startup", comp: Sec54GBTool },
       sec54b:       { label:"Sec 54B Agricultural Land", comp: Sec54BTool },
@@ -14488,7 +14515,7 @@
       stampduty:    { label:"Stamp Duty & Reg.",      comp: StampDutyTool },
       sec194q:      { label:"Sec 194Q TDS on Goods",       comp: Sec194QTool },
       setoff:       { label:"Loss Setoff & C/F",      comp: LossSetoffTool },
-      lrs:          { label:"LRS / Sec 206C(1G) TCS",     comp: LRSTool },
+      lrs:          { label:"LRS / Sec 394 TCS",          comp: LRSTool },
       customs:      { label:"Customs Duty",           comp: CustomsTool },
       ulip:         { label:"ULIP · Sec 10(10D)",         comp: ULIPTool },
       sec10d:       { label:"Sec 10(10D) Life Insurance", comp: Sec10_10DTool },
@@ -14554,7 +14581,7 @@
       sec194n:      { label:"Sec 194N Cash Withdrawal",  comp: Sec194NTool },
       sec194ib:     { label:"Sec 194IB Rent (individual)", comp: Sec194IBTool },
       sec194ia:     { label:"Sec 194IA Property Purchase", comp: Sec194IATool },
-      f15gh:        { label:"Form 15G / 15H",        comp: Form15GHTool },
+      f15gh:        { label:"Form 121 (15G / 15H)",  comp: Form15GHTool },
       // Compliance
       cal:          { label:"Compliance Calendar",   comp: CalendarTool },
       audit:        { label:"Tax Audit 44AB",        comp: AuditTool },
@@ -14562,11 +14589,11 @@
       depreciation: { label:"Depreciation",          comp: DepreciationTool },
       udyam:        { label:"MSME / Udyam",          comp: UdyamTool },
       sec43bh:      { label:"Sec 43B(h) MSME 45-day",   comp: Sec43BhTool },
-      sec269su:     { label:"Sec 269SU Digital Modes",  comp: Sec269SUTool },
+      sec269su:     { label:"Sec 187 / 269SU Digital Modes", comp: Sec269SUTool },
       penalty:      { label:"Late Fee & Penalty",    comp: PenaltyTool },
       sec115bbe:    { label:"Sec 115BBE Unexplained",   comp: Sec115BBETool },
       sec270a:      { label:"Sec 270A Under-reporting", comp: Sec270ATool },
-      cash269:      { label:"Cash Sec 269ST/SS/T",      comp: Cash269Tool },
+      cash269:      { label:"Cash Sec 186/185/188",     comp: Cash269Tool },
       cash40a:      { label:"Sec 40A(3) Cash Expense",  comp: Cash40A3Tool },
       ais:          { label:"AIS / 26AS Reconciler", comp: AISReconcilerTool },
       tp3ceb:       { label:"Transfer Pricing 3CEB",  comp: TPTool },

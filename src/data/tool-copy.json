@@ -171,13 +171,13 @@
     "h1": "Section 54EC capital gain bonds calculator",
     "title": "Section 54EC capital gain bonds calculator",
     "description": "Check the exemption on land or building gains when invested in specified bonds within the permitted period. Uses the figures you enter.",
-    "summary": "This tool checks how much of a long-term gain on land or building is exempt when invested in specified bonds within the permitted time. It is used by sellers of land or buildings with long-term gains. You need to enter the date of transfer, the gain and the amount invested in the bonds, and the result shows the exempt gain, the taxable balance and the last date to invest.",
+    "summary": "This tool works out how much of a long-term gain on land or building is exempt when invested in specified bonds within six months of the transfer, and the tax saved. It is used by sellers of land or buildings with long-term gains. You need to enter the gain, the amount invested in the bonds, the interest rate and your slab rate, and the result shows the exempt gain, the taxable balance, the tax saved and the interest after tax.",
     "steps": [
-      "Enter the date of transfer, the gain and the amount invested in the bonds.",
-      "Choose the transfer date and the investment date to match your situation.",
-      "Read the exempt gain, the taxable balance and the last date to invest in the result."
+      "Enter the gain, the amount invested in the bonds, the interest rate and your slab rate.",
+      "Choose whether the investment was made within six months and whether the bonds were sold or pledged early to match your situation.",
+      "Read the exempt gain, the taxable balance, the tax saved and the interest after tax in the result."
     ],
-    "note": "There is a ceiling on investment per financial year and a lock-in; confirm the current limits before investing."
+    "note": "The investment is capped at Rs 50 lakh and the bonds are locked in for five years; selling or borrowing against them earlier withdraws the exemption."
   },
   "sec80iac": {
     "h1": "Section 80IAC startup deduction calculator",
@@ -711,13 +711,13 @@
     "h1": "LRS and TCS on foreign remittance",
     "title": "LRS and TCS on foreign remittance",
     "description": "Estimate tax collected at source on remittances abroad under the Liberalised Remittance Scheme for different purposes.",
-    "summary": "This tool estimates the tax collected at source on remittances sent abroad under the Liberalised Remittance Scheme. It is used by individuals sending money abroad for travel, study, gifts or investment. You need to enter the amount remitted, the purpose, and the total remitted in the financial year, and the result shows the TCS rate that applies, the tax collected and the threshold used.",
+    "summary": "This tool estimates the tax collected at source on remittances sent abroad under the Liberalised Remittance Scheme and on overseas tour packages. It is used by individuals sending money abroad for study, medical treatment, gifts, investment or travel. You need to enter the purpose, the amount remitted in the tax year and whether you have given your PAN, and the result shows the TCS rate that applies, the tax collected and the threshold used.",
     "steps": [
-      "Enter the amount remitted, the purpose, and the total remitted in the financial year.",
-      "Choose the purpose of remittance and the source of funds to match your situation.",
+      "Enter the purpose of the remittance and the amount remitted in the tax year.",
+      "Choose whether you have given your PAN to match your situation.",
       "Read the TCS rate that applies, the tax collected and the threshold used in the result."
     ],
-    "note": "Rates and thresholds depend on the purpose and the date; the TCS can be claimed as credit in your return."
+    "note": "From 1 April 2026 the rate is 20 percent above Rs 10 lakh for most purposes and 2 percent above Rs 10 lakh for education and medical treatment, and 2 percent on any overseas tour package; the TCS can be claimed as credit in your return."
   },
   "customs": {
     "h1": "Customs duty calculator",
@@ -1107,13 +1107,13 @@
     "h1": "GST refund calculator",
     "title": "GST refund calculator",
     "description": "Compute GST refund for exports and inverted duty structures using the prescribed formulae. Uses the figures you enter.",
-    "summary": "This tool computes the refund of GST on exports and on an inverted duty structure using the prescribed formulae. It is used by exporters and manufacturers with credit accumulation. You need to enter the turnover of zero-rated supplies, the input tax credit and the tax paid, and the result shows the maximum refund and the formula used.",
+    "summary": "This tool computes the refund of GST on zero-rated supplies, on exports with tax paid and on an inverted duty structure using the prescribed formulae. It is used by exporters and manufacturers with credit accumulation. You need to enter the zero-rated or inverted rated turnover, the adjusted total turnover and the input tax credit, and the result shows the maximum refund and the formula used.",
     "steps": [
-      "Enter the turnover of zero-rated supplies, the input tax credit and the tax paid.",
+      "Enter the zero-rated or inverted rated turnover, the adjusted total turnover and the input tax credit.",
       "Choose the type of refund to match your situation.",
       "Read the maximum refund and the formula used in the result."
     ],
-    "note": "Refund is subject to time limits and documents; the officer decides the final amount."
+    "note": "For an inverted duty claim, Net ITC covers inputs only; the refund is subject to time limits and the officer decides the final amount."
   },
   "gstr9": {
     "h1": "GSTR-9 and 9C applicability checker",
@@ -1478,12 +1478,12 @@
   "f15gh": {
     "h1": "Form 15G and 15H eligibility checker",
     "title": "Form 15G and 15H eligibility checker",
-    "description": "Check whether you can submit Form 15G or 15H to avoid TDS on interest, by answering a few questions. Uses the figures you enter.",
-    "summary": "This tool helps check whether a depositor is eligible to submit a declaration in Form 15G or 15H to avoid tax deduction on interest, through yes or no questions. It is used by depositors and senior citizens with interest income. You need to enter answers to questions on age, income and tax liability, and the result shows whether you appear eligible and which form applies.",
+    "description": "Check whether you can give Form 121, earlier Form 15G or 15H, so that no TDS is deducted on interest. Uses the figures you enter.",
+    "summary": "This tool checks whether a resident can give the payer a declaration in Form 121, which replaced Forms 15G and 15H, so that no tax is deducted on interest and similar income. It is used by depositors and senior citizens with interest income. You need to enter your age, the tax regime, your estimated total income and the income covered by the declaration, and the result shows whether you appear eligible and why.",
     "steps": [
-      "Enter answers to questions on age, income and tax liability.",
-      "Choose your age and the estimated tax liability to match your situation.",
-      "Read whether you appear eligible and which form applies in the result."
+      "Enter your age, your estimated total income and the income covered by the declaration.",
+      "Choose the tax regime and your residential status to match your situation.",
+      "Read whether you appear eligible, the estimated tax and the income limit in the result."
     ],
     "note": "Eligibility depends on total income and nil tax; submitting a wrong declaration has consequences."
   },
@@ -1563,13 +1563,13 @@
     "h1": "Digital payment modes, Section 269SU",
     "title": "Digital payment modes, Section 269SU",
     "description": "Check whether a business must offer prescribed electronic modes of payment based on its turnover, and the penalty for default.",
-    "summary": "This tool checks whether a business must provide the prescribed electronic modes of payment, based on its turnover in the preceding year, and the penalty. It is used by businesses with large turnover. You need to enter the turnover, sales or receipts of the preceding year, and the result shows whether the provision applies and the penalty for each day of default.",
+    "summary": "This tool checks whether a business or profession must provide the prescribed electronic modes of payment, based on its turnover in the preceding year, and the penalty for default. It is used by businesses and professionals with large turnover. You need to enter the turnover of the preceding year, the year, the modes offered and the days of default, and the result shows whether the provision applies, which modes are missing and the penalty.",
     "steps": [
-      "Enter the turnover, sales or receipts of the preceding year.",
-      "Choose the preceding year to match your situation.",
-      "Read whether the provision applies and the penalty for each day of default in the result."
+      "Enter the sales, turnover or gross receipts of the preceding year and the days without the facility.",
+      "Choose the year and the payment modes you offer to match your situation.",
+      "Read whether the provision applies, the modes missing and the penalty in the result."
     ],
-    "note": "Check the modes of payment that are prescribed and the date from which the rule applies."
+    "note": "From tax year 2026-27 the rule also covers professions and adds CBDC wallets to the prescribed modes."
   },
   "penalty": {
     "h1": "Late fee and penalty calculator",

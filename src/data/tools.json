@@ -1,5 +1,5 @@
 {
- "app": "/toolkit/app.7530e73396ee.js",
+ "app": "/toolkit/app.6164b3dfc46a.js",
  "css": "/toolkit/toolkit.78efe9c2bf23.css",
  "categories": [
   {
@@ -339,12 +339,12 @@
   },
   {
    "key": "sec54ec",
-   "label": "Sec 54EC Cap-Gain Bonds",
+   "label": "Sec 85 / 54EC Bonds",
    "cat": "tax",
    "catLabel": "Direct Tax",
-   "title": "Sec 54EC · Capital Gain Bonds",
-   "em": "NHAI · REC · PFC · IRFC",
-   "sub": "Park land/building LTCG in specified bonds within 6 months of transfer for an exemption capped at Rs 50L per FY (across both FYs straddling the 6-month window — FA 2014 clarification). 5-year lock-in. Coupon ~5.25% p.a. taxable as Other Sources. Premature sale or loan against bonds reverses the exemption."
+   "title": "Sec 85 · Capital Gain Bonds",
+   "em": "earlier Sec 54EC · Rs 50L cap · 5-year lock-in",
+   "sub": "Long-term capital gain on land or building is exempt to the extent it is invested, within six months of the transfer, in bonds redeemable after five years: NHAI and REC bonds, and other bonds notified by the Central Government, such as those of PFC, IRFC and HUDCO (Sec 85 of the Income-tax Act 2025 from tax year 2026-27, earlier Sec 54EC). The investment cannot exceed Rs 50 lakh in a tax year, or in the year of transfer and the next year together. Interest on the bonds is taxable. A transfer, conversion into money or loan against the bonds within five years makes the exempt gain taxable in that year."
   },
   {
    "key": "sec80iac",
@@ -524,7 +524,7 @@
    "catLabel": "Direct Tax",
    "title": "Sec 89(1) Relief",
    "em": "salary arrears",
-   "sub": "Spread arrears back to relevant years and claim the difference as relief. Requires Form 10E filing before ITR."
+   "sub": "Spread arrears back to relevant years and claim the difference as relief. Requires Form 39 (Form 10E under the earlier law) to be filed before the return."
   },
   {
    "key": "sec80gg",
@@ -744,12 +744,12 @@
   },
   {
    "key": "lrs",
-   "label": "LRS / Sec 206C(1G) TCS",
+   "label": "LRS / Sec 394 TCS",
    "cat": "nri",
    "catLabel": "NRI / Cross-border",
-   "title": "LRS & Sec 206C(1G) TCS",
-   "em": "foreign remittance TCS",
-   "sub": "From 01-Oct-2023, TCS on outward remittances under the Liberalised Remittance Scheme jumped to 20% (from 5%) on most purposes. Education funded by Sec 80E loan still attracts only 0.5%. Tour packages: 5% up to Rs 7L, 20% beyond. Threshold Rs 7L per FY, per remitter."
+   "title": "LRS · TCS on Foreign Remittance",
+   "em": "Sec 394 (earlier 206C(1G))",
+   "sub": "Tax collected at source on remittances under the Liberalised Remittance Scheme (Sec 394(1) Table Sl. No. 7 of the Income-tax Act 2025, earlier Sec 206C(1G)), at the rates in force from 1-Apr-2026: 20% on the amount above Rs 10 lakh in the tax year for most purposes, 2% above Rs 10 lakh for education or medical treatment (5% up to 31-Mar-2026), and nil where the remittance is an education loan from a financial institution. An overseas tour programme package bears 2% on any amount (Table Sl. No. 8)."
   },
   {
    "key": "customs",
@@ -1045,8 +1045,8 @@
    "cat": "indirect",
    "catLabel": "GST",
    "title": "GST Refund · Exports & Inverted Duty",
-   "em": "Rule 89 + Rule 96 routes",
-   "sub": "Three refund channels: zero-rated supply without IGST payment under LUT (formula refund of unused ITC); export with IGST payment (auto-refund via shipping bill); and inverted-duty structure where input GST &gt; output GST. Application via Form RFD-01 within 2 years of relevant date."
+   "em": "Sec 54 · Rule 89 · Rule 96",
+   "sub": "Three refund routes under Sec 54 of the CGST Act: unused ITC on zero-rated supplies made under LUT without paying IGST (Rule 89(4)); IGST paid on exported goods, refunded through the shipping bill (Rule 96); and ITC accumulated because the tax rate on inputs is higher than on output supplies (Rule 89(5)). Apply in Form GST RFD-01 within two years of the relevant date."
   },
   {
    "key": "gstr9",
@@ -1320,12 +1320,12 @@
   },
   {
    "key": "f15gh",
-   "label": "Form 15G / 15H",
+   "label": "Form 121 (15G / 15H)",
    "cat": "tds",
    "catLabel": "TDS / TCS",
-   "title": "Form 15G / 15H",
-   "em": "eligibility wizard",
-   "sub": "Yes/no answer on whether you may submit Form 15G or 15H to your bank to suppress TDS u/s 197A."
+   "title": "Form 121 (earlier 15G / 15H)",
+   "em": "declaration for no TDS",
+   "sub": "Checks whether you may give the payer a declaration so that no TDS is deducted (Sec 393(6) of the Income-tax Act 2025, earlier Sec 197A). From tax year 2026-27 a single Form 121 replaces Forms 15G and 15H. The tax on your estimated total income must be nil; below 60, the income covered by the declaration must also not exceed the amount not chargeable to tax."
   },
   {
    "key": "cal",
@@ -1383,12 +1383,12 @@
   },
   {
    "key": "sec269su",
-   "label": "Sec 269SU Digital Modes",
+   "label": "Sec 187 / 269SU Digital Modes",
    "cat": "compliance",
    "catLabel": "Compliance",
-   "title": "Sec 269SU · Mandatory Digital Modes",
-   "em": "Rs 50cr+ business · Rs 5,000/day",
-   "sub": "Businesses with sales/turnover/receipts &gt; Rs 50 crore in the preceding FY must mandatorily accept payment through prescribed electronic modes — BHIM-UPI, UPI QR, RuPay debit card (Rule 119AA). No surcharge can be levied on customers using these modes. Sec 271DB imposes Rs 5,000 per day of non-compliance."
+   "title": "Sec 187 · Electronic Payment Modes",
+   "em": "earlier Sec 269SU · turnover above Rs 50 crore · Rs 5,000 a day",
+   "sub": "A person carrying on business or profession whose sales, turnover or gross receipts exceeded Rs 50 crore in the preceding tax year must offer the prescribed electronic modes of payment, in addition to any others (Sec 187 of the Income-tax Act 2025; the earlier Sec 269SU covered business only). Under Rule 133 of the Income-tax Rules 2026 these are RuPay debit card, UPI, UPI QR code and full-KYC CBDC wallets; the earlier Rule 119AA listed the first three. The penalty is Rs 5,000 for every day of failure (Sec 452, earlier 271DB)."
   },
   {
    "key": "penalty",
@@ -1396,7 +1396,7 @@
    "cat": "compliance",
    "catLabel": "Compliance",
    "title": "Late Fee & Penalty",
-   "em": "234F · 234E · 271H · GST · Sec 50",
+   "em": "Sec 428 · 427 · 461 (earlier 234F · 234E · 271H) · GST Sec 50",
    "sub": "Income tax late-filing fee (Sec 428, earlier 234F), TDS statement late fee (Sec 427, earlier 234E), penalty for late TDS statements (Sec 461, earlier 271H) and for non-deduction (Sec 448, earlier 271C), GST late fees for GSTR-1/3B and Sec 50 interest."
   },
   {
@@ -1419,12 +1419,12 @@
   },
   {
    "key": "cash269",
-   "label": "Cash Sec 269ST/SS/T",
+   "label": "Cash Sec 186/185/188",
    "cat": "compliance",
    "catLabel": "Compliance",
-   "title": "Cash Limits · Sec 269ST / SS / T",
-   "em": "Rs 2L receipt · Rs 20K loan rules",
-   "sub": "Sec 269ST bars receiving ≥ Rs 2,00,000 in cash from one person in a day / single transaction / single event. Sec 269SS bars accepting loan/deposit/specified advance ≥ Rs 20,000 in cash. Sec 269T mirrors the same for repayment. Penalty under Sec 271DA/D/E equals 100% of the violating amount."
+   "title": "Cash Limits · Sec 186 / 185 / 188",
+   "em": "earlier 269ST / SS / T · Rs 2L receipt · Rs 20K loan rules",
+   "sub": "Receiving Rs 2,00,000 or more in cash from a person in a day, for a single transaction or for one event or occasion is barred (Sec 186 of the Income-tax Act 2025, earlier Sec 269ST). Taking a loan, deposit or specified sum of Rs 20,000 or more in cash, counting earlier amounts from the same person still unpaid, is barred (Sec 185, earlier 269SS), and so is repaying one in cash (Sec 188, earlier 269T). The penalty equals the amount involved (Sec 451, 450 and 453, earlier 271DA, 271D and 271E)."
   },
   {
    "key": "cash40a",
