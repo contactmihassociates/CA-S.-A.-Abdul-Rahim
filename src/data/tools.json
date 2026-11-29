@@ -1,5 +1,5 @@
 {
- "app": "/toolkit/app.90027a37206e.js",
+ "app": "/toolkit/app.e2b42a7e9230.js",
  "css": "/toolkit/toolkit.78efe9c2bf23.css",
  "categories": [
   {
@@ -425,7 +425,7 @@
    "catLabel": "Direct Tax",
    "title": "Surcharge & Marginal Relief",
    "em": "10 / 15 / 25 / 37% bands",
-   "sub": "Surcharge on income-tax kicks in at Rs 50L total income. Bands: 10% (Rs 50L-Rs 1Cr), 15% (Rs 1Cr-Rs 2Cr), 25% (Rs 2Cr-Rs 5Cr), 37% (above Rs 5Cr — capped at 25% in new regime per FA 2023). Special-rate income (Sec 111A, Sec 112A, Sec 112) capped at 15% surcharge. Marginal relief prevents the surcharge from clawing back more than the income excess."
+   "sub": "Surcharge on income-tax for an individual starts above Rs 50L of total income. Bands: 10% (above Rs 50L up to Rs 1Cr), 15% (up to Rs 2Cr), 25% (up to Rs 5Cr), and 37% above Rs 5Cr under the old regime only; the new regime stops at 25%. On tax on capital gains taxed at special rates (earlier Sec 111A, 112A and 112) the surcharge is capped at 15%. Marginal relief keeps the extra tax and surcharge from exceeding the income above each band limit."
   },
   {
    "key": "sec115ad",
@@ -659,7 +659,7 @@
    "catLabel": "Direct Tax",
    "title": "Corporate Tax Regime Decider",
    "em": "normal vs Sec 115BAA vs Sec 115BAB",
-   "sub": "For domestic companies, the concessional regimes give up deductions/incentives for a lower flat rate. Sec 115BAA: 22% (effective 25.17%). Sec 115BAB: 15% (effective 17.16%) — new manufacturing only. Once opted, cannot be reversed. MAT does not apply."
+   "sub": ""
   },
   {
    "key": "coop115",
@@ -798,7 +798,7 @@
   },
   {
    "key": "gaming",
-   "label": "Gaming / Lottery Sec 115BBJ",
+   "label": "Gaming / Lottery Sec 194",
    "cat": "tax",
    "catLabel": "Direct Tax",
    "title": "Lottery / Online Gaming Tax",
@@ -821,7 +821,7 @@
    "catLabel": "Direct Tax",
    "title": "CII Indexation",
    "em": "cost inflation + LTCG Sec 112",
-   "sub": "Cost Inflation Index adjusts the purchase cost for inflation between FY 2001-02 (base 100) and FY 2024-25 (363). Post Finance Act 2024, most LTCG is 12.5% without indexation. Property purchased before 23-July-2024 gets a grandfathered choice — 12.5% un-indexed or 20% with indexation, whichever is lower."
+   "sub": "Cost Inflation Index adjusts the purchase cost for inflation from FY 2001-02 (base 100) to FY 2026-27 (384). For transfers from 23-Jul-2024, long-term gains are taxed at 12.5% without indexation. A resident individual or HUF selling land or a building acquired before 23-Jul-2024 pays the lower of 12.5% without indexation and 20% with indexation. Tax shown is before surcharge and cess."
   },
   {
    "key": "pol80gg",
@@ -1613,7 +1613,7 @@
    "catLabel": "Money & Loans",
    "title": "SCSS · Senior Citizens Savings",
    "em": "5+3 yrs · Rs 30L cap",
-   "sub": "For 60+ residents (55+ if retired & funded from retirement benefits within a month). Q2 FY 2026-27 (Jul–Sep 2026) rate 8.2%, quarterly payout. Deposit cap raised to Rs 30L from FY 2023-24. Sec 80C on deposit; interest fully taxable per slab. Sec 194A TDS at Rs 1L threshold for seniors (FA 2025)."
+   "sub": ""
   },
   {
    "key": "nri",

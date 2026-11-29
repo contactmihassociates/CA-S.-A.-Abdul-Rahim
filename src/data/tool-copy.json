@@ -591,9 +591,9 @@
     "h1": "Company tax regime comparison, Section 115BAA and 115BAB",
     "title": "Company tax regime comparison",
     "description": "Compare the normal rate of company tax with the concessional regimes that give up certain deductions. Uses the figures you enter.",
-    "summary": "This tool compares the tax for a domestic company under the normal provisions and under the concessional regimes, which require giving up some deductions. It is used by companies and their finance teams. You need to enter the profit, the deductions and exemptions otherwise claimed and the brought forward losses, and the result shows the tax under each regime and the difference between them.",
+    "summary": "This tool compares the tax for a domestic company under the normal provisions and under the concessional regimes, which require giving up some deductions. It is used by companies and their finance teams. You need to enter the turnover, the taxable income, the deductions given up under the concessional regimes and the book profit, and the result shows the tax under each regime, including MAT, and the lower option.",
     "steps": [
-      "Enter the profit, the deductions and exemptions otherwise claimed and the brought forward losses.",
+      "Enter the turnover, the taxable income, the deductions given up and the book profit.",
       "Choose the regime and the type of business to match your situation.",
       "Read the tax under each regime and the difference between them in the result."
     ],
@@ -915,11 +915,11 @@
     "h1": "Savings interest deduction, Section 80TTA and 80TTB",
     "title": "Section 80TTA and 80TTB deduction",
     "description": "Check the deduction for interest on savings accounts and, for senior citizens, deposits, under the old regime.",
-    "summary": "This tool checks the deduction for interest on savings accounts and, for senior citizens, on deposits, under the old regime. It is used by depositors and senior citizens with interest income. You need to enter the interest from savings accounts, fixed deposits and post office deposits, and the result shows the deduction allowed and the interest left taxable.",
+    "summary": "This tool checks the deduction for interest on savings accounts and, for senior citizens, on deposits, under the old regime. It is used by depositors and senior citizens with interest income. You need to enter the interest from savings accounts, fixed deposits and post office deposits, and the result shows the deduction allowed and the tax saved at your slab rate.",
     "steps": [
       "Enter the interest from savings accounts, fixed deposits and post office deposits.",
-      "Choose your age group to match your situation.",
-      "Read the deduction allowed and the interest left taxable in the result."
+      "Choose your age group and slab rate to match your situation.",
+      "Read the deduction allowed and the tax saved in the result."
     ],
     "note": "These deductions are not allowed under the new regime; confirm the age test and the types of interest covered."
   },
@@ -1863,11 +1863,11 @@
     "h1": "Senior citizens savings scheme calculator",
     "title": "Senior citizens savings scheme calculator",
     "description": "Calculate quarterly interest and total returns on a Senior Citizens Savings Scheme deposit, with the maturity and extension.",
-    "summary": "This tool calculates the quarterly interest and total return on a deposit in the Senior Citizens Savings Scheme, with the maturity and extension. It is used by senior citizens and retirees looking for regular interest. You need to enter the deposit amount, the rate of interest and the term, and the result shows the quarterly interest, the total interest and the maturity amount.",
+    "summary": "This tool calculates the quarterly interest and total return on a deposit in the Senior Citizens Savings Scheme, with the maturity and extension. It is used by senior citizens and retirees looking for regular interest. You need to enter the deposit amount, the rate of interest and the term, and the result shows the quarterly interest, the total interest and the tax on it.",
     "steps": [
       "Enter the deposit amount, the rate of interest and the term.",
       "Choose the deposit amount and whether you extend to match your situation.",
-      "Read the quarterly interest, the total interest and the maturity amount in the result."
+      "Read the quarterly interest, the total interest and the tax on it in the result."
     ],
     "note": "The interest is taxable and TDS applies above a limit; the deposit limit is set by the scheme."
   },
