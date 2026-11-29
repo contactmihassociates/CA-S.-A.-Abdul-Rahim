@@ -3,11 +3,12 @@ import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import SideContact from '../../components/SideContact.astro';
 import { TOOLS, CATEGORIES, CATEGORY_SERVICE, CATEGORY_SOURCES, TOOLKIT, type Tool } from '../../data/tools';
-import { SERVICES, SITE_URL, REVIEWED_TEXT } from '../../data/site';
+import { SERVICES, SITE_URL, REVIEWED_ISO } from '../../data/site';
 import { TOOL_FAQS } from '../../data/tool-faqs';
 import { TOOL_GUIDES } from '../../data/links';
 import { GUIDES } from '../../data/site';
 import { faqPage } from '../../data/schema';
+import LASTMOD from '../../data/lastmod.json';
 
 export function getStaticPaths() {
   return TOOLS.map((tool) => ({ params: { key: tool.key }, props: { tool } }));
@@ -24,7 +25,9 @@ const related = [...siblings.slice(start), ...siblings.slice(0, start)].slice(0,
 const service = SERVICES.find((s) => s.href === CATEGORY_SERVICE[tool.cat]);
 const sources = CATEGORY_SOURCES[tool.cat] ?? [];
 const faqs = TOOL_FAQS[tool.key] ?? [];
-const toolGuides = (TOOL_GUIDES[tool.key] ?? []).map((h) => GUIDES.find((x) => x.href === h)).filter(Boolean) as { href: string; title: string }[];
+const reviewedIso: string = (LASTMOD as Record<string, string>)[path] ?? REVIEWED_ISO;
+const reviewedText = new Date(`${reviewedIso}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const toolGuides =(TOOL_GUIDES[tool.key] ?? []).map((h) => GUIDES.find((x) => x.href === h)).filter(Boolean) as { href: string; title: string }[];
 const app = {
   '@type': 'WebApplication',
   '@id': `${SITE_URL}${path}#app`,
@@ -86,7 +89,7 @@ const app = {
       <section class="sources" aria-labelledby="src-h">
         <h2 id="src-h">Sources</h2>
         <ul>{sources.map((s) => <li><a href={s.href} rel="noopener">{s.label}</a></li>)}</ul>
-        <p class="meta">Last reviewed: <time datetime="2026-10-29">{REVIEWED_TEXT}</time>. General information only. Check the official source or speak to a Chartered Accountant before acting on a result.</p>
+        <p class="meta">Last reviewed: <time datetime={reviewedIso}>{reviewedText}</time>. General information only. Check the official source or speak to a Chartered Accountant before acting on a result.</p>
       </section>
     </article>
     <div class="sidebar"><SideContact /></div>
