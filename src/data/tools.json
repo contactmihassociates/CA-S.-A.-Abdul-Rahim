@@ -1,5 +1,5 @@
 {
- "app": "/toolkit/app.b9785408273a.js",
+ "app": "/toolkit/app.d855e6f66a09.js",
  "css": "/toolkit/toolkit.78efe9c2bf23.css",
  "categories": [
   {
@@ -335,7 +335,7 @@
    "catLabel": "Direct Tax",
    "title": "Sec 54 / 54F / 54EC",
    "em": "reinvestment planner",
-   "sub": "Visualises the reinvestment exemption available against your LTCG, with cap and deadline. From tax year 2026-27 the capital gain bonds exemption is Sec 85 of the Income-tax Act 2025 (earlier Sec 54EC)."
+   "sub": "Visualises the reinvestment exemption available against your LTCG, with cap and deadline. From tax year 2026-27 these are Sec 82 (earlier Sec 54) for a residential house sold, Sec 86 (earlier Sec 54F) for any other long-term asset sold and Sec 85 (earlier Sec 54EC) for capital gain bonds, under the Income-tax Act 2025."
   },
   {
    "key": "sec54ec",
@@ -506,7 +506,7 @@
    "catLabel": "Direct Tax",
    "title": "Equity LTCG Harvest",
    "em": "Annual Rs 1.25L exemption",
-   "sub": "The Sec 112A LTCG exemption of Rs 1.25L on listed equity is per-year, per-PAN — unused exemption lapses each 31-March. Periodically sell-and-rebuy to crystallise gains up to Rs 1.25L each year for free, stepping up your cost basis. Set off any banked long-term capital loss before applying the exemption."
+   "sub": "The first Rs 1.25L of long-term gains on listed equity shares and equity-oriented fund units in a year is not taxed (Sec 198 of the Income-tax Act 2025 from tax year 2026-27, earlier Sec 112A). An exemption not used by 31 March lapses. Selling and buying back holdings with long-term gains up to the unused amount raises your cost without tax. Brought-forward capital losses are set off before the exemption, so they add to the gain you can realise tax-free."
   },
   {
    "key": "sec111a",
@@ -551,7 +551,7 @@
    "catLabel": "Direct Tax",
    "title": "Sec 80D / 80DDB",
    "em": "medical deductions · Sec 126 / 128 from tax year 2026-27",
-   "sub": "Medical treatment of specified diseases for yourself or a dependant (Sec 128 of the Income-tax Act 2025, earlier 80DDB): the amount paid up to Rs 40,000, or Rs 1,00,000 for a senior citizen patient, less any insurance or employer reimbursement. Also a short check of health insurance premium (Sec 126, earlier 80D). Old regime only."
+   "sub": "Medical treatment of specified diseases for yourself or a dependant (Sec 128 of the Income-tax Act 2025, earlier 80DDB): the amount paid up to Rs 40,000, or Rs 1,00,000 for a senior citizen patient, less any insurance or employer reimbursement. Also a check of health insurance premium for yourself, your family and your parents, each group with its own limit (Sec 126, earlier 80D). Old regime only."
   },
   {
    "key": "sec80d",
@@ -766,8 +766,8 @@
    "cat": "tax",
    "catLabel": "Direct Tax",
    "title": "ULIP Tax · Sec 10(10D)",
-   "em": "post Feb-2021 Rs 2.5L cap",
-   "sub": "Until Feb-2021, ULIP maturity was fully exempt u/s Sec 10(10D) if annual premium ≤10% of sum assured. The Finance Act 2021 added a second condition: for policies issued on/after 01-Feb-2021, aggregate annual premium across all ULIPs must also be ≤Rs 2.5L. Above that, maturity is taxed like equity MF capital gains."
+   "em": "Rs 2.5L premium cap from Feb-2021 · Schedule II from tax year 2026-27",
+   "sub": "ULIP maturity is exempt only if the premium in any year stays within a share of the sum assured: 20% for policies issued from 1-Apr-2003 to 31-Mar-2012, then 10% (15% for a policy on a person with disability or a specified disease from 1-Apr-2013). For ULIPs issued on or after 1-Feb-2021, the aggregate premium of all such ULIPs must also be Rs 2.5L or less in each year of the term. From tax year 2026-27 the exemption is in Schedule II, serial number 2, of the Income-tax Act 2025 (earlier Sec 10(10D)). A ULIP that fails only the Rs 2.5L test is taxed like units of an equity-oriented fund if 65% or more is in equity throughout the term."
   },
   {
    "key": "sec10d",
@@ -775,8 +775,8 @@
    "cat": "tax",
    "catLabel": "Direct Tax",
    "title": "Sec 10(10D) · Life Insurance Maturity",
-   "em": "Premium-to-SA test + FA 2023 Rs 5L cap",
-   "sub": "Maturity proceeds from a life-insurance policy are exempt if (a) annual premium ≤ 10% of sum assured (15% for disability cover; 20% for pre-2012 policies), AND (b) for FA 2023+, aggregate non-ULIP premium across all policies on the same life is ≤ Rs 5L per year. ULIPs have a separate Rs 2.5L cap (Feb 2021)."
+   "em": "Premium-to-SA test + Rs 5L cap · Schedule II from tax year 2026-27",
+   "sub": "Maturity proceeds of a life insurance policy are exempt if the premium in any year does not exceed a share of the sum assured: 20% for policies issued from 1-Apr-2003 to 31-Mar-2012, 10% after that, or 15% for a policy on a person with disability or a specified disease issued from 1-Apr-2013. ULIPs issued from 1-Feb-2021 also need aggregate ULIP premium of Rs 2.5L or less, and other policies issued from 1-Apr-2023 aggregate premium of Rs 5L or less, in each year. From tax year 2026-27 this is Schedule II, serial number 2, of the Income-tax Act 2025 (earlier Sec 10(10D)). Death claims are always exempt."
   },
   {
    "key": "fdtax",
@@ -838,8 +838,8 @@
    "cat": "tax",
    "catLabel": "Direct Tax",
    "title": "Sec 50C · Property Sale",
-   "em": "SDV vs agreement value",
-   "sub": "Sec 50C ensures that the capital gain on sale of land/building cannot be less than the Stamp Duty Value. If the agreement value exceeds 90% of SDV (or Rs 50K diff, whichever higher), the agreement value stands. Otherwise the SDV is the 'deemed consideration' for computing LTCG."
+   "em": "SDV vs agreement value · Sec 78 from tax year 2026-27",
+   "sub": "Where land or building is sold for less than its stamp duty value (SDV), the SDV is taken as the sale consideration for capital gains (Sec 78 of the Income-tax Act 2025 from tax year 2026-27, earlier Sec 50C). The agreement value stands if the SDV does not exceed 110% of it. If part of the price was received by a banking or online mode on or before the date of the agreement, the SDV on that date may be used."
   },
   {
    "key": "itru",

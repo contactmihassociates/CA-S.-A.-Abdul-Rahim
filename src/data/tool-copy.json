@@ -159,10 +159,10 @@
     "h1": "Capital gain reinvestment exemption planner",
     "title": "Capital gain reinvestment planner",
     "description": "Plan the exemption on long-term capital gains by reinvesting in a house, bonds or a new residential property. Uses the figures you enter.",
-    "summary": "This tool shows how much of a long-term capital gain can be kept exempt by reinvesting the sale proceeds in a house, specified bonds or another qualifying asset. It is used by taxpayers who have sold property or other long-term assets. You need to enter the capital gain, the net consideration and the amount you plan to reinvest, and the result shows the exempt amount, the taxable balance and the time limits.",
+    "summary": "This tool shows how much of a long-term capital gain can be kept exempt by reinvesting in a residential house under section 82 or 86, earlier sections 54 and 54F, or in capital gain bonds under section 85, earlier section 54EC. It is used by taxpayers who have sold property or other long-term assets. You need to enter the sale date, the sale value, the cost and the amount you plan to reinvest, and the result shows the exempt amount, the taxable balance and the time limits.",
     "steps": [
-      "Enter the capital gain, the net consideration and the amount you plan to reinvest.",
-      "Choose the type of asset sold and the reinvestment route to match your situation.",
+      "Enter the sale date, the sale value, the cost and the amount you plan to reinvest.",
+      "Choose the reinvestment route to match your situation.",
       "Read the exempt amount, the taxable balance and the time limits in the result."
     ],
     "note": "Each exemption has its own time limit and conditions; confirm the conditions before investing."
@@ -374,36 +374,36 @@
   "sec112a": {
     "h1": "LTCG on listed equity shares calculator",
     "title": "LTCG on listed equity shares calculator",
-    "description": "Compute long-term capital gains tax on listed equity shares and equity fund units, including the annual exempt limit.",
-    "summary": "This tool computes long-term capital gains on listed equity shares and units of equity-oriented funds, after the annual exempt limit. It is used by investors who hold listed shares and equity mutual funds for more than a year. You need to enter the purchase cost, the sale value, the dates and any grandfathering value, and the result shows the long-term gain, the exempt part and the tax.",
+    "description": "Compute long-term capital gains tax on listed equity shares and equity fund units after the Rs 1.25 lakh exemption. Uses the figures you enter.",
+    "summary": "This tool computes the tax on long-term capital gains from listed equity shares and units of equity-oriented funds and business trusts under section 198, earlier section 112A. It is used by investors who hold shares and equity mutual funds for more than a year. You need to enter the sale value, the cost, any value on 31 January 2018 and your other income, and the result shows the gain, the exempt part and the tax.",
     "steps": [
-      "Enter the purchase cost, the sale value, the dates and any grandfathering value.",
-      "Choose the dates of purchase and sale to match your situation.",
-      "Read the long-term gain, the exempt part and the tax in the result."
+      "Enter the sale value, the cost, any value on 31 January 2018 and your other income.",
+      "Choose the asset type, whether you are a resident individual or HUF and your tax regime to match your situation.",
+      "Read the gain, the exemption, the unused basic exemption set off and the tax in the result."
     ],
-    "note": "Only transactions subject to securities transaction tax qualify in most cases; confirm the conditions."
+    "note": "Off-market sales and unlisted shares are taxed under the general rule instead; for shares, securities transaction tax must have been paid on purchase and sale."
   },
   "ltcgharvest": {
     "h1": "Equity LTCG harvesting calculator",
     "title": "Equity LTCG harvesting calculator",
-    "description": "Estimate how much long-term equity gain to realise each year to use the annual exemption limit. Uses the figures you enter.",
-    "summary": "This tool estimates how much long-term gain from equity holdings could be realised in a year to make use of the annual exemption limit. It is used by investors with large unrealised gains in equity shares or funds. You need to enter the current holdings, their cost, the present value and the gains already realised, and the result shows the unused exemption, the gain that can be harvested and the tax effect.",
+    "description": "Estimate how much long-term equity gain you can book this year without tax, using the Rs 1.25 lakh exemption. Uses the figures you enter.",
+    "summary": "This tool estimates how much long-term gain from listed equity shares or equity funds can be booked in a year without tax, using the Rs 1.25 lakh exemption under section 198, earlier section 112A, and any brought-forward capital losses. It is used by investors with large unrealised gains. You need to enter the portfolio value and cost, the long-term gain, the gains already realised and any losses carried forward, and the result shows the unused exemption, the gain to harvest and the later tax saved.",
     "steps": [
-      "Enter the current holdings, their cost, the present value and the gains already realised.",
-      "Choose the financial year and the holdings considered to match your situation.",
-      "Read the unused exemption, the gain that can be harvested and the tax effect in the result."
+      "Enter the portfolio value, the cost, the long-term unrealised gain and the gains already realised this year.",
+      "Enter any long-term or short-term capital loss carried forward to match your situation.",
+      "Read the unused exemption, the gain to harvest and the later tax saved in the result."
     ],
-    "note": "Selling and rebuying has a cost and a market risk; check these before acting on the estimate."
+    "note": "Selling and buying back has a cost and restarts the 12-month holding period; check these before acting on the estimate."
   },
   "sec111a": {
     "h1": "STCG on listed equity shares calculator",
     "title": "STCG on listed equity shares calculator",
     "description": "Compute short-term capital gains tax on listed equity shares and equity fund units held for a short period. Uses the figures you enter.",
-    "summary": "This tool computes short-term capital gains on listed equity shares and equity-oriented funds sold within the short-term holding period. It is used by traders and investors who sell shares within a year. You need to enter the purchase cost, the sale value, the expenses on transfer and the dates, and the result shows the short-term gain and the tax at the applicable rate.",
+    "summary": "This tool computes the tax on short-term capital gains from listed equity shares and units of equity-oriented funds and business trusts under section 196, earlier section 111A. It is used by traders and investors who sell shares within a year. You need to enter the sale value, the cost and your other income, and the result shows the gain, the unused basic exemption set off and the tax at 20 percent.",
     "steps": [
-      "Enter the purchase cost, the sale value, the expenses on transfer and the dates.",
-      "Choose the dates of purchase and sale to match your situation.",
-      "Read the short-term gain and the tax at the applicable rate in the result."
+      "Enter the sale value, the cost and your other income taxed at slab rates.",
+      "Choose whether you are a resident individual or HUF, your tax regime and your age to match your situation.",
+      "Read the gain, the basic exemption set off and the tax at 20 percent in the result."
     ],
     "note": "Frequent trading can be treated as business income instead; check how your activity is classified."
   },
@@ -447,9 +447,9 @@
     "h1": "Medical deduction calculator for 80D and 80DDB",
     "title": "Medical deduction: Section 80D and 80DDB",
     "description": "Estimate the deduction for health insurance premium and for treatment of specified diseases. Uses the figures you enter.",
-    "summary": "This tool estimates the deduction for treatment of specified diseases under section 128, earlier section 80DDB, and for health insurance premium under section 126, earlier section 80D, for yourself or a dependant. It is used by individuals and HUFs with medical expenses. You need to enter the amount paid, any insurance or employer reimbursement and the age of the patient, and the result shows the deduction allowed and the limit that applied.",
+    "summary": "This tool estimates the deduction for treatment of specified diseases under section 128, earlier section 80DDB, and for health insurance premium for the family and parents under section 126, earlier section 80D. It is used by individuals and HUFs with medical expenses. You need to enter the amount paid, any insurance or employer reimbursement, the premiums and the ages, and the result shows the deduction allowed and the limit that applied.",
     "steps": [
-      "Enter the amount paid, any insurance or employer reimbursement and the age of the patient.",
+      "Enter the amount paid or the premiums, any insurance or employer reimbursement and the ages.",
       "Choose the section and the age group to match your situation.",
       "Read the deduction allowed and the limit that applied in the result."
     ],
@@ -735,25 +735,25 @@
     "h1": "ULIP maturity tax calculator",
     "title": "ULIP maturity tax, Section 10(10D)",
     "description": "Check whether ULIP maturity proceeds are exempt or taxed, based on the premium paid and the date of issue. Uses the figures you enter.",
-    "summary": "This tool checks whether the maturity proceeds of a unit linked insurance plan are exempt or taxed, depending on the annual premium and the date of issue. It is used by policyholders of unit linked insurance plans. You need to enter the annual premium, the sum assured, the policy date and the maturity amount, and the result shows whether the proceeds are exempt and the taxable gain if not.",
+    "summary": "This tool checks whether the maturity value of a unit linked insurance plan is exempt under Schedule II of the Income-tax Act, 2025, earlier section 10(10D), and works out the tax if it is not. It is used by ULIP policyholders. You need to enter the date of issue, the premium, the sum assured, the total premium of your ULIPs, the premiums paid and the maturity value, and the result shows whether the proceeds are exempt and the tax if they are not.",
     "steps": [
-      "Enter the annual premium, the sum assured, the policy date and the maturity amount.",
-      "Choose the date of issue of the policy to match your situation.",
-      "Read whether the proceeds are exempt and the taxable gain if not in the result."
+      "Enter the premium, the sum assured, the total yearly premium of your ULIPs, the premiums paid and the maturity value.",
+      "Choose the date of issue, whether the fund is equity-oriented and the months held to match your situation.",
+      "Read whether the proceeds are exempt, the taxable gain and the tax in the result."
     ],
-    "note": "The test depends on the premium paid across policies; add up the premiums of all your policies."
+    "note": "The Rs 2.5 lakh test adds up the premiums of all ULIPs issued on or after 1 February 2021; death benefit stays exempt."
   },
   "sec10d": {
     "h1": "Life insurance maturity tax, Section 10(10D)",
     "title": "Sec 10(10D) life insurance maturity check",
     "description": "Check whether life insurance maturity proceeds are exempt, based on the premium to sum assured ratio and annual premium limits.",
-    "summary": "This tool checks whether the maturity proceeds of a life insurance policy are exempt by testing the premium against the sum assured and the premium limit. It is used by policyholders approaching maturity. You need to enter the sum assured, the annual premium, the date of issue and the amount received, and the result shows whether the proceeds are exempt and the taxable gain if they are not.",
+    "summary": "This tool checks whether the maturity proceeds of a life insurance policy are exempt under Schedule II of the Income-tax Act, 2025, earlier section 10(10D), by testing the premium against the sum assured and the yearly premium caps. It is used by policyholders approaching maturity. You need to enter the sum assured, the premium, the date of issue, the total yearly premium of your policies, the premiums paid and the amount received, and the result shows whether the proceeds are exempt and the tax if they are not.",
     "steps": [
-      "Enter the sum assured, the annual premium, the date of issue and the amount received.",
-      "Choose the policy date and the policy type to match your situation.",
-      "Read whether the proceeds are exempt and the taxable gain if they are not in the result."
+      "Enter the sum assured, the highest annual premium, the premiums paid and the amount received.",
+      "Choose the policy type, the date of issue and whether it is a death claim to match your situation.",
+      "Read whether the proceeds are exempt and the taxable amount and tax in the result."
     ],
-    "note": "Death benefit is treated differently from maturity; confirm the treatment for the date of issue."
+    "note": "A Keyman policy is never exempt; a ULIP above the Rs 2.5 lakh cap is taxed as capital gains, so use the ULIP calculator for it."
   },
   "fdtax": {
     "h1": "FD and RD post-tax return calculator",
@@ -831,13 +831,13 @@
     "h1": "Section 50C stamp duty value calculator",
     "title": "Section 50C stamp duty value calculator",
     "description": "Check whether the stamp duty value replaces the agreement value when computing capital gains on land or buildings.",
-    "summary": "This tool checks whether the stamp duty value replaces the agreement value as the sale consideration when computing capital gains on land or building. It is used by sellers and buyers of land and buildings. You need to enter the agreement value and the stamp duty value of the property, and the result shows the consideration adopted for tax and the capital gain.",
+    "summary": "This tool checks whether the stamp duty value replaces the agreement value as the sale consideration for capital gains on land or building under section 78, earlier section 50C. It is used by sellers of land and buildings. You need to enter the agreement value, the stamp duty value and the cost, and the result shows whether the section applies, the consideration adopted and the capital gain.",
     "steps": [
-      "Enter the agreement value and the stamp duty value of the property.",
-      "Choose the dates of agreement and registration to match your situation.",
-      "Read the consideration adopted for tax and the capital gain in the result."
+      "Enter the agreement value, the stamp duty value and the cost of the property.",
+      "Enter any advance received on or before the agreement date to match your situation.",
+      "Read whether the section applies, the consideration adopted and the capital gain in the result."
     ],
-    "note": "A tolerance band applies; the buyer may be taxed separately if the value is below the stamp duty value."
+    "note": "The agreement value stands if the stamp duty value is not more than 110 percent of it; the buyer may be taxed separately on the gap."
   },
   "itru": {
     "h1": "Updated return calculator, ITR-U",
@@ -974,7 +974,7 @@
   "p44ada": {
     "h1": "Presumptive tax for professionals, Section 44ADA",
     "title": "Section 44ADA presumptive tax",
-    "description": "Estimate presumptive income for specified professionals at a fixed share of receipts and compare it with actual profit.",
+    "description": "Estimate presumptive income for specified professionals at 50 percent of receipts and the tax on it. Uses the figures you enter.",
     "summary": "This tool estimates the presumptive income of a specified professional at 50 percent of gross receipts under section 58, earlier section 44ADA, and the tax on it. It is used by doctors, lawyers, architects, engineers, accountants and similar professionals. You need to enter the gross receipts, the cash receipts and any higher income you wish to declare, and the result shows whether the receipts limit is met, the deemed income and the tax.",
     "steps": [
       "Enter the gross receipts, the cash receipts and any higher income you wish to declare.",

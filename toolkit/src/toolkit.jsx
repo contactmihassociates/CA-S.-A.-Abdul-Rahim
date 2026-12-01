@@ -1062,7 +1062,7 @@
               )}
               {r.isLT && (asset==="property"||asset==="gold"||asset==="unlisted") && (
                 <div className="field-row">
-                  <NumInput label={asset==="property"?"Residential reinvestment · review note":"Reinvested · Sec 54/54F"} value={reinvest54} setValue={setReinvest54} hint={asset==="property"?"Review note only; no exemption deducted":"Residential property"}/>
+                  <NumInput label={asset==="property"?"Residential reinvestment · review note":(y.kind==="TY"?"Reinvested · Sec 86 (earlier 54F)":"Reinvested · Sec 54/54F")} value={reinvest54} setValue={setReinvest54} hint={asset==="property"?"Review note only; no exemption deducted":(y.kind==="TY"?"Residential house · Sec 86, earlier 54F (Sec 82, earlier 54, covers a house sold)":"Residential property")}/>
                   <NumInput label={asset==="property"?"Bond reinvestment · review note":(y.kind==="TY"?"Reinvested · Sec 85 (earlier 54EC)":"Reinvested · Sec 54EC")} value={reinvest54EC} setValue={setReinvest54EC} hint={asset==="property"?"Review note only; eligibility not assessed":(y.kind==="TY"?"Capital gain bonds (Sec 85, earlier 54EC) · max ₹50L in a tax year":"NHAI/REC bonds · max ₹50L/AY")} max={5000000}/>
                 </div>
               )}
@@ -1091,10 +1091,10 @@
               {r.propertyComparison && <PropertyComparison detail={r.propertyComparison}/>}
               {r.indexation && indexed && <IndexationFlow detail={r.indexation}/>}
               {r.holding && asset!=="debtMF" && <HoldingTimeline holding={r.holding}/>}
-              {asset!=="crypto"&&!r.propertyComparison&&<div className="verdict"><div className="ic">◆</div><div>Set off LT losses against LT gains only · ST losses against ST or LT. Carry forward for 8 AYs (file ITR by due date). 54/54F/{y.kind==="TY"?"Sec 85 (earlier 54EC)":"54EC"} exemptions available for property reinvestment.</div></div>}
+              {asset!=="crypto"&&!r.propertyComparison&&<div className="verdict"><div className="ic">◆</div><div>Set off LT losses against LT gains only · ST losses against ST or LT. Carry forward for 8 AYs (file ITR by due date). {y.kind==="TY"?"Sec 82 (earlier 54), Sec 86 (earlier 54F) and Sec 85 (earlier 54EC)":"54/54F/54EC"} exemptions available for property reinvestment.</div></div>}
               {asset!=="crypto" && !r.propertyComparison && r.isLoss && <div className="verdict"><div className="ic">!</div><div><b>Net loss ₹{fmt(Math.abs(r.grossGain))}</b> — carry-forward permitted to 8 AYs per FA2025 Sec 74. STCL can offset ST or LT gains; LTCL only against LT gains. File ITR by due date (139(1)) to claim.</div></div>}
               {asset==="crypto" && <><div className="verdict"><div>No loss set-off or carry-forward for VDA transfers. Reinvestment and indexation do not reduce this subtotal. For all three years and a trade ledger, open the <a href="/tools/vda/">VDA transfer tool</a>.</div></div><VdaFlow gains={r.taxableGain||0} losses={Math.max(0,-r.grossGain)||0} tax={r.tax||0} cess={r.cess||0}/></>}
-              {r.reinvExempt > 0 && <div className="verdict ok"><div className="ic">✓</div><div>Reinvestment exemption of <b>₹{fmt(r.reinvExempt)}</b> applied. {y.kind==="TY"?"Capital gain bonds under Sec 85 (earlier 54EC)":"Sec 54EC bonds"} have a 5-year lock-in; Sec 54/54F require purchase within 2 yrs (construction 3 yrs).</div></div>}
+              {r.reinvExempt > 0 && <div className="verdict ok"><div className="ic">✓</div><div>Reinvestment exemption of <b>₹{fmt(r.reinvExempt)}</b> applied. {y.kind==="TY"?"Capital gain bonds under Sec 85 (earlier 54EC)":"Sec 54EC bonds"} have a 5-year lock-in; {y.kind==="TY"?"Sec 82 and 86 (earlier 54 and 54F)":"Sec 54/54F"} require purchase within 1 yr before or 2 yrs after the sale (construction 3 yrs).</div></div>}
               <ExportBar
                 filename="calc-capgains"
                 summary={`Capital Gains · ${asset} · ${r.regime} · Gain ₹${fmt(r.grossGain)} · ${r.propertyComparison?"Pre-adjustment property subtotal":asset==="crypto"?"Subtotal before surcharge/rebate":"Tax"} ₹${fmt(r.totalTax)}`}
@@ -4057,18 +4057,21 @@
         const within3y = new Date(sd); within3y.setFullYear(sd.getFullYear()+3);
         const within6m = new Date(sd); within6m.setMonth(sd.getMonth()+6);
         if (sub==="54"){
-          // Sec 54: LTCG on residential property → reinvest in new residential property within 2y (purchase) / 3y (construct)
-          const exemption = Math.min(reinvested, ltcg);
-          const cap10Cr = Math.min(exemption, 100000000); // Budget 2023: ₹10 Cr cap
-          const taxable = ltcg - cap10Cr;
-          return {ltcg,exemption:cap10Cr,taxable,tax:taxable*0.125,deadline:within2y,window:"Purchase: 1 yr before to 2 yr after sale · Construction: 3 yr after sale",cap:"₹10 Cr (Budget 2023)"};
+          // Sec 82 of the Income-tax Act 2025 from tax year 2026-27 (earlier Sec 54): LTCG on a residential house, reinvested in one
+          // residential house in India, bought 1 yr before to 2 yr after the transfer or built within 3 yr. Cost of the new house
+          // above ₹10 Cr is ignored (Sec 82(7), earlier Sec 54(1) proviso).
+          const exemption = Math.min(reinvested, 100000000, ltcg);
+          const taxable = ltcg - exemption;
+          return {ltcg,exemption,taxable,tax:taxable*0.125,deadline:within2y,window:"Purchase: 1 yr before to 2 yr after sale · Construction: 3 yr after sale",cap:isTY?"Cost of new house above ₹10 Cr ignored (Sec 82(7))":"Cost of new house above ₹10 Cr ignored (Finance Act 2023)"};
         }
         if (sub==="54F"){
-          // Sec 54F: LTCG on any non-house asset → invest NET CONSIDERATION in new residential
-          const proportional = ltcg * (reinvested/Math.max(1,salePrice));
-          const cap10Cr = Math.min(proportional, 100000000);
-          const taxable = ltcg - cap10Cr;
-          return {ltcg,exemption:cap10Cr,taxable,tax:taxable*0.125,deadline:within2y,window:"Purchase: 1 yr before to 2 yr after · Construct: 3 yr after sale",cap:"₹10 Cr · only if not owning &gt;1 other residential at sale date"};
+          // Sec 86 from tax year 2026-27 (earlier Sec 54F): LTCG on any asset other than a residential house. Exempt part =
+          // gain × cost of new house ÷ net consideration, whole gain if the cost is equal or more. Cost above ₹10 Cr is ignored
+          // (Sec 86(8), earlier the proviso to Sec 54F(1)).
+          const ratio = Math.min(1, Math.min(reinvested, 100000000) / Math.max(1, salePrice));
+          const exemption = Math.round(ltcg * ratio);
+          const taxable = ltcg - exemption;
+          return {ltcg,exemption,taxable,tax:taxable*0.125,deadline:within2y,window:"Purchase: 1 yr before to 2 yr after · Construct: 3 yr after sale",cap:isTY?"Cost of new house above ₹10 Cr ignored (Sec 86(8)) · not if you own more than one other house on the date of sale (Sec 86(5))":"Cost of new house above ₹10 Cr ignored · not if you own more than one other house on the date of sale"};
         }
         // Capital gain bonds: Sec 85 of the Income-tax Act 2025 from tax year 2026-27 (earlier Sec 54EC). Invest within 6 months;
         // ₹50L cap in a year and across the year of transfer and the next year together (Sec 85(2), earlier second proviso to Sec 54EC(1)).
@@ -4076,13 +4079,13 @@
         const taxable = ltcg - exemption;
         return {ltcg,exemption,taxable,tax:taxable*0.125,deadline:within6m,window:"Within 6 months of sale",cap:isTY?"₹50 L in a tax year and across the year of transfer and the next (Sec 85(2)) · NHAI / REC and notified bonds · 5-yr lock-in":"₹50 L in a year and across the year of transfer and the next (NHAI / REC and notified bonds · 5-yr lock-in)"};
       },[sub,saleDate,salePrice,costBasis,reinvested,isTY]);
-      const secLabel = sub==="54EC" ? (isTY ? "Sec 85 (earlier 54EC)" : "Sec 54EC") : `Sec ${sub}`;
+      const secLabel = isTY ? (sub==="54EC" ? "Sec 85 (earlier 54EC)" : sub==="54F" ? "Sec 86 (earlier 54F)" : "Sec 82 (earlier 54)") : `Sec ${sub}`;
       return (
         <div className="panel">
-          <PanelHead title="Sec 54 / 54F / 54EC" em="— reinvestment planner" sub="Visualises the reinvestment exemption available against your LTCG, with cap and deadline. From tax year 2026-27 the capital gain bonds exemption is Sec 85 of the Income-tax Act 2025 (earlier Sec 54EC)." meta={isTY ? "Sec 54 · Sec 54F · Sec 85 (earlier 54EC)" : "Sec 54 · Sec 54F · Sec 54EC"}/>
+          <PanelHead title="Sec 54 / 54F / 54EC" em="— reinvestment planner" sub="Visualises the reinvestment exemption available against your LTCG, with cap and deadline. From tax year 2026-27 these are Sec 82 (earlier Sec 54) for a residential house sold, Sec 86 (earlier Sec 54F) for any other long-term asset sold and Sec 85 (earlier Sec 54EC) for capital gain bonds, under the Income-tax Act 2025." meta={isTY ? "Sec 82 · Sec 86 · Sec 85<br/>earlier 54 · 54F · 54EC" : "Sec 54 · Sec 54F · Sec 54EC"}/>
           <div className="subtabs">
-            <button className={sub==="54"?"active":""} onClick={()=>setSub("54")}>54 · Residential → Residential</button>
-            <button className={sub==="54F"?"active":""} onClick={()=>setSub("54F")}>54F · Other Asset → Residential</button>
+            <button className={sub==="54"?"active":""} onClick={()=>setSub("54")}>{isTY ? "Sec 82 (earlier 54) · House → House" : "54 · Residential → Residential"}</button>
+            <button className={sub==="54F"?"active":""} onClick={()=>setSub("54F")}>{isTY ? "Sec 86 (earlier 54F) · Other asset → House" : "54F · Other Asset → Residential"}</button>
             <button className={sub==="54EC"?"active":""} onClick={()=>setSub("54EC")}>{isTY ? "Sec 85 (earlier 54EC) · Bonds" : "54EC · Bonds"}</button>
           </div>
           <div className="grid-2">
@@ -4398,6 +4401,8 @@
       const [age, setAge] = useToolState("80ddb.age", "below60");
       const [actualExpense, setActualExpense] = useToolState("80ddb.exp", 80000);
       const [insurance, setInsurance] = useToolState("80ddb.ins", 0);
+      const [parentPremium, setParentPremium] = useToolState("80ddb.par", 0);
+      const [parentAge, setParentAge] = useToolState("80ddb.parAge", "below60");
       const { y } = useYear();
       const isTY = y.kind === "TY";
       const r = useMemo(() => {
@@ -4407,25 +4412,33 @@
           const deduction = Math.max(0, beforeReimb - insurance);
           return { deduction, cap, beforeReimb, sec: isTY ? "Sec 128 (earlier 80DDB)" : "Sec 80DDB", what: "Medical treatment of specified diseases" };
         }
-        // 80D health insurance summary
-        const cap = age === "senior" ? 50000 : 25000;
-        const deduction = Math.min(actualExpense, cap);
-        return { deduction, cap, beforeReimb: deduction, sec: isTY ? "Sec 126 (earlier 80D)" : "Sec 80D", what: "Health insurance" };
-      }, [section, age, actualExpense, insurance, isTY]);
+        // Health insurance: self, spouse and dependent children ₹25,000 (₹50,000 if any of them is a senior citizen), and a separate
+        // ₹25,000 or ₹50,000 for parents (Sec 126 from tax year 2026-27, earlier Sec 80D(2) and 80D(3)).
+        const selfCap = age === "senior" ? 50000 : 25000;
+        const parentCap = parentAge === "senior" ? 50000 : 25000;
+        const selfDed = Math.min(actualExpense, selfCap);
+        const parentDed = Math.min(parentPremium, parentCap);
+        return { deduction: selfDed + parentDed, cap: selfCap + parentCap, selfCap, parentCap, selfDed, parentDed, beforeReimb: selfDed + parentDed, sec: isTY ? "Sec 126 (earlier 80D)" : "Sec 80D", what: "Health insurance · self, family and parents" };
+      }, [section, age, actualExpense, insurance, parentPremium, parentAge, isTY]);
       return (
         <div className="panel">
-          <PanelHead title="Sec 80D / 80DDB" em="— medical deductions · Sec 126 / 128 from tax year 2026-27" sub="Medical treatment of specified diseases for yourself or a dependant (Sec 128 of the Income-tax Act 2025, earlier 80DDB): the amount paid up to ₹40,000, or ₹1,00,000 for a senior citizen patient, less any insurance or employer reimbursement. Also a short check of health insurance premium (Sec 126, earlier 80D). Old regime only." meta={isTY ? "Sec 128 · Sec 126<br/>earlier 80DDB · 80D" : "Sec 80DDB · Sec 80D"}/>
+          <PanelHead title="Sec 80D / 80DDB" em="— medical deductions · Sec 126 / 128 from tax year 2026-27" sub="Medical treatment of specified diseases for yourself or a dependant (Sec 128 of the Income-tax Act 2025, earlier 80DDB): the amount paid up to ₹40,000, or ₹1,00,000 for a senior citizen patient, less any insurance or employer reimbursement. Also a check of health insurance premium for yourself, your family and your parents, each group with its own limit (Sec 126, earlier 80D). Old regime only." meta={isTY ? "Sec 128 · Sec 126<br/>earlier 80DDB · 80D" : "Sec 80DDB · Sec 80D"}/>
           <div className="grid-2">
             <div className="form-group">
               <div className="field"><label>Section</label><div className="seg-control">
                 <button className={section==="80D"?"active":""} onClick={()=>setSection("80D")}>{isTY ? "Sec 126 (80D) · Insurance" : "80D · Insurance"}</button>
                 <button className={section==="80DDB"?"active":""} onClick={()=>setSection("80DDB")}>{isTY ? "Sec 128 (80DDB) · Treatment" : "80DDB · Treatment"}</button>
               </div></div>
-              <div className="field"><label>{section==="80DDB" ? "Age of the patient" : "Age of the insured"}</label><div className="seg-control">
+              <div className="field"><label>{section==="80DDB" ? "Age of the patient" : "Age of the eldest insured (self, spouse, children)"}</label><div className="seg-control">
                 <button className={age==="below60"?"active":""} onClick={()=>setAge("below60")}>Below 60</button>
                 <button className={age==="senior"?"active":""} onClick={()=>setAge("senior")}>Senior citizen (60 or more)</button>
               </div></div>
-              <NumInput label={section==="80DDB"?"Amount actually paid for treatment in the year":"Health insurance premium paid"} value={actualExpense} setValue={setActualExpense}/>
+              <NumInput label={section==="80DDB"?"Amount actually paid for treatment in the year":"Premium paid for self, spouse and children"} value={actualExpense} setValue={setActualExpense}/>
+              {section==="80D" && <NumInput label="Premium paid for parents" value={parentPremium} setValue={setParentPremium} hint="Separate limit of ₹25,000, or ₹50,000 if a parent is a senior citizen"/>}
+              {section==="80D" && <div className="field"><label>Age of the elder parent</label><div className="seg-control">
+                <button className={parentAge==="below60"?"active":""} onClick={()=>setParentAge("below60")}>Below 60</button>
+                <button className={parentAge==="senior"?"active":""} onClick={()=>setParentAge("senior")}>Senior citizen (60 or more)</button>
+              </div></div>}
               {section==="80DDB" && <NumInput label="Received from insurance or reimbursed by employer" value={insurance} setValue={setInsurance}/>}
               {section==="80DDB" && <div className="verdict"><div className="ic">i</div><div><b>Specified diseases ({isTY ? "Rule 62, earlier Rule 11DD" : "Rule 11DD"}):</b> neurological diseases with disability of 40% or more (dementia, dystonia musculorum deformans, motor neuron disease, ataxia, chorea, hemiballismus, aphasia, Parkinson's disease), malignant cancers, full blown AIDS, chronic renal failure, and haemophilia or thalassaemia. A prescription from the relevant specialist (neurologist, oncologist, nephrologist or urologist, haematologist) is needed.</div></div>}
             </div>
@@ -4435,7 +4448,9 @@
                 <div className="big"><span className="cur">₹</span>{fmt(r.deduction)}</div>
                 <div className="sub">{r.what}</div>
                 <div className="breakdown">
-                  <div className="bd-row"><span className="k">Limit for the age band</span><span className="v">₹{fmt(r.cap)}</span></div>
+                  <div className="bd-row"><span className="k">{section==="80DDB" ? "Limit for the age band" : "Combined limit (family + parents)"}</span><span className="v">₹{fmt(r.cap)}</span></div>
+                  {section==="80D" && <div className="bd-row"><span className="k">Self, spouse and children (limit ₹{fmt(r.selfCap)})</span><span className="v">₹{fmt(r.selfDed)}</span></div>}
+                  {section==="80D" && <div className="bd-row"><span className="k">Parents (limit ₹{fmt(r.parentCap)})</span><span className="v">₹{fmt(r.parentDed)}</span></div>}
                   {section==="80DDB" && <div className="bd-row"><span className="k">Lower of amount paid and limit</span><span className="v">₹{fmt(r.beforeReimb)}</span></div>}
                   {section==="80DDB" && <div className="bd-row"><span className="k">Less insurance or employer reimbursement</span><span className="v">−₹{fmt(Math.min(insurance, r.beforeReimb))}</span></div>}
                   <div className="bd-row total"><span className="k">Deduction allowed</span><span className="v">₹{fmt(r.deduction)}</span></div>
@@ -4443,7 +4458,7 @@
               </div>
               {section==="80DDB"
                 ? <div className="verdict warn"><div className="ic">!</div><div>Available only under the <b>old regime</b>, to a resident individual for himself or a dependant (spouse, children, parents, brothers, sisters) and to a resident HUF for a member. The reimbursement is taken off the deduction after the limit is applied, so a large claim can wipe it out.</div></div>
-                : <div className="verdict warn"><div className="ic">!</div><div>Available only under the <b>old regime</b>. Premium paid in cash is not allowed; only a preventive health check-up (up to ₹5,000) may be paid in cash.</div></div>}
+                : <div className="verdict warn"><div className="ic">!</div><div>Available only under the <b>old regime</b>. Premium paid in cash is not allowed; only a preventive health check-up (up to ₹5,000) may be paid in cash. For the check-up, a premium paid for several years at once, or medical expenses of an uninsured senior citizen, use the <a href="/tools/sec80d/">detailed health insurance calculator</a>.</div></div>}
             </div>
           </div>
         </div>
@@ -5720,10 +5735,11 @@
       const [advanceMode, setAdvanceMode] = useToolState("50c.mode", "digital");
 
       const result = useMemo(() => {
-        // Safe harbour: SDV − agreement > higher of 10% of agreement or ₹50K → Sec 50C applies
+        // Sec 78(1)(b) of the Income-tax Act 2025 (earlier third proviso to Sec 50C(1)): the agreement value stands if the stamp
+        // duty value does not exceed 110% of it. There is no ₹50,000 floor on the seller's side; that floor is in the buyer's rule
+        // (Sec 92(2)(m), earlier Sec 56(2)(x)).
         const diff = stampDutyValue - agreementValue;
-        const tenPctTolerance = agreementValue * 0.10;
-        const safeHarbour = Math.max(50000, tenPctTolerance);
+        const safeHarbour = agreementValue * 0.10;
         const applies = diff > safeHarbour;
         // If advance received before agreement date and via banking channel, use that date's SDV — but ignored here
         const deemedConsideration = applies ? stampDutyValue : agreementValue;
@@ -5734,13 +5750,13 @@
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 50C · Property Sale" em="— SDV vs agreement value" sub="Sec 50C ensures that the capital gain on sale of land/building cannot be less than the Stamp Duty Value. If the agreement value exceeds 90% of SDV (or ₹50K diff, whichever higher), the agreement value stands. Otherwise the SDV is the 'deemed consideration' for computing LTCG." meta={`FY ${currentFY()}<br/>Sec 50C · seller-side`}/>
+          <PanelHead title="Sec 50C · Property Sale" em="— SDV vs agreement value · Sec 78 from tax year 2026-27" sub="Where land or building is sold for less than its stamp duty value (SDV), the SDV is taken as the sale consideration for capital gains (Sec 78 of the Income-tax Act 2025 from tax year 2026-27, earlier Sec 50C). The agreement value stands if the SDV does not exceed 110% of it. If part of the price was received by a banking or online mode on or before the date of the agreement, the SDV on that date may be used." meta={y.kind==="TY" ? `${y.long}<br/>Sec 78 (earlier 50C) · seller-side` : `${y.long}<br/>Sec 50C · seller-side`}/>
           <div className="grid-2col">
             <div>
               <NumInput label="Agreement / sale value (what buyer pays you)" value={agreementValue} setValue={setAgreementValue}/>
               <NumInput label="Stamp Duty Value (SDV)" value={stampDutyValue} setValue={setStampDutyValue} hint="Guideline / circle rate at registration"/>
               <NumInput label="Original acquisition cost" value={acquisitionCost} setValue={setAcquisitionCost}/>
-              <NumInput label="Booking advance via banking" value={bookingAdvance} setValue={setBookingAdvance} hint="If &gt;0 via cheque/UPI, use SDV on advance date"/>
+              <NumInput label="Advance received on or before the agreement" value={bookingAdvance} setValue={setBookingAdvance} hint="If received by bank or online mode, the SDV on the agreement date may be entered above"/>
               <div className="field">
                 <label>Booking advance mode</label>
                 <div className="seg-control">
@@ -5752,10 +5768,10 @@
             <div>
               <div style={{padding:"16px",borderRadius:"12px",background:result.applies?"oklch(0.72 0.18 25 / 0.1)":"oklch(0.55 0.15 150 / 0.1)",border:`1px solid ${result.applies?"var(--danger,#C0392B)":"var(--ok,#16a34a)"}`,marginBottom:"10px"}}>
                 <div style={{fontSize:"15px",fontWeight:700,color:result.applies?"var(--danger,#C0392B)":"var(--ok,#16a34a)",marginBottom:"6px"}}>
-                  {result.applies ? "✗ Sec 50C applies — SDV is deemed consideration" : "✓ Agreement value stands (within safe harbour)"}
+                  {result.applies ? (y.kind==="TY" ? "✗ Sec 78 (earlier 50C) applies — SDV is deemed consideration" : "✗ Sec 50C applies — SDV is deemed consideration") : "✓ Agreement value stands (SDV within 110% of it)"}
                 </div>
                 <div style={{fontSize:"11.5px",color:"var(--fg-dim)",lineHeight:1.55}}>
-                  Gap ₹{fmt(result.diff)} vs safe harbour ₹{fmt(Math.round(result.safeHarbour))} (higher of ₹50K / 10% of agreement = ₹{fmt(Math.round(agreementValue*0.10))}).
+                  Gap ₹{fmt(result.diff)} vs tolerance ₹{fmt(Math.round(result.safeHarbour))} (10% of the agreement value; {y.kind==="TY" ? "Sec 78(1)(b)" : "third proviso to Sec 50C(1)"}).
                 </div>
               </div>
               <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
@@ -5764,9 +5780,9 @@
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"10px",display:"flex",justifyContent:"space-between",fontSize:"14px"}}><span style={{fontWeight:700}}>LTCG (post FA-2024)</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.ltcg)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"15px"}}><span style={{fontWeight:700}}>LTCG tax @ 12.5%</span><b style={{fontFamily:"var(--mono)",color:"var(--gold,#FFB400)"}}>₹{fmt(result.tax)}</b></div>
               </div>
-              <div className="verdict ok"><div className="ic">✓</div><div><b>Reinvestment exemption:</b> Sec 54 (buy another residential property in 2 yrs / construct in 3 yrs) or {y.kind==="TY"?"Sec 85 (earlier 54EC)":"Sec 54EC"} (capital gain bonds, ₹50L cap, NHAI/REC and other notified bonds, 5-year lock-in). Both available against Sec 50C deemed LTCG.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>Buyer-side mirror:</b> Sec 56(2)(x) taxes the SDV gap in buyer's hands as "Income from Other Sources". So the same gap hits BOTH parties. Negotiate or aim for ≥90% of SDV.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Booking-advance trick:</b> if advance received earlier (via banking only), use SDV on the booking date instead of registration date. Significant in long-construction projects where SDV jumps mid-build.</div></div>
+              <div className="verdict ok"><div className="ic">✓</div><div><b>Reinvestment exemption:</b> {y.kind==="TY"?"Sec 82 (earlier 54)":"Sec 54"} for a residential house sold (buy another 1 yr before to 2 yrs after / construct in 3 yrs), {y.kind==="TY"?"Sec 86 (earlier 54F)":"Sec 54F"} for a plot or other property sold, or {y.kind==="TY"?"Sec 85 (earlier 54EC)":"Sec 54EC"} (capital gain bonds, ₹50L cap, NHAI/REC and other notified bonds, 5-year lock-in). These apply to the gain worked out on the deemed consideration.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>Buyer-side mirror:</b> {y.kind==="TY"?"Sec 92(2)(m) (earlier Sec 56(2)(x))":"Sec 56(2)(x)"} taxes the SDV gap in the buyer's hands as "Income from Other Sources" where it exceeds the higher of ₹50,000 and 10% of the price. So the same gap can be taxed in the hands of both parties.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Agreement-date value:</b> if the agreement and registration dates differ and part of the price was received on or before the agreement date by a banking or online mode, the SDV on the agreement date may be used ({y.kind==="TY"?"Sec 78(1)(a)":"first and second provisos to Sec 50C(1)"}). Enter that SDV above in such a case; a cash advance does not qualify.</div></div>
             </div>
           </div>
         </div>
@@ -6446,81 +6462,124 @@
       );
     };
 
-    // ULIP / Sec 10(10D) — post-Feb 2021 ₹2.5L annual premium cap.
+    // ULIP maturity: Schedule II, Table serial number 2 of the Income-tax Act 2025 from tax year 2026-27 (earlier Sec 10(10D)).
+    // Premium to sum assured test by date of issue: 20% (1-Apr-2003 to 31-Mar-2012), 10% (1-Apr-2012 to 31-Mar-2013),
+    // 10%, or 15% for a special policy (from 1-Apr-2013). ULIPs issued on or after 1-Feb-2021 also need aggregate premium of all
+    // such ULIPs of ₹2.5L or less in every year of the term. A ULIP that fails only the ₹2.5L test is a capital asset; it is an
+    // equity-oriented fund if 65% or more is in listed domestic equity throughout the term (Sec 198(8), earlier Sec 112A).
+    const ULIP_PERIODS = [
+      { k:"pre03", label:"Before 1-Apr-2003", limit:null, special:null },
+      { k:"p0312", label:"1-Apr-2003 to 31-Mar-2012", limit:0.20, special:0.20 },
+      { k:"p1213", label:"1-Apr-2012 to 31-Mar-2013", limit:0.10, special:0.10 },
+      { k:"p1321", label:"1-Apr-2013 to 31-Jan-2021", limit:0.10, special:0.15 },
+      { k:"post21", label:"On or after 1-Feb-2021", limit:0.10, special:0.15 },
+    ];
+    const calcULIP = ({ period = "post21", special = false, annualPremium, aggregatePremium, sumAssured, totalPremiumsPaid, maturityValue, months, equityOriented = true, slab = 30 }) => {
+      const P = ULIP_PERIODS.find(p => p.k === period) || ULIP_PERIODS[4];
+      const limit = P.limit === null ? null : (special ? P.special : P.limit);
+      const ratioOk = limit === null || annualPremium <= sumAssured * limit;
+      const capApplies = period === "post21";
+      const capOk = !capApplies || aggregatePremium <= 250000;
+      const gain = Math.max(0, maturityValue - totalPremiumsPaid);
+      let nature = "exempt", taxable = 0, tax = 0;
+      if (!ratioOk) { nature = "ifos"; taxable = gain; tax = Math.round(gain * slab / 100); }
+      else if (!capOk) {
+        if (equityOriented) {
+          if (months > 12) { nature = "ltcg"; taxable = Math.max(0, gain - 125000); tax = Math.round(taxable * 0.125); }
+          else { nature = "stcg"; taxable = gain; tax = Math.round(gain * 0.20); }
+        } else {
+          if (months > 24) { nature = "ltcg-other"; taxable = gain; tax = Math.round(gain * 0.125); }
+          else { nature = "stcg-slab"; taxable = gain; tax = Math.round(gain * slab / 100); }
+        }
+      }
+      const cess = Math.round(tax * 0.04);
+      return { limit, ratioOk, capApplies, capOk, gain, nature, taxable, tax, cess, total: tax + cess, exempt: nature === "exempt", ratioPct: sumAssured > 0 ? annualPremium / sumAssured * 100 : 0 };
+    };
+    window.__FINCLAR_TEST__ = Object.assign(window.__FINCLAR_TEST__ || {}, { calcULIP });
     const ULIPTool = () => {
-      const [issuedAfter, setIssuedAfter] = useToolState("ulip.afterFeb21", true);
+      const { y } = useYear();
+      const isTY = y.kind === "TY";
+      const exSec = isTY ? "Schedule II serial number 2 (earlier Sec 10(10D))" : "Sec 10(10D)";
+      const [period, setPeriod] = useToolState("ulip.period", "post21");
+      const [special, setSpecial] = useToolState("ulip.special", false);
       const [annualPremium, setAnnualPremium] = useToolState("ulip.premium", 350000);
+      const [aggregatePremium, setAggregatePremium] = useToolState("ulip.agg", 350000);
       const [sumAssured, setSumAssured] = useToolState("ulip.sa", 3500000);
       const [maturityValue, setMaturityValue] = useToolState("ulip.mat", 1200000);
       const [totalPremiumsPaid, setTotalPremiumsPaid] = useToolState("ulip.total", 700000);
-      const [holdingYears, setHoldingYears] = useToolState("ulip.years", 6);
+      const [months, setMonths] = useToolState("ulip.months", 72);
+      const [equityOriented, setEquityOriented] = useToolState("ulip.equity", true);
+      const [slab, setSlab] = useToolState("ulip.slab", 30);
 
-      const result = useMemo(() => {
-        let exempt = true; let reason = ""; let taxable = 0; let nature = "exempt";
-        const gain = Math.max(0, maturityValue - totalPremiumsPaid);
-        // Pre Feb-2021 — exempt if premium ≤ 20% of SA (policies pre-Apr 2012) or ≤10% (post-Apr 2012)
-        if (!issuedAfter) {
-          const cap = sumAssured * 0.10;
-          if (annualPremium > cap) { exempt = false; reason = `Annual premium ₹${fmt(annualPremium)} > 10% of SA ₹${fmt(cap)} — maturity fully taxable as salary/IFOS.`; taxable = maturityValue; nature = "ifos"; }
-          else { reason = `Annual premium within 10% of SA — fully exempt u/s Sec 10(10D).`; }
-        } else {
-          // Post Feb-2021
-          if (annualPremium <= 250000) {
-            reason = `Annual premium ₹${fmt(annualPremium)} ≤ ₹2.5L → exempt u/s Sec 10(10D) (Finance Act 2021).`;
-          } else {
-            exempt = false;
-            // Treated as capital asset; gain = LTCG if held >12 months (equity-oriented) or STCG
-            if (holdingYears >= 1) {
-              taxable = gain;
-              nature = "ltcg";
-              reason = `Premium > ₹2.5L → maturity is LTCG @12.5% on gain ₹${fmt(gain)}. Equity-oriented ULIPs taxed like equity MFs (Sec 112A — first ₹1.25L exempt).`;
-            } else {
-              taxable = gain;
-              nature = "stcg";
-              reason = `Premium > ₹2.5L → STCG @20% (Finance Act 2024).`;
-            }
-          }
-        }
-        const tax = nature === "ltcg" ? Math.round(Math.max(0, taxable - 125000) * 0.125) : nature === "stcg" ? Math.round(taxable * 0.20) : nature === "ifos" ? Math.round(taxable * 0.30) : 0;
-        return { exempt, reason, taxable, tax, nature, gain };
-      }, [issuedAfter, annualPremium, sumAssured, maturityValue, totalPremiumsPaid, holdingYears]);
+      const r = useMemo(() => calcULIP({ period, special, annualPremium, aggregatePremium, sumAssured, totalPremiumsPaid, maturityValue, months, equityOriented, slab }),
+        [period, special, annualPremium, aggregatePremium, sumAssured, totalPremiumsPaid, maturityValue, months, equityOriented, slab]);
+      const ltcgSec = isTY ? "Sec 198 (earlier 112A)" : "Sec 112A";
+      const stcgSec = isTY ? "Sec 196 (earlier 111A)" : "Sec 111A";
+      const reason = r.exempt
+        ? `${r.limit === null ? "No premium to sum assured test for policies issued before 1-Apr-2003" : `Premium is ${r.ratioPct.toFixed(1)}% of the sum assured, within ${Math.round(r.limit*100)}%`}${r.capApplies ? `, and the aggregate ULIP premium of ₹${fmt(aggregatePremium)} is within ₹2.5L` : ""}: maturity is exempt under ${exSec}.`
+        : r.nature === "ifos"
+          ? `Premium is ${r.ratioPct.toFixed(1)}% of the sum assured, above the ${Math.round(r.limit*100)}% limit. The exemption is lost; the gain over premiums paid (₹${fmt(r.gain)}) is estimated as income from other sources at ${slab}%.`
+          : r.nature === "ltcg"
+            ? `Aggregate ULIP premium of ₹${fmt(aggregatePremium)} exceeds ₹2.5L. The policy is treated as an equity-oriented fund: gain over premiums held more than 12 months is long-term, taxed at 12.5% above ₹1.25L (${ltcgSec}).`
+            : r.nature === "stcg"
+              ? `Aggregate ULIP premium exceeds ₹2.5L and the holding is 12 months or less: short-term gain taxed at 20% (${stcgSec}).`
+              : r.nature === "ltcg-other"
+                ? `Aggregate ULIP premium exceeds ₹2.5L and the fund is not equity-oriented: gain held more than 24 months is long-term, taxed at 12.5% without the ₹1.25L exemption.`
+                : `Aggregate ULIP premium exceeds ₹2.5L, the fund is not equity-oriented and the holding is 24 months or less: short-term gain taxed at ${slab}%.`;
+      const label = { ifos:"Taxable · other sources", ltcg:"Taxable · LTCG", stcg:"Taxable · STCG", "ltcg-other":"Taxable · LTCG", "stcg-slab":"Taxable · STCG at slab" }[r.nature];
 
       return (
         <div className="panel">
-          <PanelHead title="ULIP Tax · Sec 10(10D)" em="— post Feb-2021 ₹2.5L cap" sub="Until Feb-2021, ULIP maturity was fully exempt u/s Sec 10(10D) if annual premium ≤10% of sum assured. The Finance Act 2021 added a second condition: for policies issued on/after 01-Feb-2021, aggregate annual premium across all ULIPs must also be ≤₹2.5L. Above that, maturity is taxed like equity MF capital gains." meta={`Sec 10(10D) · FA 2021`}/>
+          <PanelHead title="ULIP Tax · Sec 10(10D)" em="— ₹2.5L premium cap from Feb-2021 · Schedule II from tax year 2026-27" sub="ULIP maturity is exempt only if the premium in any year stays within a share of the sum assured: 20% for policies issued from 1-Apr-2003 to 31-Mar-2012, then 10% (15% for a policy on a person with disability or a specified disease from 1-Apr-2013). For ULIPs issued on or after 1-Feb-2021, the aggregate premium of all such ULIPs must also be ₹2.5L or less in each year of the term. From tax year 2026-27 the exemption is in Schedule II, serial number 2, of the Income-tax Act 2025 (earlier Sec 10(10D)). A ULIP that fails only the ₹2.5L test is taxed like units of an equity-oriented fund if 65% or more is in equity throughout the term." meta={isTY ? `Schedule II Sl 2<br/>earlier Sec 10(10D)` : `Sec 10(10D) · FA 2021`}/>
           <div className="grid-2col">
             <div>
               <div className="field">
-                <label>Policy issued on/after 01-Feb-2021?</label>
+                <label>Date of issue of the policy</label>
+                <select value={period} onChange={e=>setPeriod(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                  {ULIP_PERIODS.map(p => <option key={p.k} value={p.k}>{p.label}</option>)}
+                </select>
+              </div>
+              <div className="field">
+                <label>Policy on a person with disability or a specified disease?</label>
                 <div className="seg-control">
-                  <button className={issuedAfter?"active":""} onClick={()=>setIssuedAfter(true)}>Yes</button>
-                  <button className={!issuedAfter?"active":""} onClick={()=>setIssuedAfter(false)}>No (older)</button>
+                  <button className={!special?"active":""} onClick={()=>setSpecial(false)}>No</button>
+                  <button className={special?"active":""} onClick={()=>setSpecial(true)}>Yes · 15% limit from 1-Apr-2013</button>
                 </div>
               </div>
-              <NumInput label="Annual premium" value={annualPremium} setValue={setAnnualPremium} hint="Aggregate across all ULIPs if multiple"/>
-              <NumInput label="Sum assured" value={sumAssured} setValue={setSumAssured} hint="Death benefit / minimum guaranteed"/>
+              <NumInput label="Highest annual premium (this policy)" value={annualPremium} setValue={setAnnualPremium}/>
+              <NumInput label="Sum assured" value={sumAssured} setValue={setSumAssured} hint="Actual capital sum assured"/>
+              {period === "post21" && <NumInput label="Highest yearly premium of all ULIPs issued from 1-Feb-2021" value={aggregatePremium} setValue={setAggregatePremium} hint="Add up every such ULIP, including this one"/>}
               <NumInput label="Total premiums paid (lifetime)" value={totalPremiumsPaid} setValue={setTotalPremiumsPaid}/>
               <NumInput label="Maturity value" value={maturityValue} setValue={setMaturityValue}/>
-              <NumInput label="Holding years" value={holdingYears} setValue={setHoldingYears} suffix=""/>
+              <NumInput label="Months held" value={months} setValue={setMonths} suffix=""/>
+              <div className="field">
+                <label>Fund with 65% or more in listed equity throughout the term?</label>
+                <div className="seg-control">
+                  <button className={equityOriented?"active":""} onClick={()=>setEquityOriented(true)}>Yes · equity-oriented</button>
+                  <button className={!equityOriented?"active":""} onClick={()=>setEquityOriented(false)}>No</button>
+                </div>
+              </div>
+              <NumInput label="Your slab rate %" value={slab} setValue={setSlab} suffix="" max={42} hint="Used where the gain is taxed at slab rates"/>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:result.exempt?"oklch(0.55 0.15 150 / 0.1)":"oklch(0.72 0.18 25 / 0.1)",border:`1px solid ${result.exempt?"var(--ok,#16a34a)":"var(--danger,#C0392B)"}`,marginBottom:"12px"}}>
+              <div style={{padding:"18px",borderRadius:"12px",background:r.exempt?"oklch(0.55 0.15 150 / 0.1)":"oklch(0.72 0.18 25 / 0.1)",border:`1px solid ${r.exempt?"var(--ok,#16a34a)":"var(--danger,#C0392B)"}`,marginBottom:"12px"}}>
                 <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"8px"}}>◆ Verdict</div>
-                <div style={{fontSize:"20px",fontWeight:900,color:result.exempt?"var(--ok,#16a34a)":"var(--danger,#C0392B)",fontFamily:"var(--head,inherit)",marginBottom:"6px"}}>
-                  {result.exempt ? "Fully Exempt u/s Sec 10(10D)" : `Taxable — ${result.nature.toUpperCase()}`}
+                <div style={{fontSize:"20px",fontWeight:900,color:r.exempt?"var(--ok,#16a34a)":"var(--danger,#C0392B)",fontFamily:"var(--head,inherit)",marginBottom:"6px"}}>
+                  {r.exempt ? "Fully exempt" : label}
                 </div>
-                {!result.exempt && (
+                {!r.exempt && (
                   <>
-                    <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Taxable amount</span><b>₹{fmt(result.taxable)}</b></div>
-                    <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Capital gain (Mat − Premiums)</span><b>₹{fmt(result.gain)}</b></div>
-                    <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"10px",display:"flex",justifyContent:"space-between",fontSize:"15px"}}><span style={{fontWeight:700}}>Tax payable</span><b style={{fontFamily:"var(--mono)",color:"var(--gold,#FFB400)"}}>₹{fmt(result.tax)}</b></div>
+                    <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Gain (maturity − premiums paid)</span><b>₹{fmt(r.gain)}</b></div>
+                    <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Taxable amount</span><b>₹{fmt(r.taxable)}</b></div>
+                    <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Tax + 4% cess</span><b>₹{fmt(r.tax)} + ₹{fmt(r.cess)}</b></div>
+                    <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"10px",display:"flex",justifyContent:"space-between",fontSize:"15px"}}><span style={{fontWeight:700}}>Tax payable</span><b style={{fontFamily:"var(--mono)",color:"var(--gold,#FFB400)"}}>₹{fmt(r.total)}</b></div>
                   </>
                 )}
-                <div style={{fontSize:"12px",color:"var(--fg-dim)",marginTop:"6px",lineHeight:1.55}}>{result.reason}</div>
+                <div style={{fontSize:"12px",color:"var(--fg-dim)",marginTop:"6px",lineHeight:1.55}}>{reason}</div>
               </div>
-              <div className="verdict ok"><div className="ic">✓</div><div><b>Death benefit always exempt</b> u/s Sec 10(10D)(i) regardless of premium/SA ratio or post-2021 cap. Maturity is the only event affected.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Aggregation rule:</b> if you hold multiple ULIPs, premiums are summed for the ₹2.5L test. Each must be issued post-01-Feb-2021. Pre-Feb policies remain unaffected even if you add a new one later.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Premium 10% of SA test still applies</b> — both conditions must be met for exemption. Surrender before 5 years: any Sec 80C deduction claimed gets reversed and added to current-year income.</div></div>
+              <div className="verdict ok"><div className="ic">✓</div><div><b>Death benefit always exempt:</b> the premium to sum assured test and the ₹2.5L cap do not apply to a sum received on the death of the insured. Maturity and surrender are the events affected.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Aggregation:</b> for the ₹2.5L test, add the premiums of all ULIPs issued on or after 1-Feb-2021. Older ULIPs are not counted. If the total is above ₹2.5L, you may treat the ULIPs whose premiums add up to ₹2.5L or less as exempt.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Notes:</b> the ₹1.25L exemption is shared with your other equity gains for the year. Where only the premium to sum assured test fails, the treatment of the gain is not settled, so the slab-rate figure is an estimate. A ULIP ended within 5 years also reverses the deduction claimed for its premiums.</div></div>
             </div>
           </div>
         </div>
@@ -7416,9 +7475,7 @@
         const base = { regime: "new", section80C: 0, section80D: 0, hra: 0, homeLoan: 0, nps: 0, nps80CCD2: 0, age,
           otherDeductions: 0, isPensioner: false, yearKey: y.key, noStdDeduction: true };
         const tax = calcIncomeTax({ ...base, grossIncome: deemedIncome });
-        const taxOnFull = calcIncomeTax({ ...base, grossIncome: grossReceipts });
-        const difference = taxOnFull.totalTax - tax.totalTax;
-        return { cashPct, limit, eligible, deemedAt50, deemedIncome, tax, taxOnFull, difference };
+        return { cashPct, limit, eligible, deemedAt50, deemedIncome, tax };
       }, [grossReceipts, cashReceipts, declaredHigher, age, y.key]);
 
       return (
@@ -7461,9 +7518,7 @@
                 {declaredHigher > result.deemedAt50 && <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Higher income declared</span><b>₹{fmt(declaredHigher)}</b></div>}
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"10px",display:"flex",justifyContent:"space-between",fontSize:"15px"}}><span style={{fontWeight:700}}>Deemed income (taxable)</span><b style={{fontFamily:"var(--mono)",color:"var(--gold,#FFB400)"}}>₹{fmt(result.deemedIncome)}</b></div>
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"10px",paddingTop:"10px"}}>
-                  <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Tax on deemed income (new regime, with cess)</span><b>₹{fmt(result.tax.totalTax)}</b></div>
-                  <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Tax if all receipts were income</span><b>₹{fmt(result.taxOnFull.totalTax)}</b></div>
-                  <div style={{display:"flex",justifyContent:"space-between",padding:"6px 0 0",fontSize:"14px",fontWeight:700}}><span>Difference (ignores actual expenses)</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.difference)}</b></div>
+                  <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Tax on deemed income (new regime, no other income, with cess)</span><b>₹{fmt(result.tax.totalTax)}</b></div>
                 </div>
               </div>
 
@@ -7897,48 +7952,58 @@
       );
     };
 
-    // Sec 112A — LTCG on listed equity / equity MF / business trust units (STT paid).
-    // Sec 112A LTCG on listed equity for the selected year (rates from tax-rules.json).
-    // FY 2024-25 (AY 2025-26): 10% before / 12.5% on or after 23-Jul-2024, and the
-    // ₹1.25L exemption applies to the year's aggregate gains under both rates.
-    const calc112A = ({ sale, cost, acqBefore2018 = false, fmv31jan18 = 0, saleDate = "post", yearKey }) => {
-      const cg = rulesFor(yearKey).capitalGains;
+    // LTCG on listed equity, equity-oriented fund and business-trust units: Sec 198 of the Income-tax Act 2025 from tax year
+    // 2026-27 (earlier Sec 112A); rates from tax-rules.json. FY 2024-25 (AY 2025-26): 10% before / 12.5% on or after
+    // 23-Jul-2024, and the ₹1.25L exemption applies to the year's aggregate gains under both rates.
+    // A resident individual or HUF first sets the gain against any unused basic exemption (Sec 198(3), earlier Sec 112A(3)).
+    // Cost of shares and units acquired before 1-Feb-2018: higher of actual cost and lower of FMV on 31-Jan-2018 and sale value
+    // (earlier Sec 55(2)(ac)).
+    const calc112A = ({ sale, cost, acqBefore2018 = false, fmv31jan18 = 0, saleDate = "post", otherIncome = 0, age = "under60", regime = "new", resident = true, yearKey }) => {
+      const R = rulesFor(yearKey), cg = R.capitalGains;
       const pre = !!cg.splitDate && saleDate === "pre";
       const grandCost = acqBefore2018 ? Math.max(cost, Math.min(fmv31jan18, sale)) : cost;
       const gain = Math.max(0, sale - grandCost);
       const exemption = cg.ltcg112A.exemption;
       const rate = pre ? cg.ltcg112A.before : cg.ltcg112A.onOrAfter;
-      const taxable = Math.max(0, gain - exemption);
+      const basicExemption = regime === "new" ? R.newSlabs[0][1] : R.oldExempt[age];
+      const headroom = resident ? Math.max(0, basicExemption - otherIncome) : 0;
+      const afterExemption = Math.max(0, gain - exemption);
+      const headroomUsed = Math.min(headroom, afterExemption);
+      const taxable = afterExemption - headroomUsed;
       const tax = Math.round(taxable * rate);
-      const cess = Math.round(tax * rulesFor(yearKey).cess);
-      return { grandCost, gain, exemption, taxable, rate, tax, cess, total: tax + cess };
+      const cess = Math.round(tax * R.cess);
+      return { grandCost, gain, exemption, basicExemption, headroom, headroomUsed, taxable, rate, tax, cess, total: tax + cess };
     };
     window.__FINCLAR_TEST__ = Object.assign(window.__FINCLAR_TEST__ || {}, { calc112A });
     const Sec112ATool = () => {
       const { y } = useYear();
-      const CG = rulesFor(y.key).capitalGains, split = !!CG.splitDate;
+      const R = rulesFor(y.key), CG = R.capitalGains, split = !!CG.splitDate, isTY = y.kind === "TY";
       const [sale, setSale] = useToolState("s112a.sale", 1500000);
       const [cost, setCost] = useToolState("s112a.cost", 600000);
       const [acqBefore2018, setAcqBefore2018] = useToolState("s112a.pre2018", false);
       const [fmv31jan18, setFmv31jan18] = useToolState("s112a.fmv", 800000);
       const [saleDate, setSaleDate] = useToolState("s112a.date", "post");
-      const [otherIncome, setOtherIncome] = useToolState("s112a.other", 0);
+      const [otherIncome, setOtherIncome] = useToolState("s112a.other", 1000000);
       const [assetType, setAssetType] = useToolState("s112a.asset", "equity");
+      const [regime, setRegime] = useToolState("s112a.regime", "new");
+      const [age, setAge] = useToolState("s112a.age", "under60");
+      const [resident, setResident] = useToolState("s112a.res", true);
+      const sec = isTY ? "Sec 198" : "Sec 112A";
 
-      const result = useMemo(() => calc112A({ sale, cost, acqBefore2018, fmv31jan18, saleDate, yearKey: y.key }),
-        [sale, cost, acqBefore2018, fmv31jan18, saleDate, y.key]);
+      const result = useMemo(() => calc112A({ sale, cost, acqBefore2018, fmv31jan18, saleDate, otherIncome, age, regime, resident, yearKey: y.key }),
+        [sale, cost, acqBefore2018, fmv31jan18, saleDate, otherIncome, age, regime, resident, y.key]);
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 112A · LTCG on Listed Equity" em={`— ${CG.ltcg112A.onOrAfter*100}% over ${lakh(CG.ltcg112A.exemption)}`} sub={`Long-term capital gains on STT-paid listed equity shares, equity-oriented MF units and business-trust units held more than 12 months, for ${y.label}. ${split ? "In FY 2024-25, sales before 23 Jul 2024 are taxed at 10% and later sales at 12.5%; the ₹1.25L exemption applies once to the year's total gains under both rates." : "Taxed at 12.5% on gains above ₹1.25L."}`} meta={`Sec 112A · FA 2024<br/>no indexation`}/>
+          <PanelHead title="Sec 112A · LTCG on Listed Equity" em={`— ${CG.ltcg112A.onOrAfter*100}% over ${lakh(CG.ltcg112A.exemption)}${isTY ? " · Sec 198 from tax year 2026-27" : ""}`} sub={`Long-term capital gains on listed equity shares (STT paid on purchase and sale), and on units of equity-oriented funds and business trusts (STT paid on sale), held more than 12 months, for ${y.label}. ${split ? "In FY 2024-25, sales before 23 Jul 2024 are taxed at 10% and later sales at 12.5%; the ₹1.25L exemption applies once to the year's total gains under both rates." : "Taxed at 12.5% on gains above ₹1.25L."} ${isTY ? "From tax year 2026-27 this is Sec 198 of the Income-tax Act 2025 (earlier Sec 112A)." : ""} A resident individual or HUF first sets the gain against any unused basic exemption.`} meta={isTY ? `Sec 198 (earlier 112A)<br/>no indexation` : `Sec 112A · FA 2024<br/>no indexation`}/>
           <div className="grid-2col">
             <div>
               <div className="field">
                 <label>Asset type</label>
                 <select value={assetType} onChange={e=>setAssetType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
-                  <option value="equity">Listed equity share (STT paid)</option>
-                  <option value="mf">Equity-oriented MF (≥65% equity)</option>
-                  <option value="trust">Business trust unit (REIT/InvIT)</option>
+                  <option value="equity">Listed equity share (STT paid on purchase and sale)</option>
+                  <option value="mf">Equity-oriented fund unit (STT paid on sale)</option>
+                  <option value="trust">Business trust unit, REIT or InvIT (STT paid on sale)</option>
                 </select>
               </div>
               <NumInput label="Sale consideration (net of brokerage)" value={sale} setValue={setSale}/>
@@ -7958,11 +8023,35 @@
                   <button className={saleDate==="pre"?"active":""} onClick={()=>setSaleDate("pre")}>Before 23-Jul-2024</button>
                 </div>
               </div>)}
-              <NumInput label="Other taxable income (context)" value={otherIncome} setValue={setOtherIncome} hint="LTCG is taxed at flat rate — separate from slabs"/>
+              <div className="field">
+                <label>Resident individual or HUF?</label>
+                <div className="seg-control">
+                  <button className={resident?"active":""} onClick={()=>setResident(true)}>Yes</button>
+                  <button className={!resident?"active":""} onClick={()=>setResident(false)}>No (non-resident or other)</button>
+                </div>
+              </div>
+              {resident && (<>
+                <div className="field">
+                  <label>Tax regime (sets the basic exemption)</label>
+                  <div className="seg-control">
+                    <button className={regime==="new"?"active":""} onClick={()=>setRegime("new")}>New · {lakh(R.newSlabs[0][1])}</button>
+                    <button className={regime==="old"?"active":""} onClick={()=>setRegime("old")}>Old · by age</button>
+                  </div>
+                </div>
+                {regime==="old" && <div className="field">
+                  <label>Age</label>
+                  <div className="seg-control">
+                    <button className={age==="under60"?"active":""} onClick={()=>setAge("under60")}>&lt; 60</button>
+                    <button className={age==="senior"?"active":""} onClick={()=>setAge("senior")}>60-79</button>
+                    <button className={age==="super"?"active":""} onClick={()=>setAge("super")}>80+</button>
+                  </div>
+                </div>}
+                <NumInput label="Other income taxed at slab rates (after deductions)" value={otherIncome} setValue={setOtherIncome} hint="Salary, business, interest. Any unused basic exemption is set against this gain."/>
+              </>)}
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Tax on Sec 112A LTCG</div>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Tax on {sec} LTCG</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"10px"}}>₹{fmt(result.total)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{(result.rate*100).toFixed(1)}% on ₹{fmt(result.taxable)} + 4% cess</div>
               </div>
@@ -7970,14 +8059,15 @@
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Sale consideration</span><b>₹{fmt(sale)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Stepped-up cost</span><b>₹{fmt(result.grandCost)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Gross LTCG</span><b>₹{fmt(result.gain)}</b></div>
-                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Less: Sec 112A exemption</span><b style={{color:"var(--ok,#16a34a)"}}>−₹{fmt(result.exemption)}</b></div>
+                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Less: annual exemption</span><b style={{color:"var(--ok,#16a34a)"}}>−₹{fmt(Math.min(result.exemption, result.gain))}</b></div>
+                {resident && <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Less: unused basic exemption (of ₹{fmt(result.headroom)})</span><b style={{color:"var(--ok,#16a34a)"}}>−₹{fmt(result.headroomUsed)}</b></div>}
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"6px",display:"flex",justifyContent:"space-between",fontSize:"14px"}}><span style={{fontWeight:700}}>Taxable LTCG</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.taxable)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Tax @ {(result.rate*100).toFixed(1)}%</span><b>₹{fmt(result.tax)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>+ 4% cess</span><b>₹{fmt(result.cess)}</b></div>
               </div>
-              <div className="verdict"><div className="ic">i</div><div><b>Grandfathering (Sec 112A(4)):</b> for shares/units acquired before 1-Feb-2018, the cost is the <em>higher of</em> actual cost <em>and</em> <em>lower of</em> (FMV 31-Jan-2018, sale price). This caps the tax-grab on legacy gains.</div></div>
-              <div className="verdict warn" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>No Sec 87A rebate</b> against Sec 112A tax (FA 2025 clarification). No indexation. No chapter VI-A deduction can offset this. STCL of equity can be set off against LTCG before this rate is applied.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>STT mandatory</b> on both purchase and sale for Sec 112A to apply. Off-market transfers and unlisted shares fall back to general LTCG @ 12.5% without indexation (post-23-Jul-2024).</div></div>
+              <div className="verdict"><div className="ic">i</div><div><b>Grandfathering (earlier Sec 55(2)(ac)):</b> for shares and units acquired before 1-Feb-2018, the cost is the <em>higher of</em> the actual cost <em>and</em> the <em>lower of</em> the FMV on 31-Jan-2018 and the sale value. Gains up to 31-Jan-2018 are not taxed.</div></div>
+              <div className="verdict warn" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>No rebate and no deductions against this gain:</b> the rebate ({isTY ? "Sec 156, earlier 87A" : "Sec 87A"}) is allowed only on the tax on the other income ({isTY ? "Sec 198(7)" : "Sec 112A(6)"}), and {isTY ? "Chapter VIII deductions (earlier Chapter VI-A)" : "Chapter VI-A deductions"} come off the other income only ({isTY ? "Sec 198(6)" : "Sec 112A(5)"}). No indexation. Capital losses of the year, short-term or long-term, are set off against the gain before the rate is applied.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>STT condition:</b> for equity shares, STT must have been paid on both purchase and sale (some purchases, such as IPO allotments and bonus or rights shares, are notified as exceptions); for equity-oriented fund and business-trust units, STT on the sale is enough. Off-market sales and unlisted shares fall under {isTY ? "Sec 197 (earlier Sec 112)" : "Sec 112"} at 12.5% without indexation.</div></div>
             </div>
           </div>
           <RulesSource/>
@@ -7985,15 +8075,15 @@
       );
     };
 
-    // Sec 111A — STCG on listed equity / equity MF / business trust units (STT paid).
-    // Sec 111A STCG on listed equity. Unused basic exemption of the chosen regime
-    // absorbs the gain first (Sec 111A proviso). FY 2024-25: 15% before / 20% on or after 23-Jul-2024.
-    const calc111A = ({ sale, cost, saleDate = "post", otherIncome = 0, age = "under60", regime = "new", yearKey }) => {
+    // STCG on listed equity / equity-oriented fund / business trust units (STT paid): Sec 196 of the Income-tax Act 2025 from
+    // tax year 2026-27 (earlier Sec 111A). A resident individual or HUF first sets the gain against unused basic exemption of
+    // the chosen regime (Sec 196(2), earlier the proviso to Sec 111A(1)). FY 2024-25: 15% before / 20% on or after 23-Jul-2024.
+    const calc111A = ({ sale, cost, saleDate = "post", otherIncome = 0, age = "under60", regime = "new", resident = true, yearKey }) => {
       const R = rulesFor(yearKey), cg = R.capitalGains;
       const gain = Math.max(0, sale - cost);
       const rate = (!!cg.splitDate && saleDate === "pre") ? cg.stcg111A.before : cg.stcg111A.onOrAfter;
       const basicExemption = regime === "new" ? R.newSlabs[0][1] : R.oldExempt[age];
-      const headroom = Math.max(0, basicExemption - otherIncome);
+      const headroom = resident ? Math.max(0, basicExemption - otherIncome) : 0;
       const adjustedGain = Math.max(0, gain - headroom);
       const tax = Math.round(adjustedGain * rate);
       const cess = Math.round(tax * R.cess);
@@ -8009,13 +8099,16 @@
       const [otherIncome, setOtherIncome] = useToolState("s111a.other", 0);
       const [age, setAge] = useToolState("s111a.age", "under60");
       const [regime, setRegime] = useToolState("s111a.regime", "new");
+      const [resident, setResident] = useToolState("s111a.res", true);
+      const isTY = y.kind === "TY";
+      const sec = isTY ? "Sec 196" : "Sec 111A";
 
-      const result = useMemo(() => calc111A({ sale, cost, saleDate, otherIncome, age, regime, yearKey: y.key }),
-        [sale, cost, saleDate, otherIncome, age, regime, y.key]);
+      const result = useMemo(() => calc111A({ sale, cost, saleDate, otherIncome, age, regime, resident, yearKey: y.key }),
+        [sale, cost, saleDate, otherIncome, age, regime, resident, y.key]);
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 111A · STCG on Listed Equity" em={`— ${CG.stcg111A.onOrAfter*100}% · ${y.label}`} sub={`Short-term capital gains on STT-paid listed equity, equity MF and business-trust units held up to 12 months. ${split ? "In FY 2024-25, sales before 23 Jul 2024 are taxed at 15% and later sales at 20%." : "Taxed at 20%."} Resident individuals first set the gain against any unused basic exemption of their regime.`} meta={`Sec 111A · FA 2024<br/>flat rate · no deduction`}/>
+          <PanelHead title="Sec 111A · STCG on Listed Equity" em={`— ${CG.stcg111A.onOrAfter*100}% · ${y.label}${isTY ? " · Sec 196 from tax year 2026-27" : ""}`} sub={`Short-term capital gains on listed equity shares and units of equity-oriented funds and business trusts held up to 12 months, where the sale is subject to STT. ${split ? "In FY 2024-25, sales before 23 Jul 2024 are taxed at 15% and later sales at 20%." : "Taxed at 20%."} ${isTY ? "From tax year 2026-27 this is Sec 196 of the Income-tax Act 2025 (earlier Sec 111A)." : ""} Resident individuals and HUFs first set the gain against any unused basic exemption of their regime.`} meta={isTY ? `Sec 196 (earlier 111A)<br/>flat rate · no deduction` : `Sec 111A · FA 2024<br/>flat rate · no deduction`}/>
           <div className="grid-2col">
             <div>
               <NumInput label="Sale consideration" value={sale} setValue={setSale}/>
@@ -8027,6 +8120,13 @@
                   <button className={saleDate==="pre"?"active":""} onClick={()=>setSaleDate("pre")}>Before 23-Jul-2024</button>
                 </div>
               </div>)}
+              <div className="field">
+                <label>Resident individual or HUF?</label>
+                <div className="seg-control">
+                  <button className={resident?"active":""} onClick={()=>setResident(true)}>Yes</button>
+                  <button className={!resident?"active":""} onClick={()=>setResident(false)}>No (non-resident or other)</button>
+                </div>
+              </div>
               <div className="field">
                 <label>Tax regime (sets the basic exemption)</label>
                 <div className="seg-control">
@@ -8046,7 +8146,7 @@
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Tax on Sec 111A STCG</div>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Tax on {sec} STCG</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"10px"}}>₹{fmt(result.total)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{(result.rate*100).toFixed(0)}% on ₹{fmt(result.adjustedGain)} + 4% cess</div>
               </div>
@@ -8058,8 +8158,8 @@
                 <div style={{display:"flex",justifyContent:"space-between",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Tax</span><b>₹{fmt(result.tax)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>+ 4% cess</span><b>₹{fmt(result.cess)}</b></div>
               </div>
-              <div className="verdict"><div className="ic">i</div><div><b>Basic-exemption absorption (proviso Sec 111A):</b> only available to resident individuals/HUF. If your slab-rate income is below the basic exemption, the unused portion can shelter Sec 111A STCG before the 20% rate applies.</div></div>
-              <div className="verdict warn" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>Chapter VI-A & Sec 87A:</b> No 80C/80D/80G deduction against this STCG. Sec 87A rebate is excluded against Sec 111A tax (FA 2025 clarification — under litigation).</div></div>
+              <div className="verdict"><div className="ic">i</div><div><b>Basic-exemption absorption ({isTY ? "Sec 196(2), earlier proviso to Sec 111A(1)" : "proviso to Sec 111A(1)"}):</b> only for resident individuals and HUFs. If your slab-rate income is below the basic exemption, the unused portion shelters this STCG before the 20% rate applies.</div></div>
+              <div className="verdict warn" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>Deductions and rebate:</b> {isTY ? "Chapter VIII deductions (earlier Chapter VI-A), such as those for investments, health insurance or donations, come off the other income only (Sec 196(4)). Under the new regime, the rebate under Sec 156(2) (earlier 87A) cannot exceed the tax at slab rates (Sec 156(3)), so it does not reduce tax on this STCG." : "Chapter VI-A deductions come off the other income only (Sec 111A(2)). From FY 2025-26 the Sec 87A rebate in the new regime does not apply to tax on this STCG; for earlier years the point has been disputed."}</div></div>
               <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Setoff:</b> Short-term capital losses can offset both LTCG & STCG. Long-term losses cannot offset STCG. Excess STCL carries forward 8 years.</div></div>
             </div>
           </div>
@@ -11116,63 +11216,67 @@
       );
     };
 
-    // Sec 10(10D) — Life Insurance Maturity: exemption tests, FA 2023 ₹5L premium cap.
+    // Life insurance maturity: Schedule II, Table serial number 2 of the Income-tax Act 2025 from tax year 2026-27
+    // (earlier Sec 10(10D)). Premium to sum assured limits by date of issue; aggregate premium caps of ₹2.5L for ULIPs issued
+    // from 1-Feb-2021 and ₹5L for other policies issued from 1-Apr-2023. Death claims are outside these conditions; Keyman
+    // policies are never exempt; the aggregate caps do not apply to policies issued from 1-Apr-2025 by an IFSC Insurance Office.
+    // A non-ULIP policy that fails the ₹5L cap: sum received less premiums not deducted earlier is income from other sources
+    // (earlier Sec 56(2)(xiii)). A ULIP that fails the ₹2.5L cap is a capital asset.
+    const LIFE_PERIODS = [
+      { k:"pre03", label:"Before 1-Apr-2003", limit:null, special:null },
+      { k:"p0312", label:"1-Apr-2003 to 31-Mar-2012", limit:0.20, special:0.20 },
+      { k:"p1213", label:"1-Apr-2012 to 31-Mar-2013", limit:0.10, special:0.10 },
+      { k:"p1321", label:"1-Apr-2013 to 31-Jan-2021", limit:0.10, special:0.15 },
+      { k:"p2123", label:"1-Feb-2021 to 31-Mar-2023", limit:0.10, special:0.15 },
+      { k:"post23", label:"On or after 1-Apr-2023", limit:0.10, special:0.15 },
+    ];
+    const calc10D = ({ period = "post23", policyKind = "nonulip", special = false, sumAssured, annualPremium, aggregatePremium, totalPremiumsPaid, maturityProceeds, taxSlab = 30, isDeathClaim = false }) => {
+      if (isDeathClaim) return { exempt: true, kind: "death", limit: null, gain: 0, taxable: 0, tax: 0, cess: 0, total: 0 };
+      const P = LIFE_PERIODS.find(p => p.k === period) || LIFE_PERIODS[5];
+      const limit = P.limit === null ? null : (special ? P.special : P.limit);
+      const premOk = limit === null || annualPremium <= sumAssured * limit;
+      const cap = policyKind === "ulip" ? (["p2123","post23"].includes(period) ? 250000 : null) : (period === "post23" ? 500000 : null);
+      const capBreached = cap !== null && aggregatePremium > cap;
+      const exempt = premOk && !capBreached;
+      const gain = Math.max(0, maturityProceeds - totalPremiumsPaid);
+      const kind = exempt ? "exempt" : (!premOk ? "ratio" : (policyKind === "ulip" ? "ulip-cg" : "cap5l"));
+      const taxable = exempt || kind === "ulip-cg" ? 0 : gain;
+      const tax = Math.round(taxable * taxSlab / 100);
+      const cess = Math.round(tax * 0.04);
+      return { exempt, kind, limit, premOk, cap, capBreached, gain, taxable, tax, cess, total: tax + cess, ratioPct: sumAssured > 0 ? annualPremium / sumAssured * 100 : 0 };
+    };
+    window.__FINCLAR_TEST__ = Object.assign(window.__FINCLAR_TEST__ || {}, { calc10D });
     const Sec10_10DTool = () => {
+      const { y } = useYear();
+      const isTY = y.kind === "TY";
+      const exSec = isTY ? "Schedule II serial number 2 (earlier Sec 10(10D))" : "Sec 10(10D)";
       const [sumAssured, setSumAssured] = useToolState("s10d.sa", 5000000);
       const [annualPremium, setAnnualPremium] = useToolState("s10d.prem", 200000);
-      const [purchaseDate, setPurchaseDate] = useToolState("s10d.date", "post23");
+      const [period, setPeriod] = useToolState("s10d.period", "post23");
       const [policyKind, setPolicyKind] = useToolState("s10d.kind", "nonulip");
       const [aggregatePremium, setAggregatePremium] = useToolState("s10d.agg", 300000);
+      const [totalPremiumsPaid, setTotalPremiumsPaid] = useToolState("s10d.total", 2000000);
       const [maturityProceeds, setMaturityProceeds] = useToolState("s10d.mat", 8000000);
       const [taxSlab, setTaxSlab] = useToolState("s10d.slab", 30);
       const [hasDisability, setHasDisability] = useToolState("s10d.dis", false);
       const [isDeathClaim, setIsDeathClaim] = useToolState("s10d.death", false);
 
-      const result = useMemo(() => {
-        if (isDeathClaim) return { exempt: true, reason: "Death claim — always exempt under Sec 10(10D) regardless of premium ratio.", taxable: 0, tax: 0 };
-        const premLimit = hasDisability ? 0.15 : 0.10;
-        const oldPremLimit = 0.20;
-        let premOk;
-        const purchasedAfter2012 = ["post12","post23"].includes(purchaseDate);
-        if (purchasedAfter2012) premOk = annualPremium <= sumAssured * premLimit;
-        else premOk = annualPremium <= sumAssured * oldPremLimit;
-        // ULIP: post-Feb-2021, aggregate annual premium across all ULIPs > ₹2.5L → maturity taxable (Sec 10(10D) proviso 5)
-        // Non-ULIP traditional: post-1-Apr-2023, aggregate annual premium > ₹5L → maturity taxable (proviso 6 inserted by FA 2023)
-        let aggregateCapBreached = false;
-        if (policyKind === "ulip" && purchaseDate === "post23" && aggregatePremium > 250000) aggregateCapBreached = true;
-        if (policyKind === "nonulip" && purchaseDate === "post23" && aggregatePremium > 500000) aggregateCapBreached = true;
-        const exempt = premOk && !aggregateCapBreached;
-        let reason;
-        if (!premOk) reason = `Premium ${(annualPremium/sumAssured*100).toFixed(1)}% of SA — exceeds ${(premLimit*100).toFixed(0)}% cap.`;
-        else if (aggregateCapBreached) reason = `Aggregate premium across ${policyKind === "ulip" ? "ULIP" : "non-ULIP"} policies exceeds ₹${policyKind === "ulip" ? "2.5L" : "5L"} (FA 2023 cap).`;
-        else reason = "All conditions met — fully exempt under Sec 10(10D).";
-        const taxable = exempt ? 0 : Math.max(0, maturityProceeds - annualPremium * Math.max(1, Math.ceil(maturityProceeds / annualPremium)));
-        // Actually post-Budget 2023, non-ULIP taxable maturity = Maturity - sum of premiums paid; taxed under "Other Sources" at slab
-        const totalPremiumsPaid = annualPremium * Math.max(1, Math.ceil(maturityProceeds / (annualPremium * 2))); // rough fallback
-        const taxableSimplified = exempt ? 0 : Math.max(0, maturityProceeds - aggregatePremium);
-        const tax = Math.round(taxableSimplified * taxSlab / 100);
-        const cess = Math.round(tax * 0.04);
-        return { exempt, reason, taxable: taxableSimplified, tax, cess, total: tax + cess, premOk, aggregateCapBreached };
-      }, [sumAssured, annualPremium, purchaseDate, policyKind, aggregatePremium, maturityProceeds, taxSlab, hasDisability, isDeathClaim]);
+      const r = useMemo(() => calc10D({ period, policyKind, special: hasDisability, sumAssured, annualPremium, aggregatePremium, totalPremiumsPaid, maturityProceeds, taxSlab, isDeathClaim }),
+        [period, policyKind, hasDisability, sumAssured, annualPremium, aggregatePremium, totalPremiumsPaid, maturityProceeds, taxSlab, isDeathClaim]);
+      const capLabel = policyKind === "ulip" ? "ULIPs issued on or after 1-Feb-2021" : "non-ULIP policies issued on or after 1-Apr-2023";
+      const reason = r.kind === "death" ? `Sum received on death: exempt under ${exSec} whatever the premium.`
+        : r.kind === "exempt" ? `${r.limit === null ? "No premium to sum assured test for policies issued before 1-Apr-2003" : `Premium is ${r.ratioPct.toFixed(1)}% of the sum assured, within ${Math.round(r.limit*100)}%`}${r.cap !== null ? `, and the aggregate premium of ₹${fmt(aggregatePremium)} is within ₹${fmt(r.cap)}` : ""}: exempt under ${exSec}.`
+        : r.kind === "ratio" ? `Premium is ${r.ratioPct.toFixed(1)}% of the sum assured, above the ${Math.round(r.limit*100)}% limit. The gain over premiums paid is estimated as income from other sources.`
+        : r.kind === "ulip-cg" ? `Aggregate premium of ${capLabel} is ₹${fmt(aggregatePremium)}, above ₹2.5L. The ULIP is taxed as a capital asset, not at slab rates; work out the tax in the ULIP calculator.`
+        : `Aggregate premium of ${capLabel} is ₹${fmt(aggregatePremium)}, above ₹5L. The sum received less premiums paid is income from other sources (${isTY ? "the rule in earlier Sec 56(2)(xiii)" : "Sec 56(2)(xiii)"}).`;
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 10(10D) · Life Insurance Maturity" em="— Premium-to-SA test + FA 2023 ₹5L cap" sub="Maturity proceeds from a life-insurance policy are exempt if (a) annual premium ≤ 10% of sum assured (15% for disability cover; 20% for pre-2012 policies), AND (b) for FA 2023+, aggregate non-ULIP premium across all policies on the same life is ≤ ₹5L per year. ULIPs have a separate ₹2.5L cap (Feb 2021)." meta={`Sec 10(10D) · FA 2023 + 2021<br/>death always exempt`}/>
+          <PanelHead title="Sec 10(10D) · Life Insurance Maturity" em="— Premium-to-SA test + ₹5L cap · Schedule II from tax year 2026-27" sub="Maturity proceeds of a life insurance policy are exempt if the premium in any year does not exceed a share of the sum assured: 20% for policies issued from 1-Apr-2003 to 31-Mar-2012, 10% after that, or 15% for a policy on a person with disability or a specified disease issued from 1-Apr-2013. ULIPs issued from 1-Feb-2021 also need aggregate ULIP premium of ₹2.5L or less, and other policies issued from 1-Apr-2023 aggregate premium of ₹5L or less, in each year. From tax year 2026-27 this is Schedule II, serial number 2, of the Income-tax Act 2025 (earlier Sec 10(10D)). Death claims are always exempt." meta={isTY ? `Schedule II Sl 2 · earlier 10(10D)<br/>death always exempt` : `Sec 10(10D) · FA 2023 + 2021<br/>death always exempt`}/>
           <div className="grid-2col">
             <div>
-              <NumInput label="Sum assured" value={sumAssured} setValue={setSumAssured}/>
-              <NumInput label="Annual premium (this policy)" value={annualPremium} setValue={setAnnualPremium}/>
-              <NumInput label="Aggregate annual premium across all life policies" value={aggregatePremium} setValue={setAggregatePremium} hint="ULIPs (₹2.5L cap) or non-ULIPs (₹5L cap) — separately"/>
-              <NumInput label="Maturity proceeds (claim)" value={maturityProceeds} setValue={setMaturityProceeds}/>
-              <NumInput label="Marginal tax slab %" value={taxSlab} setValue={setTaxSlab} hint="If taxable, taxed under 'Other Sources'" suffix="" max={42}/>
-              <div className="field">
-                <label>Policy issue date</label>
-                <div className="seg-control">
-                  <button className={purchaseDate==="post23"?"active":""} onClick={()=>setPurchaseDate("post23")}>On/after 1-Apr-2023</button>
-                  <button className={purchaseDate==="post12"?"active":""} onClick={()=>setPurchaseDate("post12")}>1-Apr-2012 to 31-Mar-2023</button>
-                  <button className={purchaseDate==="pre12"?"active":""} onClick={()=>setPurchaseDate("pre12")}>Before 1-Apr-2012 (20%)</button>
-                </div>
-              </div>
+              <NumInput label="Sum assured" value={sumAssured} setValue={setSumAssured} hint="Actual capital sum assured"/>
+              <NumInput label="Highest annual premium (this policy)" value={annualPremium} setValue={setAnnualPremium}/>
               <div className="field">
                 <label>Policy kind</label>
                 <div className="seg-control">
@@ -11181,10 +11285,20 @@
                 </div>
               </div>
               <div className="field">
-                <label>Insured has Sec 80U / Sec 80DDB disability/illness?</label>
+                <label>Date of issue of the policy</label>
+                <select value={period} onChange={e=>setPeriod(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                  {LIFE_PERIODS.map(p => <option key={p.k} value={p.k}>{p.label}</option>)}
+                </select>
+              </div>
+              {r.cap !== null && <NumInput label={`Highest yearly premium of all ${capLabel}`} value={aggregatePremium} setValue={setAggregatePremium} hint={`Add up every such policy, including this one; limit ₹${fmt(r.cap)}`}/>}
+              <NumInput label="Total premiums paid on this policy" value={totalPremiumsPaid} setValue={setTotalPremiumsPaid} hint="Premiums for which no deduction was claimed, where the ₹5L cap is breached"/>
+              <NumInput label="Maturity proceeds (claim)" value={maturityProceeds} setValue={setMaturityProceeds}/>
+              <NumInput label="Marginal tax slab %" value={taxSlab} setValue={setTaxSlab} hint="If taxable, taxed under 'Other Sources'" suffix="" max={42}/>
+              <div className="field">
+                <label>Policy on a person with disability or a specified disease?</label>
                 <div className="seg-control">
                   <button className={!hasDisability?"active":""} onClick={()=>setHasDisability(false)}>No</button>
-                  <button className={hasDisability?"active":""} onClick={()=>setHasDisability(true)}>Yes — 15% cap</button>
+                  <button className={hasDisability?"active":""} onClick={()=>setHasDisability(true)}>Yes · 15% limit from 1-Apr-2013</button>
                 </div>
               </div>
               <div className="field">
@@ -11196,21 +11310,25 @@
               </div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:result.exempt?"oklch(0.55 0.15 150 / 0.1)":"oklch(0.72 0.18 25 / 0.1)",border:`1px solid ${result.exempt?"var(--ok,#16a34a)":"var(--danger,#C0392B)"}`,marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>{result.exempt?"✓ Sec 10(10D) exempt":"✗ Taxable"}</div>
-                <div style={{fontSize:"26px",fontWeight:900,color:result.exempt?"var(--ok,#16a34a)":"var(--danger,#C0392B)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>{result.exempt ? `₹${fmt(maturityProceeds)} tax-free` : `₹${fmt(result.total)} tax`}</div>
-                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.reason}</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:r.exempt?"oklch(0.55 0.15 150 / 0.1)":"oklch(0.72 0.18 25 / 0.1)",border:`1px solid ${r.exempt?"var(--ok,#16a34a)":"var(--danger,#C0392B)"}`,marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>{r.exempt ? "✓ Exempt" : "✗ Taxable"}</div>
+                <div style={{fontSize:"26px",fontWeight:900,color:r.exempt?"var(--ok,#16a34a)":"var(--danger,#C0392B)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>{r.exempt ? `₹${fmt(maturityProceeds)} tax-free` : r.kind === "ulip-cg" ? "Capital gains" : `₹${fmt(r.total)} tax`}</div>
+                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{reason}</div>
               </div>
-              {!result.exempt && (
+              {!r.exempt && (
                 <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
-                  <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Taxable income portion</span><b>₹{fmt(result.taxable)}</b></div>
-                  <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Tax @ {taxSlab}%</span><b>₹{fmt(result.tax)}</b></div>
-                  <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>+ 4% cess</span><b>₹{fmt(result.cess)}</b></div>
+                  <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Proceeds less premiums paid</span><b>₹{fmt(r.gain)}</b></div>
+                  {r.kind === "ulip-cg"
+                    ? <div style={{padding:"3px 0",fontSize:"13px"}}>Open the <a href="/tools/ulip/">ULIP maturity tax calculator</a> for the capital gains tax on this amount.</div>
+                    : <>
+                      <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Tax @ {taxSlab}%</span><b>₹{fmt(r.tax)}</b></div>
+                      <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>+ 4% cess</span><b>₹{fmt(r.cess)}</b></div>
+                    </>}
                 </div>
               )}
-              <div className="verdict"><div className="ic">i</div><div><b>FA 2023 ₹5L cap (non-ULIP):</b> for policies issued on/after 1-Apr-2023, aggregate annual premium across <em>all</em> non-ULIP life policies on the same life cannot exceed ₹5L for Sec 10(10D) exemption. Tax-saving strategy: spread policies across family members.</div></div>
-              <div className="verdict warn" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>ULIP ₹2.5L cap (Feb 2021):</b> ULIPs issued on/after 1-Feb-2021 with aggregate premium &gt; ₹2.5L p.a. lose Sec 10(10D) exemption — taxed under Sec 112A (LTCG 12.5% over ₹1.25L) on equity-oriented portfolios.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Death claim always exempt</b> — Sec 10(10D)(d) carves out all of the above. The premium-ratio and aggregate-cap tests apply only to maturity / surrender.</div></div>
+              <div className="verdict"><div className="ic">i</div><div><b>₹5L cap (non-ULIP):</b> for policies issued on or after 1-Apr-2023, if the premiums of all such policies exceed ₹5L in a year, you may pick the policies whose premiums add up to ₹5L or less as exempt; the rest are taxed on maturity. The caps do not apply to policies issued from 1-Apr-2025 by an IFSC Insurance Office.</div></div>
+              <div className="verdict warn" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>Never exempt:</b> a sum received under a Keyman insurance policy, and a sum received under a scheme for a dependant with disability ({isTY ? "Sec 127(4), earlier Sec 80DD(3)" : "Sec 80DD(3)"}). When only the premium to sum assured test fails, the treatment of the gain is not settled; the figure here is an estimate.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Death claim always exempt:</b> the premium to sum assured test and the aggregate caps apply only to maturity, surrender and bonus received while the insured is alive.</div></div>
             </div>
           </div>
         </div>
@@ -13866,54 +13984,69 @@
       );
     };
 
-    // Equity LTCG Harvest — annual ₹1.25L exemption optimisation under Sec 112A.
+    // Equity LTCG harvest: the annual ₹1.25L exemption on listed equity gains (Sec 198 of the Income-tax Act 2025 from tax year
+    // 2026-27, earlier Sec 112A). Brought-forward capital losses are set off first; long-term loss only against long-term gain,
+    // short-term loss against either (earlier Sec 74). Tax-free harvest = ₹1.25L + losses − gains already realised.
+    const calcHarvest = ({ portfolioValue, portfolioCost, unrealisedGain, realisedGain = 0, longTermLoss = 0, shortTermLoss = 0 }) => {
+      const exemption = 125000, rate = 0.125, cess = 0.04;
+      const paperGain = Math.max(0, portfolioValue - portfolioCost);
+      const eligibleGain = Math.max(0, Math.min(unrealisedGain, paperGain));
+      const lossPool = Math.max(0, longTermLoss) + Math.max(0, shortTermLoss);
+      const realised = Math.max(0, realisedGain);
+      const lossUsedByRealised = Math.min(lossPool, realised);
+      const unusedExemption = Math.max(0, exemption - Math.max(0, realised - lossPool));
+      const harvestGain = Math.min(eligibleGain, Math.max(0, exemption + lossPool - realised));
+      const lossUsedByHarvest = Math.min(lossPool - lossUsedByRealised, harvestGain);
+      const exemptPart = harvestGain - lossUsedByHarvest;
+      const newCostBasis = portfolioCost + harvestGain;
+      const taxSavedFuture = Math.round(exemptPart * rate * (1 + cess));
+      return { exemption, paperGain, eligibleGain, lossPool, unusedExemption, harvestGain, lossUsedByHarvest, exemptPart, newCostBasis, taxSavedFuture, mismatch: unrealisedGain > paperGain };
+    };
+    window.__FINCLAR_TEST__ = Object.assign(window.__FINCLAR_TEST__ || {}, { calcHarvest });
     const LTCGHarvestTool = () => {
+      const { y } = useYear();
+      const isTY = y.kind === "TY";
+      const sec = isTY ? "Sec 198 (earlier 112A)" : "Sec 112A";
       const [portfolioValue, setPortfolioValue] = useToolState("harv.port", 5000000);
       const [portfolioCost, setPortfolioCost] = useToolState("harv.cost", 3500000);
       const [unrealisedGain, setUnrealisedGain] = useToolState("harv.gain", 1500000);
+      const [realisedGain, setRealisedGain] = useToolState("harv.real", 0);
       const [shortTermLoss, setShortTermLoss] = useToolState("harv.stl", 0);
       const [longTermLoss, setLongTermLoss] = useToolState("harv.ltl", 0);
 
-      const result = useMemo(() => {
-        const exemption = 125000;
-        // Optimal harvest: realise gains up to ₹1.25L + any setoff against LT loss
-        const harvestGain = Math.min(unrealisedGain, exemption + longTermLoss);
-        const setoffLoss = Math.min(harvestGain, longTermLoss);
-        const taxableHarvest = Math.max(0, harvestGain - setoffLoss - exemption);
-        const taxOnHarvest = Math.round(taxableHarvest * 0.125 * 1.04);
-        // Effective cost-basis step-up
-        const newCostBasis = portfolioCost + harvestGain;
-        const taxSavedFuture = Math.round(harvestGain * 0.125 * 1.04);
-        return { exemption, harvestGain, setoffLoss, taxableHarvest, taxOnHarvest, newCostBasis, taxSavedFuture };
-      }, [portfolioValue, portfolioCost, unrealisedGain, shortTermLoss, longTermLoss]);
+      const result = useMemo(() => calcHarvest({ portfolioValue, portfolioCost, unrealisedGain, realisedGain, longTermLoss, shortTermLoss }),
+        [portfolioValue, portfolioCost, unrealisedGain, realisedGain, shortTermLoss, longTermLoss]);
 
       return (
         <div className="panel">
-          <PanelHead title="Equity LTCG Harvest" em="— Annual ₹1.25L exemption" sub="The Sec 112A LTCG exemption of ₹1.25L on listed equity is per-year, per-PAN — unused exemption lapses each 31-March. Periodically sell-and-rebuy to crystallise gains up to ₹1.25L each year for free, stepping up your cost basis. Set off any banked long-term capital loss before applying the exemption." meta={`Sec 112A · ₹1.25L exempt<br/>annual reset`}/>
+          <PanelHead title="Equity LTCG Harvest" em="— Annual ₹1.25L exemption" sub="The first ₹1.25L of long-term gains on listed equity shares and equity-oriented fund units in a year is not taxed (Sec 198 of the Income-tax Act 2025 from tax year 2026-27, earlier Sec 112A). An exemption not used by 31 March lapses. Selling and buying back holdings with long-term gains up to the unused amount raises your cost without tax. Brought-forward capital losses are set off before the exemption, so they add to the gain you can realise tax-free." meta={isTY ? `Sec 198 (earlier 112A) · ₹1.25L<br/>annual reset` : `Sec 112A · ₹1.25L exempt<br/>annual reset`}/>
           <div className="grid-2col">
             <div>
               <NumInput label="Current portfolio value" value={portfolioValue} setValue={setPortfolioValue}/>
               <NumInput label="Aggregate cost" value={portfolioCost} setValue={setPortfolioCost}/>
-              <NumInput label="Unrealised long-term gain" value={unrealisedGain} setValue={setUnrealisedGain}/>
-              <NumInput label="Banked long-term capital loss" value={longTermLoss} setValue={setLongTermLoss} hint="Carried forward from prior FYs"/>
-              <NumInput label="Banked short-term capital loss" value={shortTermLoss} setValue={setShortTermLoss} hint="STCL can offset STCG &amp; LTCG"/>
-              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Mechanics:</b> sell shares on day T, buy back the same shares (or a related ETF) on day T+1. No T+1 wash-sale rule in India (unlike US). Brokerage cost &amp; STT is the real cost; for LTCG harvest, this is typically &lt; 0.1% of value.</div></div>
+              <NumInput label="Unrealised gain on holdings held over 12 months" value={unrealisedGain} setValue={setUnrealisedGain} hint="Long-term part only; cannot exceed value minus cost"/>
+              <NumInput label="Long-term equity gains already realised this year" value={realisedGain} setValue={setRealisedGain} hint="Gains covered by the same ₹1.25L exemption"/>
+              <NumInput label="Brought-forward long-term capital loss" value={longTermLoss} setValue={setLongTermLoss} hint="Carried forward from earlier years"/>
+              <NumInput label="Brought-forward short-term capital loss" value={shortTermLoss} setValue={setShortTermLoss} hint="Assumes no short-term gains this year to absorb it first"/>
+              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Mechanics:</b> sell on day T, buy back the same shares or units on the next trading day. India has no wash-sale rule. The real cost is STT, brokerage and stamp duty: for shares, STT alone is 0.1% on the sale and 0.1% on the buy-back; for equity fund units, STT on redemption is 0.001% and the purchase has none.</div></div>
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.55 0.15 150 / 0.1)",border:"1px solid var(--ok,#16a34a)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Suggested harvest</div>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Gain you can realise tax-free</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.harvestGain)}</div>
-                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>Tax on this harvest ₹{fmt(result.taxOnHarvest)} · Future tax saved ₹{fmt(result.taxSavedFuture)}</div>
+                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>Tax on this harvest: nil · Later tax saved ₹{fmt(result.taxSavedFuture)} (12.5% plus cess on the exempt part)</div>
               </div>
               <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
-                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Annual Sec 112A exemption</span><b>₹{fmt(result.exemption)}</b></div>
-                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Banked LT loss set-off</span><b style={{color:"var(--ok,#16a34a)"}}>₹{fmt(result.setoffLoss)}</b></div>
-                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Taxable portion after harvest</span><b>₹{fmt(result.taxableHarvest)}</b></div>
+                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Annual exemption ({sec})</span><b>₹{fmt(result.exemption)}</b></div>
+                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Unused exemption after gains already realised</span><b>₹{fmt(result.unusedExemption)}</b></div>
+                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Brought-forward loss used by the harvest</span><b style={{color:"var(--ok,#16a34a)"}}>₹{fmt(result.lossUsedByHarvest)}</b></div>
+                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Part covered by the exemption</span><b>₹{fmt(result.exemptPart)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>New cost basis (post-harvest)</span><b>₹{fmt(result.newCostBasis)}</b></div>
               </div>
-              <div className="verdict ok"><div className="ic">✓</div><div><b>Tax-free reset:</b> harvest moves your cost basis up by ₹1.25L per year tax-free. Over 10 years, that's ₹12.5L of cost-basis step-up, saving ₹1.56L in future tax (₹12.5L × 12.5%).</div></div>
-              <div className="verdict warn" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>Spousal / minor child clubbing:</b> if you invest in spouse's or minor child's name without commercial basis, income clubs to your hands under Sec 64. Harvesting in their account doesn't add ₹1.25L extra exemption.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Order of set-off:</b> short-term loss can offset both STCG and LTCG. Long-term loss can only offset LTCG. Use STCL first against high-rate STCG before consuming it against LTCG.</div></div>
+              {result.mismatch && <div className="verdict warn" style={{marginBottom:"8px"}}><div className="ic">!</div><div>The unrealised gain entered is more than value minus cost (₹{fmt(result.paperGain)}); the tool uses ₹{fmt(result.eligibleGain)}.</div></div>}
+              <div className="verdict ok"><div className="ic">✓</div><div><b>Tax-free step-up:</b> using the full ₹1.25L each year raises your cost by ₹12.5L over 10 years, which saves ₹1,62,500 of tax with cess (₹12.5L × 12.5% × 1.04) when the holdings are finally sold.</div></div>
+              <div className="verdict warn" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>Holding period restarts:</b> the shares or units bought back are new holdings, so a sale within 12 months of the buy-back gives short-term gain taxed at 20%. Investing in the name of a spouse or minor child without consideration brings the income back to you under the clubbing rules, so it does not add a second exemption.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Order of set-off:</b> a brought-forward short-term loss can be set off against short-term or long-term gains; a long-term loss only against long-term gains. If you also have short-term gains this year, which are taxed at 20%, the short-term loss is better used there, and the tax-free harvest falls by that amount.</div></div>
             </div>
           </div>
         </div>
