@@ -3,9 +3,9 @@
     "h1": "Income tax calculator",
     "title": "Income tax calculator",
     "description": "Estimate income tax for an individual under the old and new regimes, including surcharge and cess, for the selected tax year.",
-    "summary": "This tool works out the income tax payable by an individual, with surcharge and health and education cess, under the old and the new regime. It is used by salaried employees, professionals and anyone estimating a tax bill before filing. You need to enter your income under each head, the deductions you claim and the tax year, and the result shows taxable income, tax before and after cess, and the figures for each regime.",
+    "summary": "This tool works out the income tax payable by an individual, with surcharge and health and education cess, under the old and the new regime. It is used by salaried employees, professionals and anyone estimating a tax bill before filing. You need to enter your income under each head, the deductions you claim, your basic pay plus DA where the employer contributes to NPS, and the tax year, and the result shows taxable income, tax before and after cess, and the figures for each regime.",
     "steps": [
-      "Enter your income under each head, the deductions you claim and the tax year.",
+      "Enter your income under each head, the deductions you claim and, for employer NPS, your basic pay plus DA.",
       "Choose the regime, age group and tax year to match your situation.",
       "Read taxable income, tax before and after cess, and the figures for each regime in the result."
     ],
@@ -879,10 +879,10 @@
     "h1": "E-way bill requirement checker",
     "title": "E-way bill requirement checker",
     "description": "Check whether an e-way bill is required for a movement of goods based on value, distance and the type of movement.",
-    "summary": "This tool checks whether an e-way bill is needed for a movement of goods by testing the value of the consignment and the type of movement. It is used by suppliers, transporters and recipients of goods. You need to enter the value of the goods, the type of movement and the goods transported, and the result shows whether an e-way bill is required and the validity period.",
+    "summary": "This tool checks whether an e-way bill is needed for a movement of goods by testing the value of the consignment and the type of movement. It is used by suppliers, transporters and recipients of goods. You need to enter the value of the goods, the distance, the type of movement and the goods transported, and the result shows whether an e-way bill is required and the validity period.",
     "steps": [
-      "Enter the value of the goods, the type of movement and the goods transported.",
-      "Choose whether the movement is within or outside the state to match your situation.",
+      "Enter the value of the goods, the distance, the type of movement and the goods transported.",
+      "Choose whether the movement is within or outside the state, and normal or over-dimensional cargo, to match your situation.",
       "Read whether an e-way bill is required and the validity period in the result."
     ],
     "note": "Exemptions and state limits apply; check the rules for the goods and states concerned."
@@ -1049,7 +1049,7 @@
     "description": "Compare up to four tax scenarios with different regimes, deductions and incomes, side by side. Uses the figures you enter.",
     "summary": "This tool compares up to four tax scenarios side by side, each with its own regime, deductions and income mix. It is used by individuals and advisers choosing between options. You need to enter the income, the deductions and the regime for each scenario, and the result shows the tax for each scenario and the gap between the highest and lowest.",
     "steps": [
-      "Enter the income, the deductions and the regime for each scenario.",
+      "Enter the income, the deductions, the regime and, for employer NPS, basic pay plus DA for each scenario.",
       "Choose the regime for each scenario to match your situation.",
       "Read the tax for each scenario and the gap between the highest and lowest in the result."
     ],
@@ -1119,11 +1119,11 @@
     "h1": "GSTR-9 and 9C applicability checker",
     "title": "GSTR-9 and 9C applicability checker",
     "description": "Check whether the GST annual return and reconciliation statement apply to your turnover, and the due date. Uses the figures you enter.",
-    "summary": "This tool checks whether the GST annual return and the reconciliation statement apply, based on the aggregate turnover and registration. It is used by GST registered taxpayers and their accountants. You need to enter the aggregate turnover for the year and the number of states registered, and the result shows which annual return is needed and the turnover thresholds.",
+    "summary": "This tool checks whether the GST annual return and the reconciliation statement apply, based on the aggregate turnover and registration. It is used by GST registered taxpayers and their accountants. You need to enter the aggregate turnover for the year, the turnover in the State and the filing dates, and the result shows which annual return is needed and any late fee.",
     "steps": [
-      "Enter the aggregate turnover for the year and the number of states registered.",
-      "Choose the financial year to match your situation.",
-      "Read which annual return is needed and the turnover thresholds in the result."
+      "Enter the aggregate turnover for the year, the turnover in the State and the due and filing dates.",
+      "Choose regular or composition taxpayer to match your situation.",
+      "Read which annual return is needed and any late fee in the result."
     ],
     "note": "Thresholds and optional filing depend on the year; check the notification for that year."
   },
@@ -1263,9 +1263,9 @@
     "h1": "Salary TDS calculator, Section 192",
     "title": "Salary TDS calculator, Section 192",
     "description": "Estimate the monthly tax an employer deducts from salary, on the average rate basis, with declarations considered.",
-    "summary": "This tool estimates the monthly tax an employer deducts from salary on the average rate basis, after taking the declarations of the employee into account. It is used by employers, payroll teams and salaried employees. You need to enter the salary, the allowances, the declared deductions and the months remaining, and the result shows the annual tax estimate and the tax to deduct each month.",
+    "summary": "This tool estimates the monthly tax an employer deducts from salary on the average rate basis, after taking the declarations of the employee into account. It is used by employers, payroll teams and salaried employees. You need to enter the salary, the allowances, the declared deductions, basic pay plus DA where the employer contributes to NPS, and the months remaining, and the result shows the annual tax estimate and the tax to deduct each month.",
     "steps": [
-      "Enter the salary, the allowances, the declared deductions and the months remaining.",
+      "Enter the salary, the allowances, the declared deductions, basic pay plus DA for employer NPS and the months remaining.",
       "Choose the regime and the declarations to match your situation.",
       "Read the annual tax estimate and the tax to deduct each month in the result."
     ],
@@ -1301,23 +1301,23 @@
     "description": "Calculate TDS on compensation paid for compulsory acquisition of immovable property above the threshold. Uses the figures you enter.",
     "summary": "This tool calculates the tax deducted on compensation paid for the compulsory acquisition of immovable property where it exceeds the threshold. It is used by authorities that acquire land and recipients of compensation. You need to enter the compensation or enhanced compensation and the type of property, and the result shows whether tax applies and the TDS amount.",
     "steps": [
-      "Enter the compensation or enhanced compensation and the type of property.",
-      "Choose the type of property to match your situation.",
+      "Enter the compensation or enhanced compensation paid in the tax year and the type of property.",
+      "Choose whether the land is agricultural, whether the award is under the 2013 law and whether a PAN was given.",
       "Read whether tax applies and the TDS amount in the result."
     ],
-    "note": "Compensation for agricultural land in rural areas is not covered; check the nature of the land."
+    "note": "Compensation for agricultural land is not covered, and awards exempt under the 2013 land acquisition law suffer no TDS; check the nature of the land."
   },
   "sec194m": {
     "h1": "Personal payments TDS, Section 194M",
     "title": "Personal payments TDS, Section 194M",
     "description": "Calculate TDS by individuals and HUFs on payments to contractors and professionals above the annual limit. Uses the figures you enter.",
-    "summary": "This tool calculates the tax deducted by individuals and HUFs, who are not under audit, on payments to contractors and professionals above the limit. It is used by individuals and HUFs who pay contractors, commission or fees. You need to enter the amount paid in the year and the type of payment, and the result shows whether the limit is crossed and the TDS amount.",
+    "summary": "This tool calculates the tax deducted by individuals and HUFs, who are not required to deduct under the regular contractor, fees or commission entries, on payments to contractors and professionals above the limit. It is used by individuals and HUFs who pay contractors, commission or fees. You need to enter the amount paid in the year and the type of payment, and the result shows whether the limit is crossed and the TDS amount.",
     "steps": [
       "Enter the amount paid in the year and the type of payment.",
       "Choose the type of payment to match your situation.",
       "Read whether the limit is crossed and the TDS amount in the result."
     ],
-    "note": "A TAN is not needed; check that you are not subject to a tax audit and file the challan on time."
+    "note": "A TAN is not needed; check that the regular contractor, fees and commission entries do not apply to you and file the challan-cum-statement on time."
   },
   "sec194o": {
     "h1": "E-commerce operator TDS calculator",
@@ -1377,7 +1377,7 @@
       "Choose the investor type and the treaty rate to match your situation.",
       "Read the TDS rate and the amount deducted in the result."
     ],
-    "note": "Treaty rates need documents such as a residence certificate; confirm them before applying."
+    "note": "Residents suffer 10 percent; treaty rates for non-residents need documents such as a residence certificate, so confirm them before applying."
   },
   "form16": {
     "h1": "Form 16 generator",

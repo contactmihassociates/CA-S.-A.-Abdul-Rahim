@@ -1,5 +1,5 @@
 {
- "app": "/toolkit/app.b3721964feb4.js",
+ "app": "/toolkit/app.2caa9d8cdff0.js",
  "css": "/toolkit/toolkit.78efe9c2bf23.css",
  "categories": [
   {
@@ -875,7 +875,7 @@
    "catLabel": "GST",
    "title": "E-way Bill",
    "em": "Rule 138 CGST requirement",
-   "sub": "E-way Bill is mandatory for inter-state movement of goods &gt;Rs 50K and for intra-state movements above the state-notified threshold. Bill validity is 1 day per 200 km (1 day per 20 km for over-dimensional cargo). Generate via ewaybillgst.gov.in by transporter, supplier, or recipient."
+   "sub": "An e-way bill is needed under Rule 138 of the CGST Rules when goods of consignment value above Rs 50,000 move, counting the tax charged but not exempt supplies on the same invoice. Goods sent to a job worker in another State, and handicraft goods moved to another State by a person exempt from registration, need one whatever the value. Validity is 1 day for every 200 km or part of it, or every 20 km for over-dimensional cargo and multimodal shipment involving a ship, each day ending at midnight of the following day. Generate it on ewaybillgst.gov.in as supplier, recipient or transporter."
   },
   {
    "key": "pos",
@@ -965,7 +965,7 @@
    "catLabel": "Compliance",
    "title": "Professional Tax",
    "em": "state-wise employer deduction",
-   "sub": "Levied by states, and in Tamil Nadu by each local body, on salaries, professions and trades, up to Rs 2,500 a person a year under Article 276 of the Constitution. The employer deducts it from salary and pays it over. Tamil Nadu figures are the Greater Chennai Corporation half-yearly slabs from October 2024. Professional tax paid is deducted from salary income only under the old regime (earlier Sec 16(iii))."
+   "sub": "Levied by states, and in Tamil Nadu by each local body, on salaries, professions and trades, up to Rs 2,500 a person a year under Article 276 of the Constitution. The employer deducts it from salary and pays it over. Tamil Nadu figures are the Greater Chennai Corporation half-yearly slabs from October 2024. Professional tax paid is deducted from salary income only under the old regime: from tax year 2026-27 under Sec 19(1), Table serial number 1, of the Income-tax Act 2025 (earlier Sec 16(iii))."
   },
   {
    "key": "bonus",
@@ -1054,8 +1054,8 @@
    "cat": "indirect",
    "catLabel": "GST",
    "title": "GSTR-9 / 9C · Annual Return",
-   "em": "Rs 2cr threshold · self-certified 9C ≥ Rs 5cr",
-   "sub": "GSTR-9 is the annual GST return. Mandatory for regular taxpayers with aggregate turnover &gt; Rs 2 crore, optional otherwise. GSTR-9C (reconciliation statement) self-certified by the taxpayer if turnover &gt; Rs 5 crore (post FY 2020-21 amendment — earlier needed a CA certificate). Due date typically 31-Dec following the FY."
+   "em": "exempt up to Rs 2cr from FY 2024-25 · self-certified 9C above Rs 5cr",
+   "sub": "GSTR-9 is the annual GST return under Sec 44 of the CGST Act, due by 31 December after the financial year. From FY 2024-25 a registered person whose aggregate turnover for the year is up to Rs 2 crore is exempt from filing it, by notification under the first proviso to Sec 44(1). Above Rs 5 crore, the self-certified reconciliation statement GSTR-9C is filed with it (Rule 80(3)); a CA certificate is no longer needed. Late fee under Sec 47(2) for FY 2022-23 onwards is Rs 25 a day up to Rs 5 crore and Rs 50 a day up to Rs 20 crore, capped at 0.02% of turnover in the State, and Rs 100 a day capped at 0.25% above Rs 20 crore, under each of the CGST and SGST Acts."
   },
   {
    "key": "gstrlf",
@@ -1162,8 +1162,8 @@
    "cat": "tds",
    "catLabel": "TDS / TCS",
    "title": "Sec 192 · Monthly Salary TDS",
-   "em": "Average-rate basis · Form 12BB",
-   "sub": "Employer deducts monthly TDS at the average rate of income-tax for the FY. The new regime is the default; an individual without business or professional income chooses the old regime in the return itself for the year (Form 10-IEA was the separate option under the earlier law only for those with business or professional income). Investment proofs (Form 12BB) lower estimated tax mid-year. Use this to compute the remaining-month TDS after earlier deductions."
+   "em": "Average-rate basis · Sec 392 and Form 124 from tax year 2026-27",
+   "sub": "Employer deducts monthly TDS at the average rate of income-tax for the year. From tax year 2026-27 this is Sec 392 of the Income-tax Act 2025 (earlier Sec 192), and the employee's claims and proofs go in Form 124 (earlier Form 12BB). The new regime is the default; an individual without business or professional income chooses the old regime in the return itself for the year (Form 10-IEA was the separate option under the earlier law only for those with business or professional income). Proofs given mid-year lower the estimated tax. Use this to compute the remaining-month TDS after earlier deductions."
   },
   {
    "key": "sec192a",
@@ -1189,8 +1189,8 @@
    "cat": "tds",
    "catLabel": "TDS / TCS",
    "title": "Sec 194LA · Compulsory Acquisition",
-   "em": "10% on compensation &gt; Rs 2.5L",
-   "sub": "Government / local authority deducts 10% TDS on compensation or enhanced compensation paid for compulsory acquisition of immovable property (other than rural agricultural land). Threshold Rs 2,50,000 per transaction. Awards under RFCTLAA 2013 are fully exempt under Sec 96 of that Act and Sec 10(37) for individuals."
+   "em": "10% on compensation &gt; Rs 5L · Sec 393(1) from tax year 2026-27",
+   "sub": "The person paying compensation or enhanced compensation, or consideration or enhanced consideration, for the compulsory acquisition of immovable property other than agricultural land deducts 10% TDS where the amount paid or credited in the tax year exceeds Rs 5,00,000 (earlier Rs 2,50,000). From tax year 2026-27 this is Sec 393(1), Table serial number 3(iii), of the Income-tax Act 2025 (earlier Sec 194LA). No tax is deducted on an award or agreement exempt under Sec 96 of the RFCTLAA 2013 (Sec 393(4), Table serial number 3)."
   },
   {
    "key": "sec194m",
@@ -1198,8 +1198,8 @@
    "cat": "tds",
    "catLabel": "TDS / TCS",
    "title": "Sec 194M · Personal Payments TDS",
-   "em": "2% over Rs 50L · indiv/HUF · no TAN",
-   "sub": "Inserted by FA 2019. Individual / HUF who is NOT subject to tax audit deducts 2% TDS on personal contractor / commission / professional payments exceeding Rs 50,00,000 to one person in a FY. Filed via Form 26QD; no TAN required. Certificate Form 16D within 15 days of the Form 26QD due date."
+   "em": "2% over Rs 50L · individual or HUF · no TAN · Sec 393(1) from tax year 2026-27",
+   "sub": "An individual or HUF who is not required to deduct tax under the contractor, professional fees or commission entries deducts 2% TDS on payments for contract work, professional fees, commission or brokerage to a resident where the total paid or credited to that person in the tax year exceeds Rs 50,00,000. From tax year 2026-27 this is Sec 393(1), Table serial number 6(ii), of the Income-tax Act 2025 (earlier Sec 194M). The tax is paid with challan-cum-statement Form 141 (earlier Form 26QD) using PAN, without a TAN, and the certificate is Form 132 (earlier Form 16D)."
   },
   {
    "key": "sec194o",
@@ -1243,8 +1243,8 @@
    "cat": "tds",
    "catLabel": "TDS / TCS",
    "title": "Sec 194LBC · Securitization Trust",
-   "em": "25% indiv · 30% co. · treaty NR",
-   "sub": "Securitization trust (SPV under SEBI Securitised Debt Instruments Regulations) deducts TDS on income paid to investors. 25% if recipient is resident individual / HUF, 30% if resident company / firm, treaty rate (with TRC + Form 10F) for NR. Income passes through with original character; investor pays final tax in own slab."
+   "em": "10% resident · 30% / 35% non-resident · Sec 393 from tax year 2026-27",
+   "sub": "A securitisation trust deducts TDS on income paid or credited to its investors. A resident investor suffers 10% whatever its status, with no threshold, under Sec 393(1), Table serial number 4(iv), of the Income-tax Act 2025 (earlier Sec 194LBC, whose 25% and 30% rates no longer apply). A non-resident investor suffers tax at the rates in force under Sec 393(2), Table serial number 9: 30% for a non-company and 35% for a foreign company, plus surcharge and cess, or the lower treaty rate with a tax residency certificate. The income keeps its character in the hands of the investor, who pays the final tax."
   },
   {
    "key": "form16",

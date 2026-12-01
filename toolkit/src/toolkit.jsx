@@ -712,7 +712,7 @@
     };
     const calcIncomeTax = (opts) => {
       const { grossIncome, regime, section80C = 0, section80D = 0, hra = 0, homeLoan = 0, nps = 0, otherDeductions = 0,
-              age = "under60", section80TTB = 0, nps80CCD2 = 0, isPensioner = false, employerType = "private", noStdDeduction = false } = opts;
+              age = "under60", section80TTB = 0, nps80CCD2 = 0, isPensioner = false, employerType = "private", noStdDeduction = false, basicDA } = opts;
       // Year rules (assets/tax-rules.json): slabs, Sec 16(ia) standard deduction, Sec 57(iia)
       // family pension, Sec 80CCD(2), Sec 87A, surcharge and cess for the selected year.
       const R = rulesFor(opts.yearKey);
@@ -723,9 +723,12 @@
         stdDed = regime === "new" ? fp.new : Math.min(fp.old, Math.floor(grossIncome / 3));
       }
       if (noStdDeduction) stdDed = 0;   // business or professional income: no salary standard deduction
-      // Employer NPS 80CCD(2) — 14% govt / 10% private of Basic+DA — FA2025 Sec 80CCD(2) (new regime now 14% for all employees)
+      // Employer NPS, Sec 124(1) and (2) (earlier 80CCD(2)): 14% (Government employer) or 10% (other employer) of salary,
+      // 14% for every employee under the new regime. Salary here is basic pay plus DA where the terms of employment so
+      // provide, excluding other allowances and perquisites (Sec 124(13)(b)), so the cap is worked on basicDA when given.
       const npsCap = regime === "new" ? (R ? R.employerNps80CCD2.new : 0.14) : (employerType === "govt" ? 0.14 : 0.10);
-      const nps80CCD2Exempt = clampNum(nps80CCD2, 0, grossIncome * npsCap);
+      const npsSalary = basicDA === undefined || basicDA === null || basicDA === "" ? grossIncome : Math.max(0, Number(basicDA) || 0);
+      const nps80CCD2Exempt = clampNum(nps80CCD2, 0, npsSalary * npsCap);
       let taxableIncome;
       if (regime === "new") {
         taxableIncome = Math.max(0, grossIncome - stdDed - nps80CCD2Exempt);
@@ -771,11 +774,12 @@
       const [nps, setNps] = useToolState("it.nps", 0);
       const [other, setOther] = useToolState("it.other", 0);
       const [nps80CCD2, setNps80CCD2] = useToolState("it.nps2", 0);
+      const [basicDA, setBasicDA] = useToolState("it.basicda", 750000);
       const [isPensioner, setIsPensioner] = useToolState("it.pensioner", false);
       const [view, setView] = useToolState("it.view", "annual");
-      const args = { grossIncome: gross, section80C: sec80C, section80D: sec80D, hra, homeLoan, nps, otherDeductions: other, age, nps80CCD2, isPensioner };
-      const newReg = useMemo(()=>calcIncomeTax({...args, regime:"new"}),[gross,sec80C,sec80D,hra,homeLoan,nps,other,age,nps80CCD2,isPensioner]);
-      const oldReg = useMemo(()=>calcIncomeTax({...args, regime:"old"}),[gross,sec80C,sec80D,hra,homeLoan,nps,other,age,nps80CCD2,isPensioner]);
+      const args = { grossIncome: gross, section80C: sec80C, section80D: sec80D, hra, homeLoan, nps, otherDeductions: other, age, nps80CCD2, basicDA, isPensioner };
+      const newReg = useMemo(()=>calcIncomeTax({...args, regime:"new"}),[gross,sec80C,sec80D,hra,homeLoan,nps,other,age,nps80CCD2,basicDA,isPensioner]);
+      const oldReg = useMemo(()=>calcIncomeTax({...args, regime:"old"}),[gross,sec80C,sec80D,hra,homeLoan,nps,other,age,nps80CCD2,basicDA,isPensioner]);
       const active = regime === "new" ? newReg : oldReg;
       const better = newReg.totalTax <= oldReg.totalTax ? "new" : "old";
       const savings = Math.abs(newReg.totalTax - oldReg.totalTax);
@@ -816,10 +820,11 @@
                   <NumInput label="Other VI-A" value={other} setValue={setOther}/>
                 </div>
               </>)}
-              <NumInput label={`Employer NPS 80CCD(2)  ${regime==="new"?"(≤14% of Basic+DA)":"(≤10% private / 14% govt)"}`} value={nps80CCD2} setValue={setNps80CCD2} hint="Deductible over & above ₹1.5L / ₹50k limits · FA2025 Sec 80CCD(2)"/>
+              <NumInput label={`Employer NPS, ${y.kind === "TY" ? "Sec 124(1) (earlier 80CCD(2))" : "Sec 80CCD(2)"}  ${regime==="new"?"(≤14% of Basic+DA)":"(≤10% of Basic+DA; 14% for a Government employer)"}`} value={nps80CCD2} setValue={setNps80CCD2} hint="Deductible over and above the ₹1.5L and ₹50k limits"/>
+              {nps80CCD2 > 0 && <NumInput label="Annual basic pay plus DA (for the employer NPS limit)" value={basicDA} setValue={setBasicDA} hint="Include DA only where the terms of employment count it; other allowances and perquisites are left out"/>}
               <div className="field"><label style={{display:"flex",alignItems:"center",gap:"10px",cursor:"pointer"}}><input type="checkbox" checked={isPensioner} onChange={e=>setIsPensioner(e.target.checked)}/> I receive family pension (limits std. deduction)</label></div>
               {regime === "new" && (
-                <div className="verdict"><div className="ic">◆</div><div>New regime: flat <b>₹75,000 standard deduction</b>. Most chapter VI-A deductions are <em>not</em> allowed. Employer NPS 80CCD(2) up to 14% of salary remains. <b>Default regime under the {y.fa}</b>.</div></div>
+                <div className="verdict"><div className="ic">◆</div><div>New regime: flat <b>₹75,000 standard deduction</b>. Most chapter VI-A deductions are <em>not</em> allowed. Employer NPS ({y.kind === "TY" ? "Sec 124, earlier 80CCD(2)" : "Sec 80CCD(2)"}) up to 14% of basic pay plus DA remains. <b>Default regime under the {y.fa}</b>.</div></div>
               )}
             </div>
             <div>
@@ -2025,8 +2030,10 @@
         const hraExempt = Math.max(0, Math.min(hraAnn, Math.max(0,annualRent-0.10*basicAnn), (effectiveMetro?0.50:0.40)*basicAnn));
         const grossOld = basicAnn+(hraAnn-hraExempt)+special;
         const grossNew = basicAnn+hraAnn+special;
-        const newTax = calcIncomeTax({grossIncome:grossNew,regime:"new",nps80CCD2:npsEmp});
-        const oldTax = calcIncomeTax({grossIncome:grossOld,regime:"old",section80C:Math.min(150000,employeePF),section80D:25000,hra:0,homeLoan:0,nps:Math.min(50000,npsEmp),otherDeductions:0});
+        // The employer NPS contribution is part of salary for tax and is then deducted under Sec 124(1) (earlier 80CCD(2)),
+        // within 14% (new regime) or 10% (old regime) of basic pay; it is not the employee's own Sec 124(3) (earlier 80CCD(1B)) claim.
+        const newTax = calcIncomeTax({grossIncome:grossNew+npsEmp,regime:"new",nps80CCD2:npsEmp,basicDA:basicAnn});
+        const oldTax = calcIncomeTax({grossIncome:grossOld+npsEmp,regime:"old",section80C:Math.min(150000,employeePF),section80D:25000,hra:0,homeLoan:0,nps:0,nps80CCD2:npsEmp,basicDA:basicAnn,otherDeductions:0});
         const takeHomeNew = grossNew - newTax.totalTax - employeePF - ptAnn;
         const takeHomeOld = grossOld - oldTax.totalTax - employeePF - ptAnn;
         return { basicAnn,hraAnn,employerPF,employeePF,grat,npsEmp,special,hraExempt,grossOld,grossNew,newTax:newTax.totalTax,oldTax:oldTax.totalTax,takeHomeNew,takeHomeOld,ptAnn };
@@ -2062,7 +2069,7 @@
                   {PT_STATES.map(s=><option key={s.k} value={s.k}>{s.label} — ₹{fmt(s.annual)}/yr</option>)}
                 </select>
               </div>
-              <label style={{display:"flex",alignItems:"center",gap:"10px",fontSize:"13px"}}><input type="checkbox" checked={inclNPS} onChange={e=>setInclNPS(e.target.checked)}/>Include Employer NPS 10% of basic (80CCD(2))</label>
+              <label style={{display:"flex",alignItems:"center",gap:"10px",fontSize:"13px"}}><input type="checkbox" checked={inclNPS} onChange={e=>setInclNPS(e.target.checked)}/>Include Employer NPS 10% of basic (Sec 124(1), earlier 80CCD(2))</label>
             </div>
             <div>
               <div className="result">
@@ -5371,35 +5378,38 @@
     };
 
     // E-way Bill — Rule 138 CGST: required for goods movement above threshold.
+    // E-way bill: Rule 138 of the CGST Rules. Required where the consignment value (including tax, excluding exempt supplies
+    // on the same invoice) exceeds ₹50,000; for inter-State movement to a job worker, and inter-State movement of handicraft
+    // goods by an exempt person, whatever the value. Validity (Rule 138(10)): 1 day per 200 km, or per 20 km for
+    // over-dimensional cargo or multimodal shipment involving a ship. Penalty on detention: Sec 129(1), as amended from
+    // 1 January 2022.
     const EwayBillTool = () => {
       const [invoiceValue, setInvoiceValue] = useToolState("ewb.value", 60000);
       const [intraState, setIntraState] = useToolState("ewb.intra", true);
       const [movementType, setMovementType] = useToolState("ewb.move", "supply");
       const [distance, setDistance] = useToolState("ewb.dist", 150);
       const [hsnCategory, setHsnCategory] = useToolState("ewb.hsn", "general");
-      const [stateLimit, setStateLimit] = useToolState("ewb.stLimit", 100000);
+      const [stateLimit, setStateLimit] = useToolState("ewb.limit", 50000);
+      const [cargo, setCargo] = useToolState("ewb.cargo", "normal");
 
       const result = useMemo(() => {
-        const baseThreshold = 50000;
-        // Intra-state thresholds vary by state — most states ₹50K; MH, TN, WB, MP, KA = ₹1L for some
-        const applicable = intraState ? Math.max(baseThreshold, stateLimit) : baseThreshold;
-        // Specific exemptions for low-value HSN categories
+        const applicable = intraState ? Math.max(0, stateLimit) : 50000;
         let exempt = false; let exemptReason = "";
-        if (hsnCategory === "unrelated-goods") { exempt = false; }
-        else if (hsnCategory === "exempted") { exempt = true; exemptReason = "Exempted goods listed in Annexure to Notif 27/2017 — no EWB."; }
-        else if (hsnCategory === "personal-use") { exempt = true; exemptReason = "Used personal/household effects — no EWB."; }
-        const required = !exempt && invoiceValue > applicable;
-        // Validity: 1 day per 200 km
-        const validityDays = Math.max(1, Math.ceil(distance / 200));
-        return { applicable, required, exempt, exemptReason, validityDays };
-      }, [invoiceValue, intraState, movementType, distance, hsnCategory, stateLimit]);
+        if (hsnCategory === "exempted") { exempt = true; exemptReason = "Goods listed in the Annexure to Rule 138(14), such as used personal and household effects: no e-way bill is needed."; }
+        else if (hsnCategory === "personal-use") { exempt = true; exemptReason = "Used personal and household effects are listed in the Annexure to Rule 138(14): no e-way bill is needed."; }
+        const anyValue = !intraState && movementType === "job-work";
+        const required = !exempt && (anyValue || invoiceValue > applicable);
+        const perDay = cargo === "odc" ? 20 : 200;
+        const validityDays = Math.max(1, Math.ceil(Math.max(0, distance) / perDay));
+        return { applicable, required, exempt, exemptReason, anyValue, perDay, validityDays };
+      }, [invoiceValue, intraState, movementType, distance, hsnCategory, stateLimit, cargo]);
 
       return (
         <div className="panel">
-          <PanelHead title="E-way Bill" em="— Rule 138 CGST requirement" sub="E-way Bill is mandatory for inter-state movement of goods &gt;₹50K and for intra-state movements above the state-notified threshold. Bill validity is 1 day per 200 km (1 day per 20 km for over-dimensional cargo). Generate via ewaybillgst.gov.in by transporter, supplier, or recipient." meta={`Rule 138<br/>CGST Rules`}/>
+          <PanelHead title="E-way Bill" em="— Rule 138 CGST requirement" sub="An e-way bill is needed under Rule 138 of the CGST Rules when goods of consignment value above ₹50,000 move, counting the tax charged but not exempt supplies on the same invoice. Goods sent to a job worker in another State, and handicraft goods moved to another State by a person exempt from registration, need one whatever the value. Validity is 1 day for every 200 km or part of it, or every 20 km for over-dimensional cargo and multimodal shipment involving a ship, each day ending at midnight of the following day. Generate it on ewaybillgst.gov.in as supplier, recipient or transporter." meta={`Rule 138 · Rule 138(10)<br/>CGST Rules · Sec 129 penalty`}/>
           <div className="grid-2col">
             <div>
-              <NumInput label="Consignment / invoice value (incl. GST)" value={invoiceValue} setValue={setInvoiceValue}/>
+              <NumInput label="Consignment value (including GST)" value={invoiceValue} setValue={setInvoiceValue}/>
               <div className="field">
                 <label>Movement</label>
                 <div className="seg-control">
@@ -5407,13 +5417,20 @@
                   <button className={!intraState?"active":""} onClick={()=>setIntraState(false)}>Inter-state</button>
                 </div>
               </div>
-              {intraState && <NumInput label="Your state's EWB threshold" value={stateLimit} setValue={setStateLimit} hint="MH/TN/WB/KA: ₹1L; most others: ₹50K"/>}
+              {intraState && <NumInput label="Value limit for movement within the State" value={stateLimit} setValue={setStateLimit} hint="Rule 138(1) uses ₹50,000; change it only where your State's own GST rules provide a different figure"/>}
               <NumInput label="Distance (km, approx)" value={distance} setValue={setDistance} suffix="km"/>
+              <div className="field">
+                <label>Cargo</label>
+                <div className="seg-control">
+                  <button className={cargo==="normal"?"active":""} onClick={()=>setCargo("normal")}>Normal · 200 km a day</button>
+                  <button className={cargo==="odc"?"active":""} onClick={()=>setCargo("odc")}>Over-dimensional or ship · 20 km a day</button>
+                </div>
+              </div>
               <div className="field">
                 <label>Movement type</label>
                 <select value={movementType} onChange={e=>setMovementType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="supply">Outward supply (sale)</option>
-                  <option value="job-work">Job-work transfer</option>
+                  <option value="job-work">Sent to a job worker</option>
                   <option value="branch-transfer">Stock / branch transfer (own GSTIN)</option>
                   <option value="return">Sales return</option>
                   <option value="import">Imported goods to warehouse</option>
@@ -5423,8 +5440,8 @@
                 <label>Goods category</label>
                 <select value={hsnCategory} onChange={e=>setHsnCategory(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="general">General taxable goods</option>
-                  <option value="exempted">Exempted goods (Notif 27/2017 annexure)</option>
-                  <option value="personal-use">Personal / household use (own move)</option>
+                  <option value="exempted">Goods listed in the Annexure to Rule 138(14)</option>
+                  <option value="personal-use">Used personal and household effects</option>
                 </select>
               </div>
             </div>
@@ -5435,20 +5452,21 @@
                 </div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)",lineHeight:1.55}}>
                   {result.exempt ? result.exemptReason :
-                   result.required ? `Value ₹${fmt(invoiceValue)} exceeds applicable threshold ₹${fmt(result.applicable)}. Generate before goods leave premises.` :
-                   `Value ₹${fmt(invoiceValue)} below threshold ₹${fmt(result.applicable)}.`}
+                   result.anyValue ? "Goods sent to a job worker in another State need an e-way bill whatever the value; the principal or a registered job worker generates it." :
+                   result.required ? `Value ₹${fmt(invoiceValue)} exceeds the limit of ₹${fmt(result.applicable)}. Generate it before the goods move.` :
+                   `Value ₹${fmt(invoiceValue)} is not above the limit of ₹${fmt(result.applicable)}.`}
                 </div>
               </div>
               {result.required && (
                 <div style={{padding:"14px",borderRadius:"10px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                   <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.12em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"6px"}}>◆ Validity</div>
                   <div style={{fontSize:"15px",fontWeight:700,color:"#fff"}}>{result.validityDays} day{result.validityDays>1?"s":""}</div>
-                  <div style={{fontSize:"11.5px",color:"var(--fg-dim)",marginTop:"3px"}}>1 day per 200 km (Distance: {distance} km). Extend before expiry via Part-B update.</div>
+                  <div style={{fontSize:"11.5px",color:"var(--fg-dim)",marginTop:"3px"}}>1 day for every {result.perDay} km or part of it ({distance} km). Each day ends at midnight of the following day.</div>
                 </div>
               )}
-              <div className="verdict ok"><div className="ic">✓</div><div><b>Generate before despatch</b> — vehicle without EWB &gt;5km from origin is liable to detention u/s Sec 129 + penalty: tax × 100% (own goods) or 50% of invoice value (third-party transport). Plus 25% of tax for late generation.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Part-A vs Part-B:</b> Part-A = invoice details (you fill). Part-B = vehicle number (transporter fills). EWB is valid only when both parts are complete.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>API integration:</b> tally / busy / zoho all generate EWB via NIC API. For high-volume, register for bulk-upload tool on ewaybillgst.gov.in to avoid 50/day cap.</div></div>
+              <div className="verdict ok"><div className="ic">✓</div><div><b>Generate before the goods move.</b> Goods moved without the documents required can be detained under Sec 129. Release needs a penalty of 200% of the tax where the owner comes forward, or the higher of 50% of the value and 200% of the tax where the owner does not. For exempted goods it is 2% (or 5%) of the value, up to ₹25,000.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Part A and Part B:</b> Part A carries the invoice details and Part B the vehicle details. Part B need not be filled where goods move up to 50 km within the State from the place of business of the consignor to the place of business of the transporter for onward movement.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Software:</b> accounting packages can generate e-way bills through the API of the e-way bill portal, and the portal also accepts bulk uploads for high volumes.</div></div>
             </div>
           </div>
         </div>
@@ -7481,7 +7499,7 @@
 
       return (
         <div className="panel">
-          <PanelHead title="Professional Tax" em="— state-wise employer deduction" sub="Levied by states, and in Tamil Nadu by each local body, on salaries, professions and trades, up to ₹2,500 a person a year under Article 276 of the Constitution. The employer deducts it from salary and pays it over. Tamil Nadu figures are the Greater Chennai Corporation half-yearly slabs from October 2024. Professional tax paid is deducted from salary income only under the old regime (earlier Sec 16(iii))." meta={`FY ${currentFY()}<br/>Article 276 · earlier Sec 16(iii)`}/>
+          <PanelHead title="Professional Tax" em="— state-wise employer deduction" sub="Levied by states, and in Tamil Nadu by each local body, on salaries, professions and trades, up to ₹2,500 a person a year under Article 276 of the Constitution. The employer deducts it from salary and pays it over. Tamil Nadu figures are the Greater Chennai Corporation half-yearly slabs from October 2024. Professional tax paid is deducted from salary income only under the old regime: from tax year 2026-27 under Sec 19(1), Table serial number 1, of the Income-tax Act 2025 (earlier Sec 16(iii))." meta={`FY ${currentFY()}<br/>Article 276 · Sec 19(1) Sl 1 (earlier 16(iii))`}/>
           <div className="grid-2col">
             <div>
               <div className="field">
@@ -7512,7 +7530,7 @@
                   : <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Monthly deduction</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.monthly)}</b></div>}
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"10px",display:"flex",justifyContent:"space-between",fontSize:"16px"}}><span style={{fontWeight:700}}>Annual liability</span><b style={{fontFamily:"var(--mono)",color:"var(--gold,#FFB400)"}}>₹{fmt(result.annual)}</b></div>
               </div>
-              <div className="verdict"><div className="ic">i</div><div><b>Constitutional cap ₹2,500/year</b> (Article 276). Under the old regime, professional tax paid is deducted from salary income (earlier Sec 16(iii)) and shown on Form 16; the new regime, which is the default, does not allow it.</div></div>
+              <div className="verdict"><div className="ic">i</div><div><b>Constitutional cap ₹2,500/year</b> (Article 276). Under the old regime, professional tax paid is deducted from salary income (Sec 19(1) Table serial number 1, earlier Sec 16(iii)) and shown on Form 16; the new regime, which is the default, does not allow it.</div></div>
               <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Payment:</b> the employer enrols, deducts and pays the tax to the state department or, in Tamil Nadu, to the local body (in Chennai, the Greater Chennai Corporation, by 30 September and 31 March). Late payment attracts interest and penalty. Self-employed professionals and traders are assessed separately.</div></div>
               <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>States without professional tax</b> in this list: Delhi, Uttar Pradesh, Haryana and Rajasthan. Rates change by state notification; check the current rate with the state or local body before paying.</div></div>
             </div>
@@ -7775,14 +7793,14 @@
     // and surfaces the savings vs the worst-case scenario.
     const ScenarioCompareTool = () => {
       const [scenarios, setScenarios] = useToolState("sc.scenarios", [
-        { name: "Current — New regime", gross: 1800000, regime: "new", sec80C: 0, sec80D: 0, hra: 0, homeLoan: 0, nps: 0, nps80CCD2: 0, age: "under60" },
-        { name: "What if — Old regime", gross: 1800000, regime: "old", sec80C: 150000, sec80D: 25000, hra: 240000, homeLoan: 200000, nps: 50000, nps80CCD2: 180000, age: "under60" },
-        { name: "Aggressive savings", gross: 1800000, regime: "old", sec80C: 150000, sec80D: 50000, hra: 360000, homeLoan: 200000, nps: 50000, nps80CCD2: 252000, age: "under60" },
+        { name: "Current — New regime", gross: 1800000, regime: "new", sec80C: 0, sec80D: 0, hra: 0, homeLoan: 0, nps: 0, nps80CCD2: 0, basicDA: 900000, age: "under60" },
+        { name: "What if — Old regime", gross: 1800000, regime: "old", sec80C: 150000, sec80D: 25000, hra: 240000, homeLoan: 200000, nps: 50000, nps80CCD2: 90000, basicDA: 900000, age: "under60" },
+        { name: "Aggressive savings", gross: 1800000, regime: "old", sec80C: 150000, sec80D: 50000, hra: 360000, homeLoan: 200000, nps: 50000, nps80CCD2: 90000, basicDA: 900000, age: "under60" },
       ]);
       const updateScenario = (i, k, v) => setScenarios(scenarios.map((s, j) => j === i ? { ...s, [k]: v } : s));
       const addScenario = () => {
         if (scenarios.length >= 4) return toast("Max 4 scenarios");
-        setScenarios([...scenarios, { name: `Scenario ${scenarios.length+1}`, gross: 1500000, regime: "new", sec80C: 0, sec80D: 0, hra: 0, homeLoan: 0, nps: 0, nps80CCD2: 0, age: "under60" }]);
+        setScenarios([...scenarios, { name: `Scenario ${scenarios.length+1}`, gross: 1500000, regime: "new", sec80C: 0, sec80D: 0, hra: 0, homeLoan: 0, nps: 0, nps80CCD2: 0, basicDA: 750000, age: "under60" }]);
       };
       const removeScenario = (i) => {
         if (scenarios.length <= 2) return toast("Need at least 2 scenarios");
@@ -7792,7 +7810,7 @@
       const results = useMemo(() => scenarios.map(s => {
         const calc = calcIncomeTax({
           grossIncome: s.gross, regime: s.regime, section80C: s.sec80C, section80D: s.sec80D,
-          hra: s.hra, homeLoan: s.homeLoan, nps: s.nps, nps80CCD2: s.nps80CCD2,
+          hra: s.hra, homeLoan: s.homeLoan, nps: s.nps, nps80CCD2: s.nps80CCD2, basicDA: s.basicDA ?? s.gross * 0.5,
           age: s.age, otherDeductions: 0, isPensioner: false,
         });
         return { ...s, ...calc };
@@ -7836,6 +7854,7 @@
                     </>
                   )}
                   <NumInput label="Employer NPS" value={s.nps80CCD2} setValue={v=>updateScenario(i,"nps80CCD2",v)}/>
+                  {s.nps80CCD2 > 0 && <NumInput label="Basic pay plus DA (employer NPS limit)" value={s.basicDA ?? s.gross * 0.5} setValue={v=>updateScenario(i,"basicDA",v)} hint="Limit: 10% of this under the old regime, 14% under the new"/>}
 
                   <div style={{marginTop:"14px",padding:"12px",background:"oklch(0.18 0.02 250 / 0.6)",borderRadius:"10px",border:`1px solid ${isWinner?"var(--gold,#FFB400)":"var(--line-soft)"}`}}>
                     <div style={{fontSize:"10px",color:"var(--fg-soft)",letterSpacing:"0.1em",textTransform:"uppercase",fontWeight:700,marginBottom:"4px"}}>Total tax payable</div>
@@ -7952,7 +7971,7 @@
                 <div style={{display:"flex",justifyContent:"space-between",fontSize:"13px",marginTop:"4px"}}><span style={{color:"var(--fg-dim)"}}>Tax saved @ {taxSlab}%</span><b style={{color:"var(--gold,#FFB400)"}}>₹{fmt(Math.round(result.annualTaxSaving))}</b></div>
               </div>
               <div className="verdict"><div className="ic">i</div><div><b>Withdrawal at 60:</b> 60% lump-sum is fully tax-free under Sec 10(12A). Remaining 40% must buy a PFRDA-approved annuity; annuity income taxable under "Other Sources" each year received.</div></div>
-              {regime==="new" && <div className="verdict" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>New regime:</b> Sec 80CCD(1) and Sec 80CCD(1B) deductions are <em>not</em> allowed. Only employer Sec 80CCD(2) up to 14% of salary remains (FA 2025).</div></div>}
+              {regime==="new" && <div className="verdict" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>New regime:</b> Sec 80CCD(1) and Sec 80CCD(1B) deductions are <em>not</em> allowed. Only the employer contribution under Sec 80CCD(2), now Sec 124(1) and (2), up to 14% of basic pay plus DA remains.</div></div>}
             </div>
           </div>
         </div>
@@ -10941,6 +10960,7 @@
       const [homeLoan, setHomeLoan] = useToolState("s192.home", 0);
       const [nps, setNps] = useToolState("s192.nps", 50000);
       const [nps80CCD2, setNps80CCD2] = useToolState("s192.nps2", 0);
+      const [basicDA, setBasicDA] = useToolState("s192.basicda", 900000);
       const [regime, setRegime] = useToolState("s192.regime", "new");
       const [age, setAge] = useToolState("s192.age", "under60");
       const [monthsRemaining, setMonthsRemaining] = useToolState("s192.rem", 12);
@@ -10949,16 +10969,16 @@
       const isTY = y.kind === "TY";
 
       const result = useMemo(() => {
-        const r = calcIncomeTax({ grossIncome: grossSalary, regime, age, section80C, section80D, hra: hraExempt, homeLoan, nps, nps80CCD2, otherDeductions: 0, isPensioner: false, yearKey: y.key });
+        const r = calcIncomeTax({ grossIncome: grossSalary, regime, age, section80C, section80D, hra: hraExempt, homeLoan, nps, nps80CCD2, basicDA, otherDeductions: 0, isPensioner: false, yearKey: y.key });
         const annualTax = r.totalTax;
         const stillToDeduct = Math.max(0, annualTax - tdsTillDate);
         const monthlyTDS = monthsRemaining > 0 ? Math.round(stillToDeduct / monthsRemaining) : 0;
         return { annualTax, stillToDeduct, monthlyTDS, taxableIncome: r.taxableIncome, effRate: r.effRate };
-      }, [grossSalary, hraExempt, section80C, section80D, homeLoan, nps, nps80CCD2, regime, age, monthsRemaining, tdsTillDate, y.key]);
+      }, [grossSalary, hraExempt, section80C, section80D, homeLoan, nps, nps80CCD2, basicDA, regime, age, monthsRemaining, tdsTillDate, y.key]);
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 192 · Monthly Salary TDS" em="— Average-rate basis · Form 12BB" sub="Employer deducts monthly TDS at the average rate of income-tax for the FY. The new regime is the default; an individual without business or professional income chooses the old regime in the return itself for the year (Form 10-IEA was the separate option under the earlier law only for those with business or professional income). Investment proofs (Form 12BB) lower estimated tax mid-year. Use this to compute the remaining-month TDS after earlier deductions." meta={isTY ? `${y.label}<br/>Sec 392 (earlier 192) · average rate` : `${y.label}<br/>Sec 192 · average rate · Form 12BB`}/>
+          <PanelHead title="Sec 192 · Monthly Salary TDS" em="— Average-rate basis · Sec 392 and Form 124 from tax year 2026-27" sub="Employer deducts monthly TDS at the average rate of income-tax for the year. From tax year 2026-27 this is Sec 392 of the Income-tax Act 2025 (earlier Sec 192), and the employee's claims and proofs go in Form 124 (earlier Form 12BB). The new regime is the default; an individual without business or professional income chooses the old regime in the return itself for the year (Form 10-IEA was the separate option under the earlier law only for those with business or professional income). Proofs given mid-year lower the estimated tax. Use this to compute the remaining-month TDS after earlier deductions." meta={isTY ? `${y.label}<br/>Sec 392 (earlier 192) · average rate · Form 124` : `${y.label}<br/>Sec 192 · average rate · Form 12BB`}/>
           <div className="grid-2col">
             <div>
               <NumInput label="Annual gross salary" value={grossSalary} setValue={setGrossSalary}/>
@@ -10977,12 +10997,13 @@
                   <button className={age==="super"?"active":""} onClick={()=>setAge("super")}>80+</button>
                 </div>
               </div>
-              {regime==="old" && <NumInput label="HRA exemption (per Sec 10(13A))" value={hraExempt} setValue={setHraExempt}/>}
-              {regime==="old" && <NumInput label="Sec 80C deduction" value={section80C} setValue={setSection80C} max={150000}/>}
-              {regime==="old" && <NumInput label="Sec 80D health insurance" value={section80D} setValue={setSection80D} max={100000}/>}
-              {regime==="old" && <NumInput label="Sec 80CCD(1B) NPS extra ₹50K" value={nps} setValue={setNps} max={50000}/>}
-              {regime==="old" && <NumInput label="Sec 24(b) home-loan interest" value={homeLoan} setValue={setHomeLoan} max={200000}/>}
-              <NumInput label="Employer Sec 80CCD(2) NPS" value={nps80CCD2} setValue={setNps80CCD2} hint="Allowed in new regime too (≤14%)"/>
+              {regime==="old" && <NumInput label={isTY ? "HRA exemption (Schedule III item 11, earlier Sec 10(13A))" : "HRA exemption (per Sec 10(13A))"} value={hraExempt} setValue={setHraExempt}/>}
+              {regime==="old" && <NumInput label={isTY ? "Investments deduction (earlier Sec 80C)" : "Sec 80C deduction"} value={section80C} setValue={setSection80C} max={150000}/>}
+              {regime==="old" && <NumInput label={isTY ? "Health insurance (earlier Sec 80D)" : "Sec 80D health insurance"} value={section80D} setValue={setSection80D} max={100000}/>}
+              {regime==="old" && <NumInput label={isTY ? "Own NPS extra ₹50K, Sec 124(3) (earlier 80CCD(1B))" : "Sec 80CCD(1B) NPS extra ₹50K"} value={nps} setValue={setNps} max={50000}/>}
+              {regime==="old" && <NumInput label={isTY ? "Home-loan interest (earlier Sec 24(b))" : "Sec 24(b) home-loan interest"} value={homeLoan} setValue={setHomeLoan} max={200000}/>}
+              <NumInput label={isTY ? "Employer NPS, Sec 124(1) (earlier 80CCD(2))" : "Employer Sec 80CCD(2) NPS"} value={nps80CCD2} setValue={setNps80CCD2} hint="Allowed in the new regime too, up to 14% of basic pay plus DA"/>
+              {nps80CCD2 > 0 && <NumInput label="Annual basic pay plus DA (for the employer NPS limit)" value={basicDA} setValue={setBasicDA} hint="10% of this under the old regime for a non-Government employer, 14% otherwise"/>}
               <NumInput label="TDS already deducted till date" value={tdsTillDate} setValue={setTdsTillDate}/>
               <NumInput label="Months remaining in FY" value={monthsRemaining} setValue={setMonthsRemaining} suffix="" max={12}/>
             </div>
@@ -10998,8 +11019,8 @@
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"6px",display:"flex",justifyContent:"space-between",fontSize:"14px"}}><span style={{fontWeight:700}}>Still to deduct</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.stillToDeduct)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Effective rate</span><b>{fmt2(result.effRate)}%</b></div>
               </div>
-              <div className="verdict"><div className="ic">i</div><div><b>Form 12BB</b> declarations (rent, LIC, PPF, home-loan, NPS, donations) can be submitted any time during the FY — recompute TDS for remaining months once filed. Final reconciliation is at March payroll.</div></div>
-              <div className="verdict warn" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>Default regime (FA 2023):</b> the new regime is the default for individuals. Old-regime deductions (Sec 80C, HRA) apply only if the old regime is chosen; an individual without business or professional income makes that choice in the return itself for the year. Form 10-IEA was the separate option under the earlier law only for those with business or professional income.</div></div>
+              <div className="verdict"><div className="ic">i</div><div><b>{isTY ? "Form 124 (earlier Form 12BB)" : "Form 12BB"}</b> declarations (rent, LIC, PPF, home-loan, NPS, donations) can be submitted any time during the year — recompute TDS for remaining months once filed. Final reconciliation is at March payroll.</div></div>
+              <div className="verdict warn" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>Default regime ({isTY ? "Sec 202, earlier Sec 115BAC" : "Sec 115BAC, from the Finance Act 2023"}):</b> the new regime is the default for individuals. Old-regime deductions (Sec 80C, HRA) apply only if the old regime is chosen; an individual without business or professional income makes that choice in the return itself for the year. Form 10-IEA was the separate option under the earlier law only for those with business or professional income.</div></div>
               <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Other income ({isTY ? "Sec 392(4), earlier 192(2B)" : "Sec 192(2B)"}):</b> the employee can give the employer details of other income, such as interest or rent, and of TDS or TCS on it, so the employer takes them into account. The only loss that can reduce salary TDS is a loss under the head house property, which the new regime does not allow against salary.</div></div>
             </div>
           </div>
@@ -11231,7 +11252,7 @@
                 {nonResident && <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>+ 4% health &amp; education cess</span><b>₹{fmt(result.cess)}</b></div>}
               </div>
               <div className="verdict warn"><div className="ic">⚠</div><div><b>Prizes in kind:</b> if the prize is a car, holiday, gold etc., the payer must ensure tax has been paid before releasing it. Otherwise the payer is treated as assessee-in-default for the TDS.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Online games (serial number 2, earlier Sec 194BA):</b> TDS is at the moment of withdrawal OR FY-end, whichever first — and the platform tracks user wallet on net basis. Deposits roll over; withdrawals net out prior winnings against deposits made.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Online games (serial number 2, earlier Sec 194BA):</b> tax is deducted on the net winnings comprised in each withdrawal and on the net winnings left in the user account at the end of the tax year. Net winnings are worked out in the manner prescribed in the rules, which also count the opening balance; this tool uses withdrawals less deposits as a simple estimate.</div></div>
               <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Flat 30% tax (Sec 194(1), earlier 115BB / 115BBJ):</b> the winner cannot use deductions or the basic exemption limit to shelter this. The return adds surcharge and 4% cess where they apply, less the TDS.</div></div>
             </div>
           </div>
@@ -11239,40 +11260,43 @@
       );
     };
 
-    // GSTR-9 / 9C — Annual return applicability, late fee, self-certification.
+    // GSTR-9 / 9C: annual return under Sec 44 of the CGST Act and Rule 80 of the CGST Rules. From FY 2024-25 a registered
+    // person with aggregate turnover up to ₹2 crore is exempt from the annual return (notification under the first proviso to Sec 44(1)).
+    // GSTR-9C, a self-certified reconciliation, applies above ₹5 crore (Rule 80(3)). Late fee under Sec 47(2): ₹100 a day,
+    // up to 0.25% of turnover in the State, under each of the CGST and SGST Acts; from FY 2022-23 reduced to ₹25 a day
+    // (aggregate turnover up to ₹5 crore) or ₹50 a day (₹5 to 20 crore), up to 0.02% of turnover in the State
+    // (Notification 7/2023-Central Tax).
     const GSTR9Tool = () => {
       const [aggregateTO, setAggregateTO] = useToolState("gstr9.to", 80000000);
+      const [stateTO, setStateTO] = useToolState("gstr9.stateto", 80000000);
       const [filingDate, setFilingDate] = useToolState("gstr9.date", "");
       const [dueDate, setDueDate] = useToolState("gstr9.due", "31-Dec-2026");
-      const [stateUTs, setStateUTs] = useToolState("gstr9.states", 1);
       const [taxpayerType, setTaxpayerType] = useToolState("gstr9.type", "regular");
 
       const result = useMemo(() => {
-        // GSTR-9 mandatory if turnover > ₹2 crore. Optional if ≤ ₹2 cr.
-        // GSTR-9C mandatory if turnover > ₹5 crore (self-certified post FY 2020-21)
-        const requires9 = aggregateTO > 20000000 || taxpayerType === "composition";
-        const requires9C = aggregateTO > 50000000;
         const isComposition = taxpayerType === "composition";
-        const formApplicable = isComposition ? "GSTR-9A (composition)" : (requires9 ? "GSTR-9 + " + (requires9C ? "GSTR-9C" : "—") : "Optional");
-        // Late fee: ₹50/day per Act (₹25 CGST + ₹25 SGST). Capped at 0.04% of turnover (0.02 CGST + 0.02 SGST). FA 2022 reduced fee.
-        // For TO ≤ ₹5cr: ₹50/day, cap 0.04% of TO; ₹5-20cr: ₹100/day cap 0.04%; > ₹20cr: ₹200/day cap 0.5% (in some configurations)
-        let dailyFee, cap;
-        if (aggregateTO <= 50000000) { dailyFee = 50; cap = aggregateTO * 0.0004; }
-        else if (aggregateTO <= 200000000) { dailyFee = 100; cap = aggregateTO * 0.0004; }
-        else { dailyFee = 200; cap = aggregateTO * 0.005; }
-        const parse = (s) => { try { const d = new Date(s); return isNaN(d) ? null : d; } catch { return null; } };
+        const requires9 = aggregateTO > 20000000;
+        const requires9C = !isComposition && aggregateTO > 50000000;
+        const formApplicable = !requires9 ? "Not required" : isComposition ? "GSTR-9A (composition)" : (requires9C ? "GSTR-9 + GSTR-9C" : "GSTR-9");
+        let dailyFee, capRate;
+        if (aggregateTO <= 50000000) { dailyFee = 25; capRate = 0.0002; }
+        else if (aggregateTO <= 200000000) { dailyFee = 50; capRate = 0.0002; }
+        else { dailyFee = 100; capRate = 0.0025; }
+        const cap = Math.max(0, stateTO) * capRate;
+        const parse = (v) => { const d = new Date(v); return isNaN(d) ? null : d; };
         const fd = parse(filingDate), dd = parse(dueDate);
-        const daysLate = (fd && dd && fd > dd) ? Math.round((fd - dd) / (1000 * 60 * 60 * 24)) : 0;
-        const lateFee = Math.min(daysLate * dailyFee, cap);
-        return { requires9, requires9C, formApplicable, dailyFee, cap, daysLate, lateFee: Math.round(lateFee) };
-      }, [aggregateTO, filingDate, dueDate, stateUTs, taxpayerType]);
+        const daysLate = (requires9 && fd && dd && fd > dd) ? Math.round((fd - dd) / (1000 * 60 * 60 * 24)) : 0;
+        const lateFee = Math.round(Math.min(daysLate * dailyFee, cap));
+        return { requires9, requires9C, formApplicable, dailyFee, capRate, cap, daysLate, lateFee, total: lateFee * 2 };
+      }, [aggregateTO, stateTO, filingDate, dueDate, taxpayerType]);
 
       return (
         <div className="panel">
-          <PanelHead title="GSTR-9 / 9C · Annual Return" em="— ₹2cr threshold · self-certified 9C ≥ ₹5cr" sub="GSTR-9 is the annual GST return. Mandatory for regular taxpayers with aggregate turnover &gt; ₹2 crore, optional otherwise. GSTR-9C (reconciliation statement) self-certified by the taxpayer if turnover &gt; ₹5 crore (post FY 2020-21 amendment — earlier needed a CA certificate). Due date typically 31-Dec following the FY." meta={`GSTR-9 · GSTR-9C<br/>Form 9A composition`}/>
+          <PanelHead title="GSTR-9 / 9C · Annual Return" em="— exempt up to ₹2cr from FY 2024-25 · self-certified 9C above ₹5cr" sub="GSTR-9 is the annual GST return under Sec 44 of the CGST Act, due by 31 December after the financial year. From FY 2024-25 a registered person whose aggregate turnover for the year is up to ₹2 crore is exempt from filing it, by notification under the first proviso to Sec 44(1). Above ₹5 crore, the self-certified reconciliation statement GSTR-9C is filed with it (Rule 80(3)); a CA certificate is no longer needed. Late fee under Sec 47(2) for FY 2022-23 onwards is ₹25 a day up to ₹5 crore and ₹50 a day up to ₹20 crore, capped at 0.02% of turnover in the State, and ₹100 a day capped at 0.25% above ₹20 crore, under each of the CGST and SGST Acts." meta={`Sec 44 · Sec 47(2) · Rule 80<br/>Notification 7/2023-Central Tax`}/>
           <div className="grid-2col">
             <div>
-              <NumInput label="Aggregate turnover (FY)" value={aggregateTO} setValue={setAggregateTO}/>
+              <NumInput label="Aggregate turnover for the year (all GSTINs on the PAN)" value={aggregateTO} setValue={setAggregateTO}/>
+              <NumInput label="Turnover in this State or Union territory (this GSTIN)" value={stateTO} setValue={setStateTO} hint="The late fee cap is a share of this figure"/>
               <div className="field">
                 <label>Taxpayer type</label>
                 <div className="seg-control">
@@ -11280,7 +11304,6 @@
                   <button className={taxpayerType==="composition"?"active":""} onClick={()=>setTaxpayerType("composition")}>Composition</button>
                 </div>
               </div>
-              <NumInput label="Number of States/UTs registered" value={stateUTs} setValue={setStateUTs} suffix="" max={40}/>
               <div className="field">
                 <label>Due date</label>
                 <input type="text" value={dueDate} onChange={e=>setDueDate(e.target.value)} placeholder="31-Dec-2026" style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}/>
@@ -11289,26 +11312,27 @@
                 <label>Actual filing date (if late)</label>
                 <input type="text" value={filingDate} onChange={e=>setFilingDate(e.target.value)} placeholder="01-Feb-2027" style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}/>
               </div>
-              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Annual return is GSTIN-wise, not PAN-wise.</b> Multi-state registrants file one set per GSTIN. The ₹2cr threshold tests aggregate PAN-level turnover.</div></div>
+              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>One return for each GSTIN.</b> A person registered in several States files a separate annual return for each registration. The ₹2 crore and ₹5 crore limits test the aggregate turnover of all registrations on the same PAN; the late fee cap uses the turnover of the State concerned.</div></div>
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
                 <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Applicable form(s)</div>
                 <div style={{fontSize:"22px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1.1,marginBottom:"8px"}}>{result.formApplicable}</div>
-                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.requires9C ? "Self-certified reconciliation required (Part B of 9C)" : (result.requires9 ? "Annual return only — no reconciliation" : "Filing optional below ₹2cr")}</div>
+                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{!result.requires9 ? "Aggregate turnover up to ₹2 crore: exempt from the annual return from FY 2024-25" : result.requires9C ? "Annual return with the self-certified reconciliation statement" : "Annual return only; GSTR-9C applies above ₹5 crore"}</div>
               </div>
               {result.daysLate > 0 && (
                 <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.72 0.18 25 / 0.1)",border:"1px solid var(--danger,#C0392B)",marginBottom:"10px"}}>
                   <div style={{fontSize:"11.5px",color:"var(--fg-soft)",fontWeight:700,marginBottom:"6px"}}>LATE FILING</div>
                   <div style={{display:"flex",justifyContent:"space-between",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Days late</span><b>{result.daysLate}</b></div>
-                  <div style={{display:"flex",justifyContent:"space-between",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Daily fee (₹{result.dailyFee})</span><b>₹{fmt(result.daysLate * result.dailyFee)}</b></div>
-                  <div style={{display:"flex",justifyContent:"space-between",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Cap @ {(result.dailyFee===200?0.5:0.04)}% of T/O</span><b>₹{fmt(Math.round(result.cap))}</b></div>
-                  <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"6px",display:"flex",justifyContent:"space-between",fontSize:"14px"}}><span style={{fontWeight:700,color:"var(--danger,#C0392B)"}}>Late fee per GSTIN (per Act)</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.lateFee)}</b></div>
-                  <div style={{fontSize:"11px",color:"var(--fg-dim)",marginTop:"6px"}}>× {result.stateUTs >= 1 ? result.stateUTs : 1} state(s) × 2 (CGST+SGST) for full all-India outflow</div>
+                  <div style={{display:"flex",justifyContent:"space-between",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Daily fee (₹{result.dailyFee}, CGST)</span><b>₹{fmt(result.daysLate * result.dailyFee)}</b></div>
+                  <div style={{display:"flex",justifyContent:"space-between",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Cap @ {result.capRate*100}% of State turnover</span><b>₹{fmt(Math.round(result.cap))}</b></div>
+                  <div style={{display:"flex",justifyContent:"space-between",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Late fee under the CGST Act</span><b>₹{fmt(result.lateFee)}</b></div>
+                  <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"6px",display:"flex",justifyContent:"space-between",fontSize:"14px"}}><span style={{fontWeight:700,color:"var(--danger,#C0392B)"}}>Total with an equal SGST fee</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.total)}</b></div>
+                  <div style={{fontSize:"11px",color:"var(--fg-dim)",marginTop:"6px"}}>For this GSTIN, for FY 2022-23 onwards. Work out each other registration separately.</div>
                 </div>
               )}
-              <div className="verdict warn"><div className="ic">⚠</div><div><b>Self-certification of 9C (FA 2021):</b> CA certificate no longer required, but the taxpayer is legally accountable for any misstatement. Penalty under Sec 122 / Sec 125 can follow. Keep working papers and reconciliations on file for ≥ 6 years.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Common 9C reconciliation items:</b> outward supplies vs GSTR-1 + GSTR-3B, ITC availed vs GSTR-2B, RCM payments, advances vs invoices, supplies declared vs financial statements, tax paid vs liability.</div></div>
+              <div className="verdict warn"><div className="ic">⚠</div><div><b>Self-certified 9C:</b> since 1 August 2021 the reconciliation statement is certified by the taxpayer, not a Chartered Accountant (Notification 30/2021-Central Tax). The taxpayer answers for any misstatement, so keep the working papers and reconciliations on file.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Common 9C reconciliation items:</b> outward supplies against GSTR-1 and GSTR-3B, input tax credit against GSTR-2B, reverse charge payments, advances against invoices, turnover in the books against the returns, and tax paid against liability.</div></div>
             </div>
           </div>
         </div>
@@ -11446,7 +11470,9 @@
       );
     };
 
-    // Sec 194LA — Compulsory acquisition of immovable property by govt: 10% over ₹2.5L.
+    // Compensation on compulsory acquisition of immovable property other than agricultural land: Sec 393(1) Table serial
+    // number 3(iii) of the Income-tax Act 2025 (earlier Sec 194LA), 10% where the amount or aggregate in the tax year exceeds
+    // ₹5,00,000. No deduction on an award or agreement exempt under Sec 96 of the RFCTLAA 2013 (Sec 393(4) Table serial number 3).
     const Sec194LATool = () => {
       const [compensation, setCompensation] = useToolState("s194la.amt", 5000000);
       const [propertyType, setPropertyType] = useToolState("s194la.type", "land");
@@ -11455,10 +11481,9 @@
       const [rfctlaaWoes, setRfctlaaWoes] = useToolState("s194la.rfctlaa", false);
 
       const result = useMemo(() => {
-        const threshold = 250000;
+        const threshold = 500000;
         let rate = 0.10;
         if (panFurnished === "no") rate = 0.20;
-        // Exempt: agricultural land OR compensation under RFCTLAA Act 2013
         const exempt = agriculture || rfctlaaWoes;
         const liable = !exempt && compensation > threshold;
         const tds = liable ? Math.round(compensation * rate) : 0;
@@ -11467,10 +11492,10 @@
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 194LA · Compulsory Acquisition" em="— 10% on compensation &gt; ₹2.5L" sub="Government / local authority deducts 10% TDS on compensation or enhanced compensation paid for compulsory acquisition of immovable property (other than rural agricultural land). Threshold ₹2,50,000 per transaction. Awards under RFCTLAA 2013 are fully exempt under Sec 96 of that Act and Sec 10(37) for individuals." meta={`Sec 194LA · Sec 10(37)<br/>RFCTLAA exempt`}/>
+          <PanelHead title="Sec 194LA · Compulsory Acquisition" em="— 10% on compensation &gt; ₹5L · Sec 393(1) from tax year 2026-27" sub="The person paying compensation or enhanced compensation, or consideration or enhanced consideration, for the compulsory acquisition of immovable property other than agricultural land deducts 10% TDS where the amount paid or credited in the tax year exceeds ₹5,00,000 (earlier ₹2,50,000). From tax year 2026-27 this is Sec 393(1), Table serial number 3(iii), of the Income-tax Act 2025 (earlier Sec 194LA). No tax is deducted on an award or agreement exempt under Sec 96 of the RFCTLAA 2013 (Sec 393(4), Table serial number 3)." meta={`Sec 393(1) Sl 3(iii) (earlier 194LA)<br/>RFCTLAA awards: no TDS`}/>
           <div className="grid-2col">
             <div>
-              <NumInput label="Compensation amount" value={compensation} setValue={setCompensation}/>
+              <NumInput label="Compensation paid or credited to this payee in the tax year" value={compensation} setValue={setCompensation}/>
               <div className="field">
                 <label>Property type</label>
                 <select value={propertyType} onChange={e=>setPropertyType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
@@ -11481,17 +11506,17 @@
                 </select>
               </div>
               <div className="field">
-                <label>Is it rural agricultural land?</label>
+                <label>Is it agricultural land?</label>
                 <div className="seg-control">
                   <button className={!agriculture?"active":""} onClick={()=>setAgriculture(false)}>No</button>
-                  <button className={agriculture?"active":""} onClick={()=>setAgriculture(true)}>Yes — exempt</button>
+                  <button className={agriculture?"active":""} onClick={()=>setAgriculture(true)}>Yes — outside this TDS</button>
                 </div>
               </div>
               <div className="field">
-                <label>Compensation under RFCTLAA 2013?</label>
+                <label>Award or agreement exempt under Sec 96 of the RFCTLAA 2013?</label>
                 <div className="seg-control">
                   <button className={!rfctlaaWoes?"active":""} onClick={()=>setRfctlaaWoes(false)}>No</button>
-                  <button className={rfctlaaWoes?"active":""} onClick={()=>setRfctlaaWoes(true)}>Yes — fully exempt</button>
+                  <button className={rfctlaaWoes?"active":""} onClick={()=>setRfctlaaWoes(true)}>Yes — no TDS</button>
                 </div>
               </div>
               <div className="field">
@@ -11501,24 +11526,27 @@
                   <button className={panFurnished==="no"?"active":""} onClick={()=>setPanFurnished("no")}>No — Sec 397(2) (earlier 206AA) 20%</button>
                 </div>
               </div>
-              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>RFCTLAA 2013:</b> the Right to Fair Compensation and Transparency in Land Acquisition Act, 2013 — central government acquisitions under this Act are fully tax-exempt under Sec 96 of the Act read with Sec 10(37) IT Act.</div></div>
+              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>RFCTLAA 2013:</b> the Right to Fair Compensation and Transparency in Land Acquisition, Rehabilitation and Resettlement Act, 2013. Sec 96 of that Act exempts from income-tax the awards and agreements made under it, and Sec 393(4) Table serial number 3 (earlier the proviso to Sec 194LA) says no tax is deducted on them.</div></div>
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:result.liable?"oklch(0.22 0.03 250 / 0.5)":"oklch(0.55 0.15 150 / 0.1)",border:`1px solid ${result.liable?"var(--gold,#FFB400)":"var(--ok,#16a34a)"}`,marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Sec 194LA TDS</div>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ TDS on compensation</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:result.liable?"var(--gold,#FFB400)":"var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.tds)}</div>
-                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.exempt ? "Award fully exempt from TDS &amp; tax" : (result.liable ? `${(result.rate*100).toFixed(0)}% on ₹${fmt(compensation)}` : `Below ₹${fmt(result.threshold)} threshold`)}</div>
+                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{agriculture ? "Agricultural land is outside this TDS" : rfctlaaWoes ? "RFCTLAA award or agreement: no TDS" : (result.liable ? `${(result.rate*100).toFixed(0)}% on the whole ₹${fmt(compensation)}` : `Not above the ₹${fmt(result.threshold)} limit for the year`)}</div>
               </div>
-              <div className="verdict"><div className="ic">i</div><div><b>Capital gain layer (Sec 45(5)):</b> compensation is taxable as capital gain in the year of receipt. Enhanced compensation, when paid, is taxable in the year of receipt as additional capital gain. Indexation runs to the year of receipt for enhanced compensation.</div></div>
-              <div className="verdict warn" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>Interest on compensation</b> is taxable under Sec 57 "Other Sources" — separate from capital gain. Sec 145B deems interest received on enhanced compensation to be the income of the year of receipt, irrespective of accrual.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Sec 10(37) individual exemption:</b> compulsory acquisition of <em>urban agricultural</em> land owned by individual / HUF is fully exempt — even though it's not "rural agri". Conditions: held ≥ 2 yrs, compensation post 1-Apr-2004.</div></div>
+              <div className="verdict"><div className="ic">i</div><div><b>Capital gain (earlier Sec 45(5)):</b> compensation on compulsory acquisition is taxed as capital gain in the year it is first received, and enhanced compensation in the year it is received. TDS is only a credit against the final tax of the recipient.</div></div>
+              <div className="verdict warn" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>Interest on compensation</b> is taxed separately as income from other sources, not as capital gain; interest on enhanced compensation is taxed in the year of receipt (earlier Sec 145B).</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Urban agricultural land:</b> the earlier Sec 10(37) exempted the capital gain of an individual or HUF on compulsory acquisition of agricultural land in an urban area, subject to conditions on its use for agriculture before the transfer. Check the corresponding provision for tax year 2026-27 before relying on it.</div></div>
             </div>
           </div>
         </div>
       );
     };
 
-    // Sec 194M — Personal payments by individual / HUF (not under audit): 2% over ₹50L p.a.
+    // Payments by an individual or HUF not required to deduct under the contractor, professional or commission entries:
+    // Sec 393(1) Table serial number 6(ii) of the Income-tax Act 2025 (earlier Sec 194M), 2% on the whole amount where the
+    // aggregate paid or credited to a resident in the tax year exceeds ₹50 lakh. Challan-cum-statement Form 141 (earlier
+    // Form 26QD) and certificate Form 132 (earlier Form 16D) under the Income-tax Rules 2026.
     const Sec194MTool = () => {
       const [annualPayment, setAnnualPayment] = useToolState("s194m.amt", 6000000);
       const [paymentNature, setPaymentNature] = useToolState("s194m.nature", "contract");
@@ -11529,8 +11557,7 @@
         const threshold = 5000000;
         let rate = 0.02;
         if (panFurnished === "no") rate = 0.20;
-        // Sec 194M only applies if payer is individual/HUF NOT subject to audit. If audit applies, Sec 194C/H/J takes over.
-        const properSection = filerIsAudit ? (paymentNature === "contract" ? "Sec 194C" : paymentNature === "commission" ? "Sec 194H" : "Sec 194J") : "Sec 194M";
+        const properSection = paymentNature === "contract" ? "Sec 393(1) serial number 6(i) (earlier 194C)" : paymentNature === "commission" ? "Sec 393(1) serial number 1(ii) (earlier 194H)" : "Sec 393(1) serial number 6(iii) (earlier 194J)";
         const liable = !filerIsAudit && annualPayment > threshold;
         const tds = liable ? Math.round(annualPayment * rate) : 0;
         return { threshold, rate, liable, tds, properSection };
@@ -11538,23 +11565,23 @@
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 194M · Personal Payments TDS" em="— 2% over ₹50L · indiv/HUF · no TAN" sub="Inserted by FA 2019. Individual / HUF who is NOT subject to tax audit deducts 2% TDS on personal contractor / commission / professional payments exceeding ₹50,00,000 to one person in a FY. Filed via Form 26QD; no TAN required. Certificate Form 16D within 15 days of the Form 26QD due date." meta={`Sec 194M · FA 2019<br/>Form 26QD · no TAN`}/>
+          <PanelHead title="Sec 194M · Personal Payments TDS" em="— 2% over ₹50L · individual or HUF · no TAN · Sec 393(1) from tax year 2026-27" sub="An individual or HUF who is not required to deduct tax under the contractor, professional fees or commission entries deducts 2% TDS on payments for contract work, professional fees, commission or brokerage to a resident where the total paid or credited to that person in the tax year exceeds ₹50,00,000. From tax year 2026-27 this is Sec 393(1), Table serial number 6(ii), of the Income-tax Act 2025 (earlier Sec 194M). The tax is paid with challan-cum-statement Form 141 (earlier Form 26QD) using PAN, without a TAN, and the certificate is Form 132 (earlier Form 16D)." meta={`Sec 393(1) Sl 6(ii) (earlier 194M)<br/>Form 141 (earlier 26QD) · no TAN`}/>
           <div className="grid-2col">
             <div>
-              <NumInput label="Annual payment to one person" value={annualPayment} setValue={setAnnualPayment}/>
+              <NumInput label="Total paid or credited to one payee in the tax year" value={annualPayment} setValue={setAnnualPayment}/>
               <div className="field">
                 <label>Nature of payment</label>
                 <select value={paymentNature} onChange={e=>setPaymentNature(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
-                  <option value="contract">Contractor work (interior decorator, architect builder, mason)</option>
+                  <option value="contract">Contract work (building contractor, interior work, labour)</option>
                   <option value="commission">Commission / brokerage</option>
-                  <option value="professional">Professional / technical services</option>
+                  <option value="professional">Professional fees (architect, lawyer, doctor)</option>
                 </select>
               </div>
               <div className="field">
-                <label>Are you (the payer) subject to Sec 44AB audit?</label>
+                <label>Are you (the payer) required to deduct under the contractor, professional fees or commission entries for this payment?</label>
                 <div className="seg-control">
-                  <button className={!filerIsAudit?"active":""} onClick={()=>setFilerIsAudit(false)}>No — Sec 194M applies</button>
-                  <button className={filerIsAudit?"active":""} onClick={()=>setFilerIsAudit(true)}>Yes — use Sec 194C/H/J</button>
+                  <button className={!filerIsAudit?"active":""} onClick={()=>setFilerIsAudit(false)}>No — this route applies</button>
+                  <button className={filerIsAudit?"active":""} onClick={()=>setFilerIsAudit(true)}>Yes — use that entry</button>
                 </div>
               </div>
               <div className="field">
@@ -11564,24 +11591,24 @@
                   <button className={panFurnished==="no"?"active":""} onClick={()=>setPanFurnished("no")}>No — Sec 397(2) (earlier 206AA) 20%</button>
                 </div>
               </div>
-              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Use case:</b> a high-net-worth individual builds a personal house. Architect bill ₹70L, interior decorator ₹60L, builder advance ₹2cr. None of these are "business" so Sec 194C doesn't apply — Sec 194M does, with TDS at 2% on each.</div></div>
+              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Use case:</b> a salaried individual builds a house and pays the building contractor ₹70L and the architect ₹55L in the year. Each payee crosses ₹50L, so 2% is deducted on each, ₹1.4L and ₹1.1L. Buying a ready flat from a builder is a different case, covered by TDS on property purchase.</div></div>
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:result.liable?"oklch(0.22 0.03 250 / 0.5)":"oklch(0.55 0.15 150 / 0.1)",border:`1px solid ${result.liable?"var(--gold,#FFB400)":"var(--ok,#16a34a)"}`,marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ {filerIsAudit ? `Use ${result.properSection}` : "Sec 194M TDS"}</div>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ {filerIsAudit ? "Use the regular entry" : "TDS on personal payments"}</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:result.liable?"var(--gold,#FFB400)":"var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.tds)}</div>
-                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{filerIsAudit ? `Payer under audit — ${result.properSection} (different thresholds &amp; rates) applies, not Sec 194M.` : (result.liable ? `${(result.rate*100).toFixed(0)}% on ₹${fmt(annualPayment)}` : `Below ₹${fmt(result.threshold)} threshold`)}</div>
+                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{filerIsAudit ? `Deduct under ${result.properSection}, with its own limits and rates, not under this route.` : (result.liable ? `${(result.rate*100).toFixed(0)}% on the whole ₹${fmt(annualPayment)}` : `Not above the ₹${fmt(result.threshold)} limit for the year`)}</div>
               </div>
               <div style={{padding:"12px",borderRadius:"10px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px",fontSize:"12px",lineHeight:1.6,color:"var(--fg-dim)"}}>
-                <div style={{fontWeight:700,color:"var(--fg)",marginBottom:"6px"}}>Sec 194M deductor's path</div>
-                <div>1. Aggregate is tested per FY per payee.</div>
-                <div>2. Deduct at the time of credit or payment, whichever earlier — once aggregate crosses ₹50L.</div>
-                <div>3. Deposit via Form 26QD on TIN-NSDL portal within 30 days.</div>
-                <div>4. Issue Form 16D to payee within 15 days of Form 26QD due date.</div>
-                <div>5. No TAN required — quote payer &amp; payee PAN.</div>
+                <div style={{fontWeight:700,color:"var(--fg)",marginBottom:"6px"}}>Deductor's path</div>
+                <div>1. Add up the payments to each payee for the tax year.</div>
+                <div>2. Deduct at the time of credit or payment, whichever is earlier, once the total crosses ₹50L.</div>
+                <div>3. Pay the tax with challan-cum-statement Form 141 (earlier Form 26QD) by the due date.</div>
+                <div>4. Give the payee the certificate in Form 132 (earlier Form 16D).</div>
+                <div>5. No TAN is needed; quote the PAN of the payer and the payee.</div>
               </div>
-              <div className="verdict warn"><div className="ic">⚠</div><div><b>One-time payment trap:</b> a single ₹70L payment to an architect crosses ₹50L → entire ₹70L attracts 2% TDS = ₹1.4L. Plan deductions in the bill that crosses the threshold.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Sec 194M vs Sec 194IB:</b> rent payment uses Sec 194IB at 2% over ₹50K/month. Other personal payments use Sec 194M at 2% over ₹50L p.a. Both share the no-TAN, Form-26Q-series simplification for individuals.</div></div>
+              <div className="verdict warn"><div className="ic">⚠</div><div><b>The whole amount is taxed:</b> once the total for the year crosses ₹50L, 2% applies on the entire amount, not just the excess. A single ₹70L payment to a contractor means TDS of ₹1.4L.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Rent is separate:</b> rent paid by an individual or HUF is covered by Sec 393(1) Table serial number 2(i) (earlier 194-IB), at 2% where rent exceeds ₹50,000 for a month or part of a month, also without a TAN.</div></div>
             </div>
           </div>
         </div>
@@ -14327,49 +14354,54 @@
       );
     };
 
-    // Sec 194LBC — Securitization Trust distribution TDS: 25% resident indiv/HUF, 30% others, 5%/treaty NR.
+    // Income from a securitisation trust (Sec 221 of the Income-tax Act 2025): resident investors, Sec 393(1) Table serial
+    // number 4(iv), 10% with no threshold (earlier Sec 194LBC(1), whose rates were 25% and 30%); non-resident investors,
+    // Sec 393(2) Table serial number 9, at the rates in force, 30% for a non-company and 35% for a foreign company, plus
+    // surcharge and cess, or the treaty rate where the investor qualifies (Sec 159).
     const Sec194LBCTool = () => {
       const [distribution, setDistribution] = useToolState("s194lbc.amt", 800000);
-      const [investorType, setInvestorType] = useToolState("s194lbc.inv", "indiv");
+      const [savedInvestor, setInvestorType] = useToolState("s194lbc.inv", "resident");
+      const investorType = savedInvestor === "indiv" || savedInvestor === "company" ? "resident" : savedInvestor === "nr_other" ? "nr_noncompany" : savedInvestor;
       const [treatyRate, setTreatyRate] = useToolState("s194lbc.dtaa", 10);
 
       const result = useMemo(() => {
-        let rate, label;
-        if (investorType === "indiv") { rate = 0.25; label = "Resident individual / HUF — 25%"; }
-        else if (investorType === "company") { rate = 0.30; label = "Resident company / firm — 30%"; }
-        else if (investorType === "nr_treaty") { rate = treatyRate / 100; label = `NR — treaty rate ${treatyRate}%`; }
-        else { rate = 0.30; label = "NR — no treaty / Act rate 30%"; }
-        const tds = Math.round(distribution * rate);
-        return { rate, label, tds };
+        let rate, label, cess = 0;
+        if (investorType === "resident") { rate = 0.10; label = "Resident investor — 10%"; }
+        else if (investorType === "nr_company") { rate = 0.35; cess = 0.04; label = "Foreign company — 35% plus cess"; }
+        else if (investorType === "nr_treaty") { rate = treatyRate / 100; label = `Non-resident — treaty rate ${treatyRate}%`; }
+        else { rate = 0.30; cess = 0.04; label = "Non-resident other than a company — 30% plus cess"; }
+        const base = Math.round(distribution * rate);
+        const cessAmt = Math.round(base * cess);
+        return { rate, label, base, cessAmt, tds: base + cessAmt };
       }, [distribution, investorType, treatyRate]);
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 194LBC · Securitization Trust" em="— 25% indiv · 30% co. · treaty NR" sub="Securitization trust (SPV under SEBI Securitised Debt Instruments Regulations) deducts TDS on income paid to investors. 25% if recipient is resident individual / HUF, 30% if resident company / firm, treaty rate (with TRC + Form 10F) for NR. Income passes through with original character; investor pays final tax in own slab." meta={`Sec 194LBC · pass-through<br/>SEBI SDI Regs`}/>
+          <PanelHead title="Sec 194LBC · Securitization Trust" em="— 10% resident · 30% / 35% non-resident · Sec 393 from tax year 2026-27" sub="A securitisation trust deducts TDS on income paid or credited to its investors. A resident investor suffers 10% whatever its status, with no threshold, under Sec 393(1), Table serial number 4(iv), of the Income-tax Act 2025 (earlier Sec 194LBC, whose 25% and 30% rates no longer apply). A non-resident investor suffers tax at the rates in force under Sec 393(2), Table serial number 9: 30% for a non-company and 35% for a foreign company, plus surcharge and cess, or the lower treaty rate with a tax residency certificate. The income keeps its character in the hands of the investor, who pays the final tax." meta={`Sec 393(1) Sl 4(iv) · 393(2) Sl 9<br/>earlier 194LBC · trust under Sec 221`}/>
           <div className="grid-2col">
             <div>
-              <NumInput label="Distribution amount" value={distribution} setValue={setDistribution}/>
+              <NumInput label="Income paid or credited to the investor" value={distribution} setValue={setDistribution}/>
               <div className="field">
                 <label>Investor type</label>
                 <select value={investorType} onChange={e=>setInvestorType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
-                  <option value="indiv">Resident individual / HUF (25%)</option>
-                  <option value="company">Resident company / firm (30%)</option>
-                  <option value="nr_treaty">NR with treaty rate</option>
-                  <option value="nr_other">NR without treaty</option>
+                  <option value="resident">Resident investor, any status (10%)</option>
+                  <option value="nr_noncompany">Non-resident other than a company (30%)</option>
+                  <option value="nr_company">Foreign company (35%)</option>
+                  <option value="nr_treaty">Non-resident with a treaty rate</option>
                 </select>
               </div>
-              {investorType==="nr_treaty" && <NumInput label="Treaty rate %" value={treatyRate} setValue={setTreatyRate} suffix="" max={30}/>}
-              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Securitization trust</b> is the pass-through entity used in ABS/MBS deals. Originator sells receivables; trust issues PTC (pass-through certificates) to investors. Sec 194LBC governs the trust-investor distribution. Sec 10(23DA) exempts the trust itself.</div></div>
+              {investorType==="nr_treaty" && <NumInput label="Treaty rate %" value={treatyRate} setValue={setTreatyRate} suffix="" max={35}/>}
+              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Securitisation trust</b> is the pass-through vehicle used in securitisation deals. The originator sells receivables to the trust, which issues pass-through certificates to investors. The income of the trust itself is exempt (earlier Sec 10(23DA)), and the investor is taxed as if the investment had been made directly.</div></div>
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Sec 194LBC TDS</div>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ TDS on trust income</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.tds)}</div>
-                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{(result.rate*100).toFixed(0)}% on ₹{fmt(distribution)} · {result.label}</div>
+                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{(result.rate*100).toFixed(0)}% on ₹{fmt(distribution)}{result.cessAmt > 0 ? ` + 4% cess ₹${fmt(result.cessAmt)}` : ""} · {result.label}</div>
               </div>
-              <div className="verdict warn"><div className="ic">⚠</div><div><b>High resident rate:</b> 25% / 30% on the gross distribution. The investor recovers via final tax computation — if your slab is lower, file ITR to claim refund. PTC retail investors often face TDS &gt; effective tax.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Character of income:</b> the trust passes through interest, capital gain, etc. with original character — the investor taxes accordingly. Sec 194LBC TDS is at flat 25/30% irrespective of underlying character.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Form 64E quarterly statement:</b> securitization trust must file Form 64E to CBDT and issue Form 64E to each investor. AIS reflects the distribution + TDS — reconcile before filing ITR.</div></div>
+              <div className="verdict warn"><div className="ic">⚠</div><div><b>Surcharge for non-residents:</b> TDS on payments to non-residents is increased by surcharge, where the income crosses the surcharge limits, and by 4% cess. Surcharge is not added here. A treaty rate needs a tax residency certificate and the other documents prescribed.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Character of income:</b> the trust passes through interest, capital gain and other income with its original character, and the investor is taxed accordingly. TDS at 10% is a credit against that final tax; a resident with lower tax claims the excess as a refund in the return.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Statements:</b> the trust furnishes a statement of income paid or credited in Form 72 (earlier Form 64E) and gives each investor a statement of income distributed in Form 73 (earlier Form 64F). Match them with the Annual Information Statement before filing the return.</div></div>
             </div>
           </div>
         </div>
