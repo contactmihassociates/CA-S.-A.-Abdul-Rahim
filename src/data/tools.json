@@ -1,5 +1,5 @@
 {
- "app": "/toolkit/app.6164b3dfc46a.js",
+ "app": "/toolkit/app.b9785408273a.js",
  "css": "/toolkit/toolkit.78efe9c2bf23.css",
  "categories": [
   {
@@ -235,8 +235,8 @@
    "cat": "tax",
    "catLabel": "Direct Tax",
    "title": "Sec 50AA · Specified MF & MLD",
-   "em": "No indexation · slab rate",
-   "sub": "FA 2023 Sec 50AA treats gains on debt-oriented mutual funds (equity ≤ 35%) acquired on/after 1-Apr-2023, and on market-linked debentures, as short-term regardless of holding period — taxed at full slab with no indexation. Killed the historic 20%-with-indexation benefit on debt MF."
+   "em": "Sec 76 from tax year 2026-27 · no indexation · slab rate",
+   "sub": "Gains on units of a specified mutual fund bought on or after 1 April 2023, on market-linked debentures and on unlisted bonds or debentures transferred, redeemed or maturing on or after 23 July 2024 are short-term capital gains whatever the holding period, taxed at the slab rate with no indexation (Sec 76 of the Income-tax Act 2025, earlier Sec 50AA). A specified mutual fund is one that invests more than 65% of its money in debt and money market instruments."
   },
   {
    "key": "hra",
@@ -335,15 +335,15 @@
    "catLabel": "Direct Tax",
    "title": "Sec 54 / 54F / 54EC",
    "em": "reinvestment planner",
-   "sub": "Visualises the reinvestment exemption available against your LTCG, with cap and deadline."
+   "sub": "Visualises the reinvestment exemption available against your LTCG, with cap and deadline. From tax year 2026-27 the capital gain bonds exemption is Sec 85 of the Income-tax Act 2025 (earlier Sec 54EC)."
   },
   {
    "key": "sec54ec",
    "label": "Sec 85 / 54EC Bonds",
    "cat": "tax",
    "catLabel": "Direct Tax",
-   "title": "Sec 85 · Capital Gain Bonds",
-   "em": "earlier Sec 54EC · Rs 50L cap · 5-year lock-in",
+   "title": "Sec 85 / 54EC · Capital Gain Bonds",
+   "em": "Rs 50L cap · 5-year lock-in",
    "sub": "Long-term capital gain on land or building is exempt to the extent it is invested, within six months of the transfer, in bonds redeemable after five years: NHAI and REC bonds, and other bonds notified by the Central Government, such as those of PFC, IRFC and HUDCO (Sec 85 of the Income-tax Act 2025 from tax year 2026-27, earlier Sec 54EC). The investment cannot exceed Rs 50 lakh in a tax year, or in the year of transfer and the next year together. Interest on the bonds is taxable. A transfer, conversion into money or loan against the bonds within five years makes the exempt gain taxable in that year."
   },
   {
@@ -541,8 +541,8 @@
    "cat": "tax",
    "catLabel": "Direct Tax",
    "title": "Sec 80U / 80DD",
-   "em": "disability deduction",
-   "sub": "Flat deduction for taxpayer with disability (80U) or for maintenance of disabled dependent (80DD)."
+   "em": "disability deduction · Sec 154 / 127 from tax year 2026-27",
+   "sub": "Fixed deduction for a resident individual with disability (Sec 154 of the Income-tax Act 2025, earlier 80U) and for a resident individual or HUF maintaining a dependant with disability (Sec 127, earlier 80DD): Rs 75,000, or Rs 1,25,000 for severe disability of 80% or more. Old regime only."
   },
   {
    "key": "sec80ddb",
@@ -550,8 +550,8 @@
    "cat": "tax",
    "catLabel": "Direct Tax",
    "title": "Sec 80D / 80DDB",
-   "em": "medical deductions",
-   "sub": "Health insurance premium (80D) and specified medical treatment for self/dependent (80DDB). Conditions vary."
+   "em": "medical deductions · Sec 126 / 128 from tax year 2026-27",
+   "sub": "Medical treatment of specified diseases for yourself or a dependant (Sec 128 of the Income-tax Act 2025, earlier 80DDB): the amount paid up to Rs 40,000, or Rs 1,00,000 for a senior citizen patient, less any insurance or employer reimbursement. Also a short check of health insurance premium (Sec 126, earlier 80D). Old regime only."
   },
   {
    "key": "sec80d",
@@ -946,8 +946,8 @@
    "cat": "compliance",
    "catLabel": "Compliance",
    "title": "Sec 44ADA · Professional Presumptive",
-   "em": "50% deemed income for specified professionals",
-   "sub": "Available to CAs, doctors, lawyers, architects, engineers, technical consultants, interior designers, accountants and film artists. Limit Rs 50L gross receipts — raised to Rs 75L if cash receipts are ≤5% of total (Finance Act 2023). No books, no audit. Advance tax due in one instalment by 15 March."
+   "em": "50% deemed income · Sec 58 from tax year 2026-27",
+   "sub": "For a resident individual or firm (other than an LLP) in a specified profession: legal, medical, engineering, architecture, accountancy, technical consultancy, interior decoration and notified professions such as film artists, company secretaries and information technology. Income is taken at 50% of gross receipts, or more if actually earned. Receipts limit Rs 50 lakh, or Rs 75 lakh where cash receipts are 5% or less (Sec 58(2) of the Income-tax Act 2025, Table serial number 3, earlier Sec 44ADA). Advance tax is due in one instalment by 15 March."
   },
   {
    "key": "p44ae",
@@ -1410,12 +1410,12 @@
   },
   {
    "key": "sec270a",
-   "label": "Sec 270A Under-reporting",
+   "label": "Sec 439 / 270A Penalty",
    "cat": "compliance",
    "catLabel": "Compliance",
-   "title": "Sec 270A · Under/Misreporting Penalty",
-   "em": "50% or 200% of incremental tax",
-   "sub": "Replaced Sec 271(1)(c) from AY 2017-18. Under-reporting (math errors, missed income): 50% of additional tax payable. Misreporting (false claim, fictitious deduction, willful understatement): 200%. Sec 270AA gives immunity in cases of mere under-reporting if assessee pays tax + interest and doesn't appeal."
+   "title": "Under-reporting & Misreporting Penalty",
+   "em": "Sec 439 (earlier 270A) · 50% or 200% of tax",
+   "sub": "Penalty on the tax payable on under-reported income: 50% for under-reporting and 200% where the under-reporting is in consequence of misreporting. From tax year 2026-27 this is Sec 439 of the Income-tax Act 2025, with waiver under Sec 440 that also covers misreporting if additional income-tax is paid in lieu of the penalty. Up to FY 2025-26 the earlier Sec 270A applies, with immunity under Sec 270AA for under-reporting only."
   },
   {
    "key": "cash269",
@@ -1442,7 +1442,7 @@
    "catLabel": "Compliance",
    "title": "AIS / 26AS Reconciler",
    "em": "spot the mismatch",
-   "sub": "Paste rows from AIS or 26AS alongside your declared amounts. We flag mismatches before notice u/s 143(1)."
+   "sub": "Enter the amounts shown in your Annual Information Statement (Sec 510 of the Income-tax Act 2025, earlier Sec 285BB) or Form 26AS next to the amounts in your return. Income shown in the statements but not in the return is flagged before you file."
   },
   {
    "key": "tp3ceb",

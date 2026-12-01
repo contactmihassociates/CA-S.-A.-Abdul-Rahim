@@ -33,8 +33,10 @@ walk('src/pages', '/');
 
 const tools = JSON.parse(readFileSync('src/data/tools.json', 'utf8'));
 const list = Array.isArray(tools) ? tools : tools.tools || Object.values(tools);
+// Calculator pages share one template and data files, so a git date would move every tool at once.
+// Each tool keeps the date set by hand when its own content changed; only a new tool gets the shared date.
 const toolDate = gitDate(['src/pages/tools/[key].astro', 'src/data/tool-copy.json']);
-for (const t of list) if (t && t.key) map[`/tools/${t.key}/`] = toolDate || prev[`/tools/${t.key}/`] || '';
+for (const t of list) if (t && t.key) map[`/tools/${t.key}/`] = prev[`/tools/${t.key}/`] || toolDate || '';
 
 writeFileSync(OUT, JSON.stringify(map, null, 2) + '\n');
 console.log(`lastmod: ${Object.keys(map).length} paths written to ${OUT}`);

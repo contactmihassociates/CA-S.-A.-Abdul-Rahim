@@ -26,14 +26,14 @@
   "sec50aa": {
     "h1": "Section 50AA debt fund gains calculator",
     "title": "Section 50AA debt fund calculator",
-    "description": "Work out the gain on specified mutual funds and market-linked debentures taxed at slab rate with no indexation benefit.",
-    "summary": "This tool works out the gain on specified mutual fund units and market-linked debentures that are treated as short-term and taxed at the slab rate. It is used by investors in debt-oriented mutual funds and market-linked debentures. You need to enter the purchase date, purchase cost, sale value and your slab rate, and the result shows the gain treated as short-term and the tax at your slab rate.",
+    "description": "Work out the tax on specified mutual funds, market-linked debentures and unlisted bonds taxed as short-term gains at the slab rate.",
+    "summary": "This tool works out the gain on specified mutual fund units, market-linked debentures and unlisted bonds or debentures, which section 76, earlier section 50AA, treats as short-term and taxes at the slab rate. It is used by investors in debt mutual funds and market-linked debentures. You need to enter the asset type, the fund's share in debt, the purchase date, cost, sale value and your slab rate, and the result shows whether the section applies and the tax.",
     "steps": [
-      "Enter the purchase date, purchase cost, sale value and your slab rate.",
-      "Choose the instrument type and your applicable slab rate to match your situation.",
-      "Read the gain treated as short-term and the tax at your slab rate in the result."
+      "Enter the sale value, the cost, the holding period and your slab rate.",
+      "Choose the asset type, the fund's share in debt and the purchase date to match your situation.",
+      "Read whether the section applies, the rate used and the tax in the result."
     ],
-    "note": "Whether a fund is a specified mutual fund depends on its asset mix; confirm this from the scheme documents."
+    "note": "A specified mutual fund now means one with more than 65 percent in debt and money market instruments; confirm the share from the scheme documents."
   },
   "hra": {
     "h1": "HRA exemption calculator",
@@ -435,25 +435,25 @@
     "h1": "Disability deduction calculator for 80U and 80DD",
     "title": "Disability deduction: Section 80U and 80DD",
     "description": "Find the flat deduction for a taxpayer with a disability or for a dependent with a disability. Uses the figures you enter.",
-    "summary": "This tool finds the fixed deduction for a taxpayer with a disability or for the care of a dependent with a disability. It is used by taxpayers and families who care for a person with a disability. You need to enter the degree of disability and whether the claim is for yourself or a dependent, and the result shows the deduction amount allowed.",
+    "summary": "This tool finds the fixed deduction for a resident with a disability under section 154, earlier section 80U, or for the care of a dependant with a disability under section 127, earlier section 80DD. It is used by taxpayers and families who care for a person with a disability. You need to choose whether the claim is for yourself or a dependant and the extent of disability, and the result shows the deduction allowed.",
     "steps": [
-      "Enter the degree of disability and whether the claim is for yourself or a dependent.",
-      "Choose the section, the severity of disability to match your situation.",
-      "Read the deduction amount allowed in the result."
+      "Choose whether the claim is for yourself or a dependant.",
+      "Choose the extent of disability stated in the certificate to match your situation.",
+      "Read the deduction allowed and the certificate needed in the result."
     ],
-    "note": "A medical authority certificate is required; check the severity category stated in the certificate."
+    "note": "A copy of the medical authority's certificate goes with the return; if it needs reassessment, a new certificate is needed after it expires."
   },
   "sec80ddb": {
     "h1": "Medical deduction calculator for 80D and 80DDB",
     "title": "Medical deduction: Section 80D and 80DDB",
     "description": "Estimate the deduction for health insurance premium and for treatment of specified diseases. Uses the figures you enter.",
-    "summary": "This tool estimates the deduction for health insurance premium and for treatment of specified diseases for yourself or a dependent. It is used by individuals and HUFs with medical expenses. You need to enter the premium or expense paid, any insurance reimbursement and the age of the person, and the result shows the deduction allowed and the limit that applied.",
+    "summary": "This tool estimates the deduction for treatment of specified diseases under section 128, earlier section 80DDB, and for health insurance premium under section 126, earlier section 80D, for yourself or a dependant. It is used by individuals and HUFs with medical expenses. You need to enter the amount paid, any insurance or employer reimbursement and the age of the patient, and the result shows the deduction allowed and the limit that applied.",
     "steps": [
-      "Enter the premium or expense paid, any insurance reimbursement and the age of the person.",
+      "Enter the amount paid, any insurance or employer reimbursement and the age of the patient.",
       "Choose the section and the age group to match your situation.",
       "Read the deduction allowed and the limit that applied in the result."
     ],
-    "note": "These deductions are not allowed under the new regime; confirm the diseases and documents required."
+    "note": "The reimbursement is deducted after the Rs 40,000 or Rs 1 lakh limit, and a prescription from the relevant specialist is needed; these deductions are not allowed under the new regime."
   },
   "sec80d": {
     "h1": "Health insurance deduction calculator, Section 80D",
@@ -975,13 +975,13 @@
     "h1": "Presumptive tax for professionals, Section 44ADA",
     "title": "Section 44ADA presumptive tax",
     "description": "Estimate presumptive income for specified professionals at a fixed share of receipts and compare it with actual profit.",
-    "summary": "This tool estimates the presumptive income of a specified professional at a fixed share of gross receipts and compares it with the actual profit. It is used by doctors, lawyers, architects, engineers, accountants and similar professionals. You need to enter the gross receipts, the actual expenses and the profit as per accounts, and the result shows the deemed income, the actual income and the difference.",
+    "summary": "This tool estimates the presumptive income of a specified professional at 50 percent of gross receipts under section 58, earlier section 44ADA, and the tax on it. It is used by doctors, lawyers, architects, engineers, accountants and similar professionals. You need to enter the gross receipts, the cash receipts and any higher income you wish to declare, and the result shows whether the receipts limit is met, the deemed income and the tax.",
     "steps": [
-      "Enter the gross receipts, the actual expenses and the profit as per accounts.",
-      "Choose the receipts limit that applies to you to match your situation.",
-      "Read the deemed income, the actual income and the difference in the result."
+      "Enter the gross receipts, the cash receipts and any higher income you wish to declare.",
+      "Choose the profession and your age group to match your situation.",
+      "Read whether the receipts limit is met, the deemed income and the tax in the result."
     ],
-    "note": "Receipt limits depend on the mode of receipt; if you claim lower income, a tax audit may follow."
+    "note": "The limit is Rs 75 lakh only if cash receipts, including non-account payee cheques, are 5 percent or less; claiming lower income with total income above the exemption limit needs books and an audit."
   },
   "p44ae": {
     "h1": "Presumptive tax for goods carriages, Section 44AE",
@@ -1598,14 +1598,14 @@
   "sec270a": {
     "h1": "Under-reporting penalty, Section 270A",
     "title": "Under-reporting penalty, Section 270A",
-    "description": "Estimate the penalty on under-reported or misreported income as a percentage of the tax on that income. Uses the figures you enter.",
-    "summary": "This tool estimates the penalty for under-reporting or misreporting of income, as a percentage of the tax payable on the under-reported income. It is used by taxpayers who received an assessment order and their advisers. You need to enter the income returned, the income assessed and the tax on the difference, and the result shows the under-reported income, the tax payable on it and the penalty.",
+    "description": "Estimate the penalty on under-reported or misreported income under section 439, earlier section 270A, and the cost of a waiver. Uses the figures you enter.",
+    "summary": "This tool estimates the penalty for under-reporting or misreporting of income under section 439 of the Income-tax Act, 2025, earlier section 270A, as a percentage of the tax payable on the under-reported income. It is used by taxpayers who received an assessment order and their advisers. You need to enter the under-reported income, the tax on the income processed or last assessed and the tax including the addition, and the result shows the tax payable on the under-reported income, the penalty and the amount payable if a waiver is sought.",
     "steps": [
-      "Enter the income returned, the income assessed and the tax on the difference.",
-      "Choose the type of default to match your situation.",
-      "Read the under-reported income, the tax payable on it and the penalty in the result."
+      "Enter the under-reported income, the tax on the income processed or last assessed and the tax including the addition.",
+      "Choose the year, the nature of the default and whether a waiver is sought to match your situation.",
+      "Read the tax payable on the under-reported income, the penalty and the amount payable with a waiver in the result."
     ],
-    "note": "Exceptions and immunity are available in some cases; check the facts and the order."
+    "note": "From tax year 2026-27 a waiver under section 440 is also available for misreporting if additional income-tax of 100 percent of the tax, or 120 percent for unexplained income, is paid and no appeal is filed."
   },
   "cash269": {
     "h1": "Cash transaction limits, Section 269ST, 269SS and 269T",
@@ -1635,13 +1635,13 @@
     "h1": "AIS and Form 26AS reconciliation tool",
     "title": "AIS and 26AS reconciliation tool",
     "description": "Compare entries from AIS or Form 26AS with the amounts you declared and flag the differences to check. Uses the figures you enter.",
-    "summary": "This tool compares rows from the Annual Information Statement or Form 26AS with the amounts you plan to declare and flags the differences. It is used by individuals and accountants preparing a return. You need to enter the rows from AIS or 26AS and the amounts in your own records, and the result shows the matched rows, the mismatches and the difference for each.",
+    "summary": "This tool compares rows from the Annual Information Statement or Form 26AS with the amounts you plan to declare and flags income that is not fully declared. It is used by individuals and accountants preparing a return. You need to enter the rows from AIS or 26AS and the amounts in your return, and the result shows each category, the higher of the AIS and 26AS figures, the amount declared and the difference.",
     "steps": [
-      "Enter the rows from AIS or 26AS and the amounts in your own records.",
-      "Choose the source and the matching basis to match your situation.",
-      "Read the matched rows, the mismatches and the difference for each in the result."
+      "Enter the rows from AIS or 26AS and the amounts in your return.",
+      "Choose the source of each row and use the same category name for matching rows to match your situation.",
+      "Read the matched categories, the shortfalls and the difference for each in the result."
     ],
-    "note": "Only the rows you paste are compared; confirm each difference against your documents before filing."
+    "note": "The same income often appears in both AIS and 26AS, so the higher figure is used, not the total; give feedback on the portal for any AIS entry that is wrong."
   },
   "tp3ceb": {
     "h1": "Form 3CEB applicability checker",

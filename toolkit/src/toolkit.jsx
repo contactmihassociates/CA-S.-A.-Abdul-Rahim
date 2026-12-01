@@ -712,7 +712,7 @@
     };
     const calcIncomeTax = (opts) => {
       const { grossIncome, regime, section80C = 0, section80D = 0, hra = 0, homeLoan = 0, nps = 0, otherDeductions = 0,
-              age = "under60", section80TTB = 0, nps80CCD2 = 0, isPensioner = false, employerType = "private" } = opts;
+              age = "under60", section80TTB = 0, nps80CCD2 = 0, isPensioner = false, employerType = "private", noStdDeduction = false } = opts;
       // Year rules (assets/tax-rules.json): slabs, Sec 16(ia) standard deduction, Sec 57(iia)
       // family pension, Sec 80CCD(2), Sec 87A, surcharge and cess for the selected year.
       const R = rulesFor(opts.yearKey);
@@ -722,6 +722,7 @@
         const fp = R ? R.familyPensionDeduction : { new: 25000, old: 15000 };
         stdDed = regime === "new" ? fp.new : Math.min(fp.old, Math.floor(grossIncome / 3));
       }
+      if (noStdDeduction) stdDed = 0;   // business or professional income: no salary standard deduction
       // Employer NPS 80CCD(2) — 14% govt / 10% private of Basic+DA — FA2025 Sec 80CCD(2) (new regime now 14% for all employees)
       const npsCap = regime === "new" ? (R ? R.employerNps80CCD2.new : 0.14) : (employerType === "govt" ? 0.14 : 0.10);
       const nps80CCD2Exempt = clampNum(nps80CCD2, 0, grossIncome * npsCap);
@@ -1062,7 +1063,7 @@
               {r.isLT && (asset==="property"||asset==="gold"||asset==="unlisted") && (
                 <div className="field-row">
                   <NumInput label={asset==="property"?"Residential reinvestment · review note":"Reinvested · Sec 54/54F"} value={reinvest54} setValue={setReinvest54} hint={asset==="property"?"Review note only; no exemption deducted":"Residential property"}/>
-                  <NumInput label={asset==="property"?"Bond reinvestment · review note":"Reinvested · Sec 54EC"} value={reinvest54EC} setValue={setReinvest54EC} hint={asset==="property"?"Review note only; eligibility not assessed":"NHAI/REC bonds · max ₹50L/AY"} max={5000000}/>
+                  <NumInput label={asset==="property"?"Bond reinvestment · review note":(y.kind==="TY"?"Reinvested · Sec 85 (earlier 54EC)":"Reinvested · Sec 54EC")} value={reinvest54EC} setValue={setReinvest54EC} hint={asset==="property"?"Review note only; eligibility not assessed":(y.kind==="TY"?"Capital gain bonds (Sec 85, earlier 54EC) · max ₹50L in a tax year":"NHAI/REC bonds · max ₹50L/AY")} max={5000000}/>
                 </div>
               )}
             </div>
@@ -1090,10 +1091,10 @@
               {r.propertyComparison && <PropertyComparison detail={r.propertyComparison}/>}
               {r.indexation && indexed && <IndexationFlow detail={r.indexation}/>}
               {r.holding && asset!=="debtMF" && <HoldingTimeline holding={r.holding}/>}
-              {asset!=="crypto"&&!r.propertyComparison&&<div className="verdict"><div className="ic">◆</div><div>Set off LT losses against LT gains only · ST losses against ST or LT. Carry forward for 8 AYs (file ITR by due date). 54/54F/54EC exemptions available for property reinvestment.</div></div>}
+              {asset!=="crypto"&&!r.propertyComparison&&<div className="verdict"><div className="ic">◆</div><div>Set off LT losses against LT gains only · ST losses against ST or LT. Carry forward for 8 AYs (file ITR by due date). 54/54F/{y.kind==="TY"?"Sec 85 (earlier 54EC)":"54EC"} exemptions available for property reinvestment.</div></div>}
               {asset!=="crypto" && !r.propertyComparison && r.isLoss && <div className="verdict"><div className="ic">!</div><div><b>Net loss ₹{fmt(Math.abs(r.grossGain))}</b> — carry-forward permitted to 8 AYs per FA2025 Sec 74. STCL can offset ST or LT gains; LTCL only against LT gains. File ITR by due date (139(1)) to claim.</div></div>}
               {asset==="crypto" && <><div className="verdict"><div>No loss set-off or carry-forward for VDA transfers. Reinvestment and indexation do not reduce this subtotal. For all three years and a trade ledger, open the <a href="/tools/vda/">VDA transfer tool</a>.</div></div><VdaFlow gains={r.taxableGain||0} losses={Math.max(0,-r.grossGain)||0} tax={r.tax||0} cess={r.cess||0}/></>}
-              {r.reinvExempt > 0 && <div className="verdict ok"><div className="ic">✓</div><div>Reinvestment exemption of <b>₹{fmt(r.reinvExempt)}</b> applied. Sec 54EC bonds have a 5-year lock-in; Sec 54/54F require purchase within 2 yrs (construction 3 yrs).</div></div>}
+              {r.reinvExempt > 0 && <div className="verdict ok"><div className="ic">✓</div><div>Reinvestment exemption of <b>₹{fmt(r.reinvExempt)}</b> applied. {y.kind==="TY"?"Capital gain bonds under Sec 85 (earlier 54EC)":"Sec 54EC bonds"} have a 5-year lock-in; Sec 54/54F require purchase within 2 yrs (construction 3 yrs).</div></div>}
               <ExportBar
                 filename="calc-capgains"
                 summary={`Capital Gains · ${asset} · ${r.regime} · Gain ₹${fmt(r.grossGain)} · ${r.propertyComparison?"Pre-adjustment property subtotal":asset==="crypto"?"Subtotal before surcharge/rebate":"Tax"} ₹${fmt(r.totalTax)}`}
@@ -3648,7 +3649,11 @@
     };
 
     // ==================== 6. AIS / 26AS RECONCILER ====================
+    // AIS: Sec 510 of the Income-tax Act 2025 (earlier Sec 285BB). Processing: Sec 270(1)(a) from tax year 2026-27 has no clause
+    // for adding income shown in Form 26AS, 16 or 16A (earlier Sec 143(1)(a)(vi)); scrutiny notice under Sec 270(8) (earlier 143(2)).
     const AISReconcilerTool = () => {
+      const { y } = useYear();
+      const isTY = y.kind === "TY";
       const [rows, setRows] = useToolState("ais.rows",[
         {src:"AIS",cat:"Salary",amt:1200000,note:"Form 16 part B"},
         {src:"Declared",cat:"Salary",amt:1200000,note:""},
@@ -3663,16 +3668,24 @@
       const recon = useMemo(()=>{
         const cats = {};
         rows.forEach(r=>{
-          if(!cats[r.cat]) cats[r.cat]={ais:0,decl:0};
-          if(r.src==="AIS"||r.src==="26AS") cats[r.cat].ais += +r.amt||0;
-          else cats[r.cat].decl += +r.amt||0;
+          const k = (r.cat||"").trim() || "Other";
+          if(!cats[k]) cats[k]={ais:0,tas:0,decl:0};
+          if(r.src==="AIS") cats[k].ais += +r.amt||0;
+          else if(r.src==="26AS") cats[k].tas += +r.amt||0;
+          else cats[k].decl += +r.amt||0;
         });
-        return Object.entries(cats).map(([cat,v])=>({cat,...v,diff:v.ais-v.decl,match:Math.abs(v.ais-v.decl)<1}));
+        // The same income usually appears in both AIS and 26AS, so the higher of the two is taken, not the sum.
+        return Object.entries(cats).map(([cat,v])=>{
+          const reported = Math.max(v.ais, v.tas);
+          const diff = reported - v.decl;
+          return {cat, reported, decl:v.decl, diff, status: diff >= 1 ? "short" : diff <= -1 ? "more" : "match"};
+        });
       },[rows]);
-      const mismatches = recon.filter(r=>!r.match);
+      const mismatches = recon.filter(r=>r.status==="short");
+      const shortTotal = mismatches.reduce((a,r)=>a+r.diff,0);
       return (
         <div className="panel">
-          <PanelHead title="AIS / 26AS Reconciler" em="— spot the mismatch" sub="Paste rows from AIS or 26AS alongside your declared amounts. We flag mismatches before notice u/s 143(1)." meta={`AY ${currentAY()}-${(currentAY()+1)%100}<br/>Pre-filing check`}/>
+          <PanelHead title="AIS / 26AS Reconciler" em="— spot the mismatch" sub="Enter the amounts shown in your Annual Information Statement (Sec 510 of the Income-tax Act 2025, earlier Sec 285BB) or Form 26AS next to the amounts in your return. Income shown in the statements but not in the return is flagged before you file." meta={`${y.long}<br/>Pre-filing check`}/>
           <div className="tbl-wrap" style={{maxHeight:"none",overflow:"visible"}}>
             <table className="tbl">
               <thead><tr><th>Source</th><th>Category</th><th className="r">Amount (₹)</th><th>Note</th><th></th></tr></thead>
@@ -3693,22 +3706,24 @@
           <div style={{marginTop:20}}>
             <h3 style={{fontSize:15,fontWeight:700,color:"var(--navy)",marginBottom:10}}>Reconciliation summary</h3>
             <table className="tbl">
-              <thead><tr><th>Category</th><th className="r">AIS / 26AS</th><th className="r">Declared</th><th className="r">Diff</th><th>Status</th></tr></thead>
+              <thead><tr><th>Category</th><th className="r">AIS / 26AS (higher)</th><th className="r">Declared</th><th className="r">Diff</th><th>Status</th></tr></thead>
               <tbody>
                 {recon.map((r,i)=>(
-                  <tr key={i} style={{background:r.match?"transparent":"#FFF6F5"}}>
+                  <tr key={i} style={{background:r.status==="short"?"#FFF6F5":"transparent"}}>
                     <td><b>{r.cat}</b></td>
-                    <td className="r">₹{fmt(r.ais)}</td>
+                    <td className="r">₹{fmt(r.reported)}</td>
                     <td className="r">₹{fmt(r.decl)}</td>
-                    <td className="r" style={{color:r.match?"var(--ok)":"var(--danger)",fontWeight:700}}>{r.diff>=0?"+":""}₹{fmt(Math.abs(r.diff))}</td>
-                    <td>{r.match?<span style={{color:"var(--ok)",fontWeight:700}}>✓ Matched</span>:<span style={{color:"var(--danger)",fontWeight:700}}>✗ Mismatch</span>}</td>
+                    <td className="r" style={{color:r.status==="short"?"var(--danger)":r.status==="match"?"var(--ok)":"var(--fg-dim)",fontWeight:700}}>{r.diff>0?"+":r.diff<0?"−":""}₹{fmt(Math.abs(r.diff))}</td>
+                    <td>{r.status==="match"?<span style={{color:"var(--ok)",fontWeight:700}}>✓ Matched</span>:r.status==="short"?<span style={{color:"var(--danger)",fontWeight:700}}>✗ Not fully declared</span>:<span style={{color:"var(--fg-dim)",fontWeight:700}}>Declared more · check</span>}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          {mismatches.length>0 && <div className="verdict warn" style={{marginTop:14}}><div className="ic">!</div><div><b>{mismatches.length} mismatch{mismatches.length>1?"es":""} found.</b> Reconcile before filing — CPC compares declared totals with AIS automatically and issues 143(1) intimations. </div></div>}
-          {mismatches.length===0 && <div className="verdict ok" style={{marginTop:14}}><div className="ic">✓</div><div>All categories match. You are clean to file.</div></div>}
+          {mismatches.length>0 && <div className="verdict warn" style={{marginTop:14}}><div className="ic">!</div><div><b>{mismatches.length} categor{mismatches.length>1?"ies":"y"} short by ₹{fmt(shortTotal)} in all.</b> Include the income, or give feedback on the AIS entry on the e-filing portal if it is wrong or duplicated, before filing. {isTY
+            ? <>From tax year 2026-27, processing under Sec 270(1)(a) has no clause for adding income shown in Form 26AS or Form 16; a gap can instead lead to a scrutiny notice under Sec 270(8) (earlier Sec 143(2)), which can be issued up to three months after the end of the financial year in which the return is furnished.</>
+            : <>Up to FY 2025-26, income appearing in Form 26AS, Form 16 or Form 16A but left out of the return can be added while the return is processed under Sec 143(1)(a)(vi), after a notice giving you 30 days to respond; other gaps can lead to scrutiny under Sec 143(2).</>}</div></div>}
+          {mismatches.length===0 && <div className="verdict ok" style={{marginTop:14}}><div className="ic">✓</div><div>Every category entered is declared at or above the AIS / 26AS figure. Check that no AIS category has been left out of the table, and keep the working with your records.</div></div>}
         </div>
       );
     };
@@ -4028,6 +4043,8 @@
 
     // ==================== 12. SEC 54 / 54F / 54EC REINVESTMENT PLANNER ====================
     const CGReinvestTool = () => {
+      const { y } = useYear();
+      const isTY = y.kind === "TY";
       const [sub, setSub] = useToolState("cg.sub","54");
       const [saleDate, setSaleDate] = useToolState("cg.sd","2025-06-15");
       const [salePrice, setSalePrice] = useToolState("cg.sp",15000000);
@@ -4053,25 +4070,27 @@
           const taxable = ltcg - cap10Cr;
           return {ltcg,exemption:cap10Cr,taxable,tax:taxable*0.125,deadline:within2y,window:"Purchase: 1 yr before to 2 yr after · Construct: 3 yr after sale",cap:"₹10 Cr · only if not owning &gt;1 other residential at sale date"};
         }
-        // Sec 54EC: invest in NHAI/REC bonds within 6m, cap ₹50L per FY (and across two FYs ₹50L combined)
+        // Capital gain bonds: Sec 85 of the Income-tax Act 2025 from tax year 2026-27 (earlier Sec 54EC). Invest within 6 months;
+        // ₹50L cap in a year and across the year of transfer and the next year together (Sec 85(2), earlier second proviso to Sec 54EC(1)).
         const exemption = Math.min(reinvested, ltcg, 5000000);
         const taxable = ltcg - exemption;
-        return {ltcg,exemption,taxable,tax:taxable*0.125,deadline:within6m,window:"Within 6 months of sale",cap:"₹50 L per AY (NHAI / REC / IRFC / PFC bonds · 5-yr lock-in)"};
-      },[sub,saleDate,salePrice,costBasis,reinvested]);
+        return {ltcg,exemption,taxable,tax:taxable*0.125,deadline:within6m,window:"Within 6 months of sale",cap:isTY?"₹50 L in a tax year and across the year of transfer and the next (Sec 85(2)) · NHAI / REC and notified bonds · 5-yr lock-in":"₹50 L in a year and across the year of transfer and the next (NHAI / REC and notified bonds · 5-yr lock-in)"};
+      },[sub,saleDate,salePrice,costBasis,reinvested,isTY]);
+      const secLabel = sub==="54EC" ? (isTY ? "Sec 85 (earlier 54EC)" : "Sec 54EC") : `Sec ${sub}`;
       return (
         <div className="panel">
-          <PanelHead title="Sec 54 / 54F / 54EC" em="— reinvestment planner" sub="Visualises the reinvestment exemption available against your LTCG, with cap and deadline." meta="Sec 54 · Sec 54F · Sec 54EC"/>
+          <PanelHead title="Sec 54 / 54F / 54EC" em="— reinvestment planner" sub="Visualises the reinvestment exemption available against your LTCG, with cap and deadline. From tax year 2026-27 the capital gain bonds exemption is Sec 85 of the Income-tax Act 2025 (earlier Sec 54EC)." meta={isTY ? "Sec 54 · Sec 54F · Sec 85 (earlier 54EC)" : "Sec 54 · Sec 54F · Sec 54EC"}/>
           <div className="subtabs">
             <button className={sub==="54"?"active":""} onClick={()=>setSub("54")}>54 · Residential → Residential</button>
             <button className={sub==="54F"?"active":""} onClick={()=>setSub("54F")}>54F · Other Asset → Residential</button>
-            <button className={sub==="54EC"?"active":""} onClick={()=>setSub("54EC")}>54EC · Bonds</button>
+            <button className={sub==="54EC"?"active":""} onClick={()=>setSub("54EC")}>{isTY ? "Sec 85 (earlier 54EC) · Bonds" : "54EC · Bonds"}</button>
           </div>
           <div className="grid-2">
             <div className="form-group">
               <div className="field"><label>Date of sale</label><input type="date" value={saleDate} onChange={e=>setSaleDate(e.target.value)}/></div>
               <NumInput label="Sale consideration (₹)" value={salePrice} setValue={setSalePrice}/>
               <NumInput label="Indexed cost of acquisition" value={costBasis} setValue={setCostBasis}/>
-              <NumInput label={sub==="54F"?"Net consideration reinvested in new house":sub==="54EC"?"Amount in 54EC bonds":"Amount in new residential property"} value={reinvested} setValue={setReinvested}/>
+              <NumInput label={sub==="54F"?"Net consideration reinvested in new house":sub==="54EC"?(isTY?"Amount in capital gain bonds (Sec 85, earlier 54EC)":"Amount in 54EC bonds"):"Amount in new residential property"} value={reinvested} setValue={setReinvested}/>
             </div>
             <div>
               <div className="result">
@@ -4080,7 +4099,7 @@
                 <div className="sub">Tax after exemption · 12.5% post-Budget-2024</div>
                 <div className="breakdown">
                   <div className="bd-row"><span className="k">LTCG before exemption</span><span className="v">₹{fmt(r.ltcg)}</span></div>
-                  <div className="bd-row"><span className="k">Exemption under Sec {sub}</span><span className="v">₹{fmt(r.exemption)}</span></div>
+                  <div className="bd-row"><span className="k">Exemption under {secLabel}</span><span className="v">₹{fmt(r.exemption)}</span></div>
                   <div className="bd-row"><span className="k">Taxable LTCG</span><span className="v">₹{fmt(r.taxable)}</span></div>
                   <div className="bd-row total"><span className="k">Tax @ 12.5%</span><span className="v">₹{fmt(r.taxable*0.125)}</span></div>
                   <div className="bd-row"><span className="k">Cap</span><span className="v" dangerouslySetInnerHTML={{__html:r.cap}}/></div>
@@ -4322,41 +4341,48 @@
     };
 
     // ==================== 5. SEC 80U DISABILITY DEDUCTION ====================
+    // From tax year 2026-27: Sec 154 (earlier 80U) for the individual and Sec 127 (earlier 80DD) for a dependant, Income-tax Act 2025;
+    // ₹75,000, or ₹1,25,000 for severe disability (80% or more). Certificate: Rule 61 and Form 30 of the Income-tax Rules 2026
+    // (earlier Rule 11A and Form 10-IA) for autism, cerebral palsy and multiple disabilities.
     const Sec80UTool = () => {
       const [type, setType] = useToolState("80u.t", "self");
       const [severity, setSeverity] = useToolState("80u.s", "normal");
+      const { y } = useYear();
+      const isTY = y.kind === "TY";
       const r = useMemo(() => {
-        // Sec 80U (self) / Sec 80DD (dependent): ₹75K normal disability (40-79%), ₹1.25L severe (80%+)
         const deduction = severity === "severe" ? 125000 : 75000;
-        const section = type === "self" ? "Sec 80U" : "Sec 80DD";
+        const section = type === "self" ? (isTY ? "Sec 154 (earlier 80U)" : "Sec 80U") : (isTY ? "Sec 127 (earlier 80DD)" : "Sec 80DD");
         return { deduction, section };
-      }, [type, severity]);
+      }, [type, severity, isTY]);
+      const form = isTY ? "Form 30 under Rule 61 (earlier Form 10-IA)" : "Form 10-IA under Rule 11A";
       return (
         <div className="panel">
-          <PanelHead title="Sec 80U / 80DD" em="— disability deduction" sub="Flat deduction for taxpayer with disability (80U) or for maintenance of disabled dependent (80DD)." meta="Sec 80U · Sec 80DD"/>
+          <PanelHead title="Sec 80U / 80DD" em="— disability deduction · Sec 154 / 127 from tax year 2026-27" sub="Fixed deduction for a resident individual with disability (Sec 154 of the Income-tax Act 2025, earlier 80U) and for a resident individual or HUF maintaining a dependant with disability (Sec 127, earlier 80DD): ₹75,000, or ₹1,25,000 for severe disability of 80% or more. Old regime only." meta={isTY ? "Sec 154 · Sec 127<br/>earlier 80U · 80DD" : "Sec 80U · Sec 80DD"}/>
           <div className="grid-2">
             <div className="form-group">
-              <div className="field"><label>Who is disabled?</label><div className="seg-control">
-                <button className={type==="self"?"active":""} onClick={()=>setType("self")}>Self · Sec 80U</button>
-                <button className={type==="dependent"?"active":""} onClick={()=>setType("dependent")}>Dependent · Sec 80DD</button>
+              <div className="field"><label>Who has the disability?</label><div className="seg-control">
+                <button className={type==="self"?"active":""} onClick={()=>setType("self")}>{isTY ? "Self · Sec 154 (80U)" : "Self · Sec 80U"}</button>
+                <button className={type==="dependent"?"active":""} onClick={()=>setType("dependent")}>{isTY ? "Dependant · Sec 127 (80DD)" : "Dependant · Sec 80DD"}</button>
               </div></div>
-              <div className="field"><label>Severity</label><div className="seg-control">
-                <button className={severity==="normal"?"active":""} onClick={()=>setSeverity("normal")}>Normal (40-79%)</button>
-                <button className={severity==="severe"?"active":""} onClick={()=>setSeverity("severe")}>Severe (80%+)</button>
+              <div className="field"><label>Extent of disability (as certified)</label><div className="seg-control">
+                <button className={severity==="normal"?"active":""} onClick={()=>setSeverity("normal")}>40% to 79%</button>
+                <button className={severity==="severe"?"active":""} onClick={()=>setSeverity("severe")}>Severe · 80% or more</button>
               </div></div>
-              <div className="verdict"><div className="ic">i</div><div>Requires Form 10-IA (medical authority certificate) attached with ITR. Valid for 5 years unless permanent. Re-certification needed beyond expiry.</div></div>
+              <div className="verdict"><div className="ic">i</div><div><b>Certificate with the return:</b> a copy of the certificate from the medical authority is furnished with the return of income. For autism, cerebral palsy and multiple disabilities it is in {form}; for other disabilities it is the certificate prescribed under the disability law. If the certificate says the disability must be reassessed after a period, no deduction is allowed for the years after it expires until a new certificate is obtained ({isTY ? (type === "self" ? "Sec 154(2)(b)" : "Sec 127(7)") : (type === "self" ? "Sec 80U" : "Sec 80DD")}).</div></div>
+              {type === "dependent" && <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Who is a dependant:</b> the spouse, children, parents, brothers or sisters of the individual (or a member of the HUF) who depend wholly or mainly on the assessee. The deduction covers medical treatment, nursing, training and rehabilitation, or a deposit in an approved LIC or other insurer scheme for the dependant. It is not available if the dependant claims the self-disability deduction.</div></div>}
             </div>
             <div>
               <div className="result">
                 <div className="label">Deduction allowed {r.section}</div>
                 <div className="big"><span className="cur">₹</span>{fmt(r.deduction)}</div>
-                <div className="sub">Flat deduction, irrespective of actual expense</div>
+                <div className="sub">{type === "self" || !isTY ? "Fixed deduction, whatever the actual expense" : "Sec 127 is worded \"up to\" this amount"}</div>
                 <div className="breakdown">
-                  <div className="bd-row"><span className="k">Normal disability (40-79%)</span><span className="v">₹75,000</span></div>
-                  <div className="bd-row"><span className="k">Severe disability (≥80%)</span><span className="v">₹1,25,000</span></div>
+                  <div className="bd-row"><span className="k">Disability of 40% to 79%</span><span className="v">₹75,000</span></div>
+                  <div className="bd-row"><span className="k">Severe disability (80% or more)</span><span className="v">₹1,25,000</span></div>
                 </div>
               </div>
-              <div className="verdict warn"><div className="ic">!</div><div>Available only in <b>old regime</b>. Disabilities covered: blindness, low vision, leprosy-cured, hearing impairment, locomotor disability, mental retardation, mental illness, autism, cerebral palsy, multiple disabilities.</div></div>
+              {type === "dependent" && isTY && <div className="verdict" style={{marginBottom:"8px"}}><div className="ic">i</div><div><b>Fixed sum or actual spend?</b> The earlier Sec 80DD allowed a fixed ₹75,000 or ₹1,25,000 whatever the amount spent. Sec 127(1) says a deduction "up to" ₹75,000. Until this is clarified, keep proof of the expenditure or deposit for the year.</div></div>}
+              <div className="verdict warn"><div className="ic">!</div><div>Available only under the <b>old regime</b>. Disability has the meaning in the Persons with Disabilities Act 1995 and includes autism, cerebral palsy and multiple disability under the National Trust Act 1999: blindness, low vision, leprosy-cured, hearing impairment, locomotor disability, mental retardation and mental illness among others.</div></div>
             </div>
           </div>
         </div>
@@ -4364,52 +4390,60 @@
     };
 
     // ==================== 6. SEC 80DD / 80DDB MEDICAL TREATMENT ====================
+    // From tax year 2026-27: Sec 128 (earlier 80DDB) and Sec 126 (earlier 80D) of the Income-tax Act 2025.
+    // Sec 128: lower of amount paid or ₹40,000 (₹1,00,000 if the patient is a senior citizen), then reduced by insurance or
+    // employer reimbursement (Sec 128(3), earlier the proviso to Sec 80DDB). Prescription: Rule 62 (earlier Rule 11DD).
     const Sec80DDBTool = () => {
       const [section, setSection] = useToolState("80ddb.sec", "80DDB");
       const [age, setAge] = useToolState("80ddb.age", "below60");
       const [actualExpense, setActualExpense] = useToolState("80ddb.exp", 80000);
       const [insurance, setInsurance] = useToolState("80ddb.ins", 0);
+      const { y } = useYear();
+      const isTY = y.kind === "TY";
       const r = useMemo(() => {
         if (section === "80DDB") {
           const cap = age === "senior" ? 100000 : 40000;
-          const eligible = Math.max(0, actualExpense - insurance);
-          const deduction = Math.min(eligible, cap);
-          return { deduction, cap, eligible, label: "Sec 80DDB — Specified Medical Treatment" };
+          const beforeReimb = Math.min(actualExpense, cap);
+          const deduction = Math.max(0, beforeReimb - insurance);
+          return { deduction, cap, beforeReimb, sec: isTY ? "Sec 128 (earlier 80DDB)" : "Sec 80DDB", what: "Medical treatment of specified diseases" };
         }
         // 80D health insurance summary
         const cap = age === "senior" ? 50000 : 25000;
         const deduction = Math.min(actualExpense, cap);
-        return { deduction, cap, eligible: actualExpense, label: "Sec 80D — Health Insurance" };
-      }, [section, age, actualExpense, insurance]);
+        return { deduction, cap, beforeReimb: deduction, sec: isTY ? "Sec 126 (earlier 80D)" : "Sec 80D", what: "Health insurance" };
+      }, [section, age, actualExpense, insurance, isTY]);
       return (
         <div className="panel">
-          <PanelHead title="Sec 80D / 80DDB" em="— medical deductions" sub="Health insurance premium (80D) and specified medical treatment for self/dependent (80DDB). Conditions vary." meta="Sec 80D · Sec 80DDB"/>
+          <PanelHead title="Sec 80D / 80DDB" em="— medical deductions · Sec 126 / 128 from tax year 2026-27" sub="Medical treatment of specified diseases for yourself or a dependant (Sec 128 of the Income-tax Act 2025, earlier 80DDB): the amount paid up to ₹40,000, or ₹1,00,000 for a senior citizen patient, less any insurance or employer reimbursement. Also a short check of health insurance premium (Sec 126, earlier 80D). Old regime only." meta={isTY ? "Sec 128 · Sec 126<br/>earlier 80DDB · 80D" : "Sec 80DDB · Sec 80D"}/>
           <div className="grid-2">
             <div className="form-group">
               <div className="field"><label>Section</label><div className="seg-control">
-                <button className={section==="80D"?"active":""} onClick={()=>setSection("80D")}>80D · Insurance</button>
-                <button className={section==="80DDB"?"active":""} onClick={()=>setSection("80DDB")}>80DDB · Treatment</button>
+                <button className={section==="80D"?"active":""} onClick={()=>setSection("80D")}>{isTY ? "Sec 126 (80D) · Insurance" : "80D · Insurance"}</button>
+                <button className={section==="80DDB"?"active":""} onClick={()=>setSection("80DDB")}>{isTY ? "Sec 128 (80DDB) · Treatment" : "80DDB · Treatment"}</button>
               </div></div>
-              <div className="field"><label>Age band</label><div className="seg-control">
-                <button className={age==="below60"?"active":""} onClick={()=>setAge("below60")}>&lt;60</button>
-                <button className={age==="senior"?"active":""} onClick={()=>setAge("senior")}>Senior (≥60)</button>
+              <div className="field"><label>{section==="80DDB" ? "Age of the patient" : "Age of the insured"}</label><div className="seg-control">
+                <button className={age==="below60"?"active":""} onClick={()=>setAge("below60")}>Below 60</button>
+                <button className={age==="senior"?"active":""} onClick={()=>setAge("senior")}>Senior citizen (60 or more)</button>
               </div></div>
-              <NumInput label={section==="80DDB"?"Actual medical expense":"Health insurance premium paid"} value={actualExpense} setValue={setActualExpense}/>
-              {section==="80DDB" && <NumInput label="Reimbursement from insurance" value={insurance} setValue={setInsurance}/>}
-              {section==="80DDB" && <div className="verdict"><div className="ic">i</div><div>Specified diseases under <b>Rule 11DD</b>: cancer, AIDS, chronic renal failure, hemophilia, thalassemia, neurological diseases. Certificate from specialist required.</div></div>}
+              <NumInput label={section==="80DDB"?"Amount actually paid for treatment in the year":"Health insurance premium paid"} value={actualExpense} setValue={setActualExpense}/>
+              {section==="80DDB" && <NumInput label="Received from insurance or reimbursed by employer" value={insurance} setValue={setInsurance}/>}
+              {section==="80DDB" && <div className="verdict"><div className="ic">i</div><div><b>Specified diseases ({isTY ? "Rule 62, earlier Rule 11DD" : "Rule 11DD"}):</b> neurological diseases with disability of 40% or more (dementia, dystonia musculorum deformans, motor neuron disease, ataxia, chorea, hemiballismus, aphasia, Parkinson's disease), malignant cancers, full blown AIDS, chronic renal failure, and haemophilia or thalassaemia. A prescription from the relevant specialist (neurologist, oncologist, nephrologist or urologist, haematologist) is needed.</div></div>}
             </div>
             <div>
               <div className="result">
-                <div className="label">Deduction {r.label.split(" — ")[0]}</div>
+                <div className="label">Deduction {r.sec}</div>
                 <div className="big"><span className="cur">₹</span>{fmt(r.deduction)}</div>
-                <div className="sub">{r.label.split(" — ")[1]}</div>
+                <div className="sub">{r.what}</div>
                 <div className="breakdown">
-                  <div className="bd-row"><span className="k">Cap for age band</span><span className="v">₹{fmt(r.cap)}</span></div>
-                  <div className="bd-row"><span className="k">Eligible amount (post-insurance)</span><span className="v">₹{fmt(r.eligible)}</span></div>
+                  <div className="bd-row"><span className="k">Limit for the age band</span><span className="v">₹{fmt(r.cap)}</span></div>
+                  {section==="80DDB" && <div className="bd-row"><span className="k">Lower of amount paid and limit</span><span className="v">₹{fmt(r.beforeReimb)}</span></div>}
+                  {section==="80DDB" && <div className="bd-row"><span className="k">Less insurance or employer reimbursement</span><span className="v">−₹{fmt(Math.min(insurance, r.beforeReimb))}</span></div>}
                   <div className="bd-row total"><span className="k">Deduction allowed</span><span className="v">₹{fmt(r.deduction)}</span></div>
                 </div>
               </div>
-              <div className="verdict warn"><div className="ic">!</div><div>Available only in <b>old regime</b>. Cash payments not eligible (except preventive check-up up to ₹5,000).</div></div>
+              {section==="80DDB"
+                ? <div className="verdict warn"><div className="ic">!</div><div>Available only under the <b>old regime</b>, to a resident individual for himself or a dependant (spouse, children, parents, brothers, sisters) and to a resident HUF for a member. The reimbursement is taken off the deduction after the limit is applied, so a large claim can wipe it out.</div></div>
+                : <div className="verdict warn"><div className="ic">!</div><div>Available only under the <b>old regime</b>. Premium paid in cash is not allowed; only a preventive health check-up (up to ₹5,000) may be paid in cash.</div></div>}
             </div>
           </div>
         </div>
@@ -5299,7 +5333,7 @@
               {!result.isSenior && fdInterest > 0 && (
                 <div className="verdict" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>FD interest is NOT covered under Sec 80TTA</b> — it's fully taxable. Only SB + post office savings get the ₹10K relief. Senior citizens (60+) cover FD/RD under Sec 80TTB.</div></div>
               )}
-              <div className="verdict ok" style={{marginTop:result.isSenior?"0":"8px"}}><div className="ic">✓</div><div><b>If senior citizen with FD-heavy portfolio:</b> ₹50K Sec 80TTB is a powerful relief. Couple it with Form 15H to also stop Sec 194A TDS at source — total interest under taxable limit means zero tax deduction.</div></div>
+              <div className="verdict ok" style={{marginTop:result.isSenior?"0":"8px"}}><div className="ic">✓</div><div><b>Senior citizen with mostly deposit interest:</b> the ₹50,000 deduction under {isTY ? "Sec 153 (earlier 80TTB)" : "Sec 80TTB"} covers bank, co-operative bank and post office deposit interest. If the tax on your estimated total income for the year will be nil, also give the bank {isTY ? "a declaration in Form 121 (earlier Form 15H)" : "a declaration in Form 15H (Form 121 from 1 April 2026)"} so that no TDS is deducted on the interest. Nil tax on total income is the test, not the interest amount alone.</div></div>
               <div className="verdict" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>Not available under the new regime</b>, which is the default for individuals. To claim either deduction, opt out of the new regime: an individual without business or professional income chooses the old regime in the return itself for the year. Under the earlier law, Form 10-IEA was the separate option for those with business or professional income. Compare both regimes before choosing.</div></div>
             </div>
           </div>
@@ -5677,6 +5711,7 @@
 
     // Sec 50C — Property sale below SDV: deemed consideration at SDV.
     const Sec50CTool = () => {
+      const { y } = useYear();
       const [agreementValue, setAgreementValue] = useToolState("50c.agreement", 7500000);
       const [stampDutyValue, setStampDutyValue] = useToolState("50c.sdv", 8800000);
       const [acquisitionCost, setAcquisitionCost] = useToolState("50c.cost", 4000000);
@@ -5729,7 +5764,7 @@
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"10px",display:"flex",justifyContent:"space-between",fontSize:"14px"}}><span style={{fontWeight:700}}>LTCG (post FA-2024)</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.ltcg)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"15px"}}><span style={{fontWeight:700}}>LTCG tax @ 12.5%</span><b style={{fontFamily:"var(--mono)",color:"var(--gold,#FFB400)"}}>₹{fmt(result.tax)}</b></div>
               </div>
-              <div className="verdict ok"><div className="ic">✓</div><div><b>Reinvestment exemption:</b> Sec 54 (buy another residential property in 2 yrs / construct in 3 yrs) or Sec 54EC (capital gains bonds, ₹50L cap, NHAI/REC, 5-yr lockin). Both available against Sec 50C deemed LTCG.</div></div>
+              <div className="verdict ok"><div className="ic">✓</div><div><b>Reinvestment exemption:</b> Sec 54 (buy another residential property in 2 yrs / construct in 3 yrs) or {y.kind==="TY"?"Sec 85 (earlier 54EC)":"Sec 54EC"} (capital gain bonds, ₹50L cap, NHAI/REC and other notified bonds, 5-year lock-in). Both available against Sec 50C deemed LTCG.</div></div>
               <div className="verdict" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>Buyer-side mirror:</b> Sec 56(2)(x) taxes the SDV gap in buyer's hands as "Income from Other Sources". So the same gap hits BOTH parties. Negotiate or aim for ≥90% of SDV.</div></div>
               <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Booking-advance trick:</b> if advance received earlier (via banking only), use SDV on the booking date instead of registration date. Significant in long-construction projects where SDV jumps mid-build.</div></div>
             </div>
@@ -7356,14 +7391,20 @@
       );
     };
 
-    // Sec 44ADA — Presumptive taxation for specified professionals.
-    // 50% of gross receipts deemed as income; limit ₹50L (₹75L if cash ≤5%).
+    // Presumptive income of specified professions. From tax year 2026-27: Sec 58(2), Table serial number 3 of the Income-tax Act 2025
+    // (earlier Sec 44ADA): resident individual or firm other than an LLP; gross receipts up to ₹50L, or ₹75L where cash receipts
+    // (including non-account payee cheques and drafts, Sec 58(9)) do not exceed 5%; income at 50% of receipts or higher actual profit.
+    // Lower income with total income above the basic exemption limit needs books and audit (Sec 58(3), Sec 62 and 63; earlier 44ADA(4),
+    // 44AA and 44AB(e)). Advance tax in one instalment by 15 March (Sec 408(2), earlier Sec 211(1)(b)).
     const Sec44ADATool = () => {
       const [profession, setProfession] = useToolState("p44ada.prof", "CA / Cost Accountant");
       const [grossReceipts, setGrossReceipts] = useToolState("p44ada.gross", 4500000);
       const [cashReceipts, setCashReceipts] = useToolState("p44ada.cash", 150000);
       const [declaredHigher, setDeclaredHigher] = useToolState("p44ada.declared", 0);
       const [age, setAge] = useToolState("p44ada.age", "under60");
+      const { y } = useYear();
+      const isTY = y.kind === "TY";
+      const sec = isTY ? "Sec 58 (earlier 44ADA)" : "Sec 44ADA";
 
       const result = useMemo(() => {
         const cashPct = grossReceipts > 0 ? (cashReceipts / grossReceipts) * 100 : 0;
@@ -7371,33 +7412,28 @@
         const eligible = grossReceipts <= limit;
         const deemedAt50 = Math.round(grossReceipts * 0.50);
         const deemedIncome = Math.max(deemedAt50, declaredHigher || 0);
-        const tax = calcIncomeTax({
-          grossIncome: deemedIncome, regime: "new", section80C: 0, section80D: 0,
-          hra: 0, homeLoan: 0, nps: 0, nps80CCD2: 0, age,
-          otherDeductions: 0, isPensioner: false,
-        });
-        const taxOnFull = calcIncomeTax({
-          grossIncome: grossReceipts, regime: "new", section80C: 0, section80D: 0,
-          hra: 0, homeLoan: 0, nps: 0, nps80CCD2: 0, age,
-          otherDeductions: 0, isPensioner: false,
-        });
-        const savings = taxOnFull.totalTax - tax.totalTax;
-        return { cashPct, limit, eligible, deemedAt50, deemedIncome, tax, taxOnFull, savings };
-      }, [grossReceipts, cashReceipts, declaredHigher, age]);
+        // Professional income: no salary standard deduction. New regime, no other income or deductions.
+        const base = { regime: "new", section80C: 0, section80D: 0, hra: 0, homeLoan: 0, nps: 0, nps80CCD2: 0, age,
+          otherDeductions: 0, isPensioner: false, yearKey: y.key, noStdDeduction: true };
+        const tax = calcIncomeTax({ ...base, grossIncome: deemedIncome });
+        const taxOnFull = calcIncomeTax({ ...base, grossIncome: grossReceipts });
+        const difference = taxOnFull.totalTax - tax.totalTax;
+        return { cashPct, limit, eligible, deemedAt50, deemedIncome, tax, taxOnFull, difference };
+      }, [grossReceipts, cashReceipts, declaredHigher, age, y.key]);
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 44ADA · Professional Presumptive" em="— 50% deemed income for specified professionals" sub="Available to CAs, doctors, lawyers, architects, engineers, technical consultants, interior designers, accountants and film artists. Limit ₹50L gross receipts — raised to ₹75L if cash receipts are ≤5% of total (Finance Act 2023). No books, no audit. Advance tax due in one instalment by 15 March." meta={`FY ${currentFY()}<br/>Sec 44ADA · presumptive`}/>
+          <PanelHead title="Sec 44ADA · Professional Presumptive" em="— 50% deemed income · Sec 58 from tax year 2026-27" sub="For a resident individual or firm (other than an LLP) in a specified profession: legal, medical, engineering, architecture, accountancy, technical consultancy, interior decoration and notified professions such as film artists, company secretaries and information technology. Income is taken at 50% of gross receipts, or more if actually earned. Receipts limit ₹50 lakh, or ₹75 lakh where cash receipts are 5% or less (Sec 58(2) of the Income-tax Act 2025, Table serial number 3, earlier Sec 44ADA). Advance tax is due in one instalment by 15 March." meta={isTY ? `${y.long}<br/>Sec 58(2) · earlier 44ADA` : `${y.long}<br/>Sec 44ADA · presumptive`}/>
           <div className="grid-2col">
             <div>
               <div className="field">
                 <label>Profession</label>
                 <select value={profession} onChange={e=>setProfession(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
-                  {["CA / Cost Accountant","Medical / Doctor","Legal / Advocate","Architect","Engineer","Interior Designer","Technical Consultancy","Film Artist","Authorised Representative","Other notified profession"].map(p=>(<option key={p}>{p}</option>))}
+                  {["CA / Cost Accountant","Medical / Doctor","Legal / Advocate","Architect","Engineer","Interior Designer","Technical Consultancy","Film Artist","Company Secretary","Information Technology","Authorised Representative"].map(p=>(<option key={p}>{p}</option>))}
                 </select>
               </div>
-              <NumInput label="Gross receipts (FY)" value={grossReceipts} setValue={setGrossReceipts} hint="Total professional receipts from clients"/>
-              <NumInput label="Cash receipts (incl. in above)" value={cashReceipts} setValue={setCashReceipts} hint="Cash &lt;5% unlocks ₹75L limit"/>
+              <NumInput label="Gross receipts (year)" value={grossReceipts} setValue={setGrossReceipts} hint="Total professional receipts from clients"/>
+              <NumInput label="Cash receipts (included above)" value={cashReceipts} setValue={setCashReceipts} hint="Include cheques and drafts that are not account payee; 5% or less of receipts allows the ₹75L limit"/>
               <div className="field">
                 <label>Age</label>
                 <div className="seg-control">
@@ -7406,34 +7442,35 @@
                   <button className={age==="super"?"active":""} onClick={()=>setAge("super")}>80+</button>
                 </div>
               </div>
-              <NumInput label="Declared income (if higher than 50%)" value={declaredHigher} setValue={setDeclaredHigher} hint="Optional — declare more & still avoid books/audit"/>
+              <NumInput label="Income declared (if more than 50%)" value={declaredHigher} setValue={setDeclaredHigher} hint="Optional: profit actually earned, where it is higher"/>
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:result.eligible?"oklch(0.55 0.15 150 / 0.1)":"oklch(0.72 0.18 25 / 0.1)",border:`1px solid ${result.eligible?"var(--ok,#16a34a)":"var(--danger,#C0392B)"}`,marginBottom:"12px"}}>
                 <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"8px"}}>◆ Eligibility</div>
                 <div style={{fontSize:"15px",fontWeight:700,color:result.eligible?"var(--ok,#16a34a)":"var(--danger,#C0392B)",marginBottom:"4px"}}>
-                  {result.eligible ? "✓ Eligible for Sec 44ADA" : "✗ Exceeds presumptive limit"}
+                  {result.eligible ? `✓ Within the limit for ${sec}` : "✗ Receipts exceed the presumptive limit"}
                 </div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>
-                  Cash share: {fmt2(result.cashPct)}% → limit ₹{fmt(result.limit/100000)}L. Gross receipts ₹{fmt(grossReceipts/100000)}L.
+                  Cash share: {fmt2(result.cashPct)}% → limit ₹{fmt(result.limit/100000)}L. Gross receipts ₹{fmt2(grossReceipts/100000)}L.
                 </div>
               </div>
 
               <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
                 <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"12px"}}>◆ Deemed income</div>
-                <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>50% of gross</span><b>₹{fmt(result.deemedAt50)}</b></div>
-                {declaredHigher > result.deemedAt50 && <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Higher declared</span><b>₹{fmt(declaredHigher)}</b></div>}
+                <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>50% of gross receipts</span><b>₹{fmt(result.deemedAt50)}</b></div>
+                {declaredHigher > result.deemedAt50 && <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Higher income declared</span><b>₹{fmt(declaredHigher)}</b></div>}
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"10px",display:"flex",justifyContent:"space-between",fontSize:"15px"}}><span style={{fontWeight:700}}>Deemed income (taxable)</span><b style={{fontFamily:"var(--mono)",color:"var(--gold,#FFB400)"}}>₹{fmt(result.deemedIncome)}</b></div>
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"10px",paddingTop:"10px"}}>
-                  <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Tax under Sec 44ADA</span><b>₹{fmt(result.tax.totalTax)}</b></div>
-                  <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Tax if full receipts</span><b>₹{fmt(result.taxOnFull.totalTax)}</b></div>
-                  <div style={{display:"flex",justifyContent:"space-between",padding:"6px 0 0",fontSize:"14px",fontWeight:700,color:"var(--ok,#16a34a)"}}><span>Saving (no books, no audit)</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.savings)}</b></div>
+                  <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Tax on deemed income (new regime, with cess)</span><b>₹{fmt(result.tax.totalTax)}</b></div>
+                  <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Tax if all receipts were income</span><b>₹{fmt(result.taxOnFull.totalTax)}</b></div>
+                  <div style={{display:"flex",justifyContent:"space-between",padding:"6px 0 0",fontSize:"14px",fontWeight:700}}><span>Difference (ignores actual expenses)</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.difference)}</b></div>
                 </div>
               </div>
 
-              <div className="verdict ok"><div className="ic">✓</div><div><b>No books, no audit</b> if you stick to 50%. If you declare lower (actual income), you must maintain books u/s 44AA <em>and</em> get a tax audit u/s 44AB regardless of turnover.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Advance tax — single instalment by 15 March</b> (full amount). The quarterly 15%/45%/75%/100% schedule does NOT apply to Sec 44ADA. Plan cashflow accordingly.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>ITR-4 (Sugam)</b> is the form. Schedule BP shows gross receipts → 50% → presumptive income. If declared higher, mention in Sch BP-A.</div></div>
+              {!result.eligible && <div className="verdict warn" style={{marginBottom:"8px"}}><div className="ic">!</div><div><b>Presumptive basis not available:</b> receipts are above ₹{fmt(result.limit/100000)} lakh, so income is computed from books of account and a tax audit applies where receipts exceed ₹50 lakh. The figures above are shown only for comparison.</div></div>}
+              <div className="verdict ok"><div className="ic">✓</div><div><b>Books and audit:</b> none needed if you offer 50% of receipts or more. If you claim a lower income and your total income exceeds the basic exemption limit, you must keep books and get them audited ({isTY ? "Sec 58(3) with Sec 62 and 63" : "Sec 44ADA(4) with Sec 44AA and 44AB(e)"}). No further expense, depreciation or loss is allowed against the presumptive income.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Advance tax in one instalment</b> by 15 March, for the whole amount ({isTY ? "Sec 408(2), earlier Sec 211(1)(b)" : "Sec 211(1)(b)"}). The quarterly 15% / 45% / 75% / 100% schedule does not apply.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Who can use it:</b> a resident individual or a partnership firm other than an LLP. An HUF, an LLP and a non-resident cannot. Under the earlier rules, ITR-4 (Sugam) was the form where total income was up to ₹50 lakh; otherwise ITR-3, or ITR-5 for a firm.</div></div>
             </div>
           </div>
         </div>
@@ -8866,91 +8903,103 @@
       );
     };
 
-    // Sec 50AA — Specified MF & market-linked debentures: full STCG at slab, no indexation.
+    // Market-linked debentures, specified mutual funds and unlisted bonds: gains are short-term whatever the holding period.
+    // From tax year 2026-27: Sec 76 of the Income-tax Act 2025 (earlier Sec 50AA). "Specified Mutual Fund" (Sec 76(5)(b); earlier
+    // Sec 50AA as substituted by the Finance (No. 2) Act 2024 from 1-Apr-2026): a fund investing more than 65% of its total proceeds in
+    // debt and money market instruments, or a fund investing 65% or more in units of such a fund. Unlisted bonds and debentures
+    // transferred, redeemed or maturing on or after 23-Jul-2024 are also covered (Sec 76(2)(b)).
     const Sec50AATool = () => {
       const [sale, setSale] = useToolState("s50aa.sale", 1500000);
       const [cost, setCost] = useToolState("s50aa.cost", 1000000);
       const [acqDate, setAcqDate] = useToolState("s50aa.date", "post");
-      const [assetType, setAssetType] = useToolState("s50aa.type", "debtMF");
-      const [equityRatio, setEquityRatio] = useToolState("s50aa.eq", 0);
+      const [assetTypeRaw, setAssetType] = useToolState("s50aa.type", "debtMF");
+      const [debtRatio, setDebtRatio] = useToolState("s50aa.debt", 100);
+      const [fundKind, setFundKind] = useToolState("s50aa.kind", "direct");
       const [taxSlab, setTaxSlab] = useToolState("s50aa.slab", 30);
       const [holdMonths, setHoldMonths] = useToolState("s50aa.hold", 24);
+      const { y } = useYear();
+      const isTY = y.kind === "TY";
+      const sec = isTY ? "Sec 76 (earlier 50AA)" : "Sec 50AA";
+      const assetType = assetTypeRaw === "hybrid" ? "debtMF" : assetTypeRaw;
 
       const result = useMemo(() => {
         const gain = Math.max(0, sale - cost);
-        let regime, rate, taxableGain, indexationAllowed, surcharge;
-        // Sec 50AA applies if:
-        // - asset is MLD; OR
-        // - asset is "specified MF" (≤35% equity) AND acquired on/after 1-Apr-2023
+        let regime, rate;
         const isMLD = assetType === "mld";
-        const isSpecifiedMF = assetType === "debtMF" && equityRatio <= 35;
-        const captured50AA = isMLD || (isSpecifiedMF && acqDate === "post");
+        const isUnlistedBond = assetType === "unlisted";
+        // Specified Mutual Fund test: more than 65% in debt and money market instruments, or a fund of funds with 65% or more in such funds.
+        const isSpecifiedMF = assetType === "debtMF" && (fundKind === "fof" ? debtRatio >= 65 : debtRatio > 65);
+        const captured50AA = isMLD || isUnlistedBond || (isSpecifiedMF && acqDate === "post");
         if (captured50AA) {
-          regime = "Sec 50AA — full slab, no indexation";
+          regime = `${sec}: short-term, slab rate`;
           rate = taxSlab;
-          taxableGain = gain;
-          indexationAllowed = false;
-        } else if (assetType === "debtMF" && equityRatio > 35 && equityRatio < 65 && acqDate === "post") {
-          // Hybrid with 35-65% equity acquired post-Apr-2023: post-Budget 2024, taxed at 12.5% LT (>24m) or slab ST
-          if (holdMonths > 24) { regime = "Hybrid LTCG — 12.5% (post-23-Jul-24)"; rate = 12.5; }
-          else { regime = "Hybrid STCG — slab"; rate = taxSlab; }
-          taxableGain = gain; indexationAllowed = false;
-        } else if (assetType === "debtMF" && acqDate === "pre") {
-          // Pre-Apr 2023: indexation on LTCG (>36m) at 20%; STCG at slab
-          if (holdMonths > 36) { regime = "Legacy debt MF LTCG — 20% indexed"; rate = 20; indexationAllowed = true; taxableGain = gain; }
-          else { regime = "Legacy debt MF STCG — slab"; rate = taxSlab; indexationAllowed = false; taxableGain = gain; }
+        } else if (holdMonths > 24) {
+          // Other (non-equity) mutual fund units, or specified fund units bought before 1-Apr-2023: long-term after 24 months,
+          // 12.5% without indexation for transfers on or after 23-Jul-2024.
+          regime = isSpecifiedMF ? "Units bought before 1-Apr-2023: long-term, 12.5%" : "Not a specified fund: long-term, 12.5%";
+          rate = 12.5;
         } else {
-          regime = "Equity-MF (≥65%) — fall back to Sec 111A/Sec 112A"; rate = holdMonths > 12 ? 12.5 : 20; taxableGain = gain; indexationAllowed = false;
+          regime = isSpecifiedMF ? "Units bought before 1-Apr-2023: short-term, slab rate" : "Not a specified fund: short-term, slab rate";
+          rate = taxSlab;
         }
-        const tax = Math.round(taxableGain * rate / 100);
+        const tax = Math.round(gain * rate / 100);
         const cess = Math.round(tax * 0.04);
         const total = tax + cess;
-        return { gain, regime, rate, taxableGain, indexationAllowed, tax, cess, total, captured50AA };
-      }, [sale, cost, acqDate, assetType, equityRatio, taxSlab, holdMonths]);
+        return { gain, regime, rate, tax, cess, total, captured50AA, isSpecifiedMF };
+      }, [sale, cost, acqDate, assetType, debtRatio, fundKind, taxSlab, holdMonths, sec]);
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 50AA · Specified MF & MLD" em="— No indexation · slab rate" sub="FA 2023 Sec 50AA treats gains on debt-oriented mutual funds (equity ≤ 35%) acquired on/after 1-Apr-2023, and on market-linked debentures, as short-term regardless of holding period — taxed at full slab with no indexation. Killed the historic 20%-with-indexation benefit on debt MF." meta={`Sec 50AA · FA 2023<br/>kills debt-MF indexation`}/>
+          <PanelHead title="Sec 50AA · Specified MF & MLD" em="— Sec 76 from tax year 2026-27 · no indexation · slab rate" sub="Gains on units of a specified mutual fund bought on or after 1 April 2023, on market-linked debentures and on unlisted bonds or debentures transferred, redeemed or maturing on or after 23 July 2024 are short-term capital gains whatever the holding period, taxed at the slab rate with no indexation (Sec 76 of the Income-tax Act 2025, earlier Sec 50AA). A specified mutual fund is one that invests more than 65% of its money in debt and money market instruments." meta={isTY ? "Sec 76 (earlier 50AA)<br/>short-term at slab" : "Sec 50AA<br/>short-term at slab"}/>
           <div className="grid-2col">
             <div>
               <div className="field">
                 <label>Asset type</label>
                 <select value={assetType} onChange={e=>setAssetType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
-                  <option value="debtMF">Debt-oriented mutual fund</option>
+                  <option value="debtMF">Mutual fund units (debt, hybrid, gold, international)</option>
                   <option value="mld">Market-linked debenture (MLD)</option>
-                  <option value="hybrid">Hybrid fund (35-65% equity)</option>
+                  <option value="unlisted">Unlisted bond or debenture</option>
                 </select>
               </div>
-              {assetType==="debtMF" && <NumInput label="Equity ratio of fund %" value={equityRatio} setValue={setEquityRatio} hint="≤ 35% triggers Sec 50AA" suffix="" max={100}/>}
-              <NumInput label="Sale consideration" value={sale} setValue={setSale}/>
+              {assetType==="debtMF" && <div className="field">
+                <label>Fund structure</label>
+                <div className="seg-control">
+                  <button className={fundKind==="direct"?"active":""} onClick={()=>setFundKind("direct")}>Invests directly</button>
+                  <button className={fundKind==="fof"?"active":""} onClick={()=>setFundKind("fof")}>Fund of funds</button>
+                </div>
+              </div>}
+              {assetType==="debtMF" && <NumInput label={fundKind==="fof" ? "Share invested in units of debt funds %" : "Share invested in debt and money market instruments %"} value={debtRatio} setValue={setDebtRatio} hint={fundKind==="fof" ? "65% or more makes it a specified fund" : "More than 65% makes it a specified fund (annual average of daily closing figures)"} suffix="" max={100}/>}
+              <NumInput label="Sale or redemption value" value={sale} setValue={setSale}/>
               <NumInput label="Cost of acquisition" value={cost} setValue={setCost}/>
               <NumInput label="Holding period (months)" value={holdMonths} setValue={setHoldMonths} suffix="" max={360}/>
-              <div className="field">
+              {assetType==="debtMF" && <div className="field">
                 <label>Units acquired</label>
                 <div className="seg-control">
                   <button className={acqDate==="post"?"active":""} onClick={()=>setAcqDate("post")}>On/after 1-Apr-2023</button>
                   <button className={acqDate==="pre"?"active":""} onClick={()=>setAcqDate("pre")}>Before 1-Apr-2023</button>
                 </div>
-              </div>
+              </div>}
               <NumInput label="Marginal tax slab %" value={taxSlab} setValue={setTaxSlab} suffix="" max={42}/>
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:`1px solid ${result.captured50AA?"var(--danger,#C0392B)":"var(--line-soft)"}`,marginBottom:"12px"}}>
                 <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Tax on gain</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.total)}</div>
-                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.regime} · {result.rate.toFixed ? result.rate.toFixed(1) : result.rate}% on ₹{fmt(result.taxableGain)} + 4% cess</div>
+                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.regime} · {result.rate}% on ₹{fmt(result.gain)} + 4% cess</div>
               </div>
               <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
-                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Sale consideration</span><b>₹{fmt(sale)}</b></div>
+                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Sale or redemption value</span><b>₹{fmt(sale)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Cost of acquisition</span><b>₹{fmt(cost)}</b></div>
-                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Gross gain</span><b>₹{fmt(result.gain)}</b></div>
-                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Indexation allowed</span><b style={{color:result.indexationAllowed?"var(--ok,#16a34a)":"var(--danger,#C0392B)"}}>{result.indexationAllowed?"Yes":"No"}</b></div>
+                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Gain</span><b>₹{fmt(result.gain)}</b></div>
+                {assetType==="debtMF" && <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Specified mutual fund?</span><b>{result.isSpecifiedMF ? "Yes" : "No"}</b></div>}
+                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Indexation allowed</span><b style={{color:"var(--danger,#C0392B)"}}>No</b></div>
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"6px",display:"flex",justifyContent:"space-between",fontSize:"14px"}}><span style={{fontWeight:700}}>Tax @ {result.rate}%</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.tax)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>+ 4% cess</span><b>₹{fmt(result.cess)}</b></div>
               </div>
-              {result.captured50AA && <div className="verdict warn"><div className="ic">⚠</div><div><b>Sec 50AA caught:</b> the entire gain is taxed at your marginal slab with no indexation, regardless of holding period. There's no LTCG benefit on these units.</div></div>}
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Set-off:</b> Sec 50AA gain is treated as STCG for set-off purposes — short-term capital losses can be set off against it. Long-term capital losses cannot.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Grandfathered units</b> (acquired before 1-Apr-2023) in pure debt MF still get 20% with indexation if held &gt; 36 months. Worth selling old units first.</div></div>
+              {assetType==="debtMF" && debtRatio <= 35 && <div className="verdict warn" style={{marginBottom:"8px"}}><div className="ic">!</div><div><b>Mostly equity?</b> The figure assumes a non-equity fund. If 65% or more of the fund is in domestic equity shares, it is an equity-oriented fund: use the Sec 111A and Sec 112A calculators instead.</div></div>}
+              {result.captured50AA && <div className="verdict warn"><div className="ic">⚠</div><div><b>{sec} applies:</b> the gain (sale value less cost and transfer expenses, with no deduction for securities transaction tax) is short-term capital gain taxed at your slab rate, however long you held it.</div></div>}
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Set-off:</b> the gain is short-term, so short-term capital losses can be set off against it; long-term capital losses cannot.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Units bought before 1 April 2023,</b> and funds that are not specified funds (for example most hybrid, gold and international funds with 65% or less in debt), are long-term after 24 months and taxed at 12.5% without indexation on transfers from 23 July 2024. The earlier 20% rate with indexation no longer applies. Equity-oriented funds are taxed under the listed-equity rules instead.</div></div>
             </div>
           </div>
         </div>
@@ -9194,6 +9243,8 @@
       const [slab, setSlab] = useToolState("s54ec.slab", 30);
       const [withinWindow, setWithinWindow] = useToolState("s54ec.win", true);
       const [premature, setPremature] = useToolState("s54ec.early", false);
+      const { y } = useYear();
+      const isTY = y.kind === "TY";
 
       const result = useMemo(() => {
         const cap = 5000000;
@@ -9217,11 +9268,11 @@
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 85 · Capital Gain Bonds" em="— earlier Sec 54EC · ₹50L cap · 5-year lock-in" sub="Long-term capital gain on land or building is exempt to the extent it is invested, within six months of the transfer, in bonds redeemable after five years: NHAI and REC bonds, and other bonds notified by the Central Government, such as those of PFC, IRFC and HUDCO (Sec 85 of the Income-tax Act 2025 from tax year 2026-27, earlier Sec 54EC). The investment cannot exceed ₹50 lakh in a tax year, or in the year of transfer and the next year together. Interest on the bonds is taxable. A transfer, conversion into money or loan against the bonds within five years makes the exempt gain taxable in that year." meta={`Sec 85 (earlier 54EC)<br/>₹50L cap · 5-yr lock-in`}/>
+          <PanelHead title="Sec 85 / 54EC · Capital Gain Bonds" em="— ₹50L cap · 5-year lock-in" sub="Long-term capital gain on land or building is exempt to the extent it is invested, within six months of the transfer, in bonds redeemable after five years: NHAI and REC bonds, and other bonds notified by the Central Government, such as those of PFC, IRFC and HUDCO (Sec 85 of the Income-tax Act 2025 from tax year 2026-27, earlier Sec 54EC). The investment cannot exceed ₹50 lakh in a tax year, or in the year of transfer and the next year together. Interest on the bonds is taxable. A transfer, conversion into money or loan against the bonds within five years makes the exempt gain taxable in that year." meta={isTY ? `Sec 85 (earlier 54EC)<br/>₹50L cap · 5-yr lock-in` : `Sec 54EC<br/>₹50L cap · 5-yr lock-in`}/>
           <div className="grid-2col">
             <div>
               <NumInput label="LTCG on land/building" value={ltcg} setValue={setLtcg}/>
-              <NumInput label="Bond investment" value={investAmount} setValue={setInvestAmount} hint="Up to ₹50 lakh in all (Sec 85(2))" max={5000000}/>
+              <NumInput label="Bond investment" value={investAmount} setValue={setInvestAmount} hint={isTY ? "Up to ₹50 lakh in all (Sec 85(2))" : "Up to ₹50 lakh in all (provisos to Sec 54EC(1))"} max={5000000}/>
               <div className="field">
                 <label>Issuer</label>
                 <select value={issuer} onChange={e=>setIssuer(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
@@ -9257,16 +9308,16 @@
               </div>
               <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Eligible investment</span><b>₹{fmt(result.eligibleInvest)}</b></div>
-                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Exemption (Sec 85)</span><b style={{color:"var(--ok,#16a34a)"}}>₹{fmt(result.sec54ECExemption)}</b></div>
+                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Exemption ({isTY ? "Sec 85, earlier 54EC" : "Sec 54EC"})</span><b style={{color:"var(--ok,#16a34a)"}}>₹{fmt(result.sec54ECExemption)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Taxable LTCG remaining</span><b>₹{fmt(result.taxableLTCG)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>LTCG tax @ 12.5% + cess</span><b>₹{fmt(result.totalLtcgTax)}</b></div>
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"6px",display:"flex",justifyContent:"space-between",fontSize:"13.5px"}}><span style={{color:"var(--fg-dim)"}}>Annual coupon</span><b>₹{fmt(Math.round(result.annualInterest))}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Post-tax annual income</span><b>₹{fmt(Math.round(result.postTaxInterestAnnual))}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>5-year tax on coupons</span><b>₹{fmt(Math.round(result.fiveYearTaxOnInterest))}</b></div>
               </div>
-              {result.reversal > 0 && <div className="verdict warn"><div className="ic">⚠</div><div><b>Exemption withdrawn:</b> the ₹{fmt(result.reversal)} exempted becomes long-term capital gain of the tax year in which the bonds are transferred or converted into money. A loan or advance against the bonds counts as conversion on the date of the loan (Sec 85(3) and (4)).</div></div>}
-              <div className="verdict ok" style={{marginTop:"8px"}}><div className="ic">✓</div><div><b>₹50L cap covers two years:</b> the investment from the gain cannot exceed ₹50 lakh in a tax year, or in the year of transfer and the next year together (Sec 85(2), earlier the second proviso to Sec 54EC(1)). Splitting it across the six-month window does not raise the limit.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>No double benefit:</b> the amount invested in the bonds cannot also be claimed as a deduction under Sec 123 (earlier Sec 80C) (Sec 85(5)).</div></div>
+              {result.reversal > 0 && <div className="verdict warn"><div className="ic">⚠</div><div><b>Exemption withdrawn:</b> the ₹{fmt(result.reversal)} exempted becomes long-term capital gain of the tax year in which the bonds are transferred or converted into money. A loan or advance against the bonds counts as conversion on the date of the loan ({isTY ? "Sec 85(3) and (4)" : "Sec 54EC(2)"}).</div></div>}
+              <div className="verdict ok" style={{marginTop:"8px"}}><div className="ic">✓</div><div><b>₹50L cap covers two years:</b> the investment from the gain cannot exceed ₹50 lakh in a tax year, or in the year of transfer and the next year together ({isTY ? "Sec 85(2), earlier the second proviso to Sec 54EC(1)" : "second proviso to Sec 54EC(1)"}). Splitting it across the six-month window does not raise the limit.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>No double benefit:</b> the amount invested in the bonds cannot also be claimed as a deduction under {isTY ? "Sec 123 (earlier Sec 80C) (Sec 85(5))" : "Sec 80C (Sec 54EC)"}.</div></div>
               <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Worth it?</b> Here the bonds save ₹{fmt(result.taxSaved)} of tax now. They pay ₹{fmt(Math.round(result.annualInterest))} a year at {rate}%, taxed at your slab, and the money is locked for five years. The real cost is any lower return than other investments over those years.</div></div>
             </div>
           </div>
@@ -9433,63 +9484,81 @@
       );
     };
 
-    // Sec 270A — under-reporting (50%) / misreporting (200%) penalty on tax of under-reported income.
+    // Penalty for under-reporting and misreporting. From tax year 2026-27: Sec 439 of the Income-tax Act 2025 (50% under Sec 439(9),
+    // 200% for misreporting under Sec 439(10), cases in Sec 439(11), tax base X - Y under Sec 439(12)(c)); waiver under Sec 440.
+    // Up to FY 2025-26: earlier Sec 270A (50% / 200%, Sec 270A(7), (8), (9), (10)) with immunity under Sec 270AA for under-reporting only.
     const Sec270ATool = () => {
       const [underReported, setUnderReported] = useToolState("s270a.amt", 1000000);
       const [reportedTax, setReportedTax] = useToolState("s270a.rt", 200000);
       const [revisedTax, setRevisedTax] = useToolState("s270a.vt", 500000);
       const [nature, setNature] = useToolState("s270a.nature", "under");
       const [immunity, setImmunity] = useToolState("s270a.imm", false);
+      const { y } = useYear();
+      const isTY = y.kind === "TY";
+      // Unexplained income as a misreporting case exists only under the new Act; the earlier law used Sec 271AAC instead.
+      const nat = !isTY && nature === "unexpl" ? "mis" : nature;
 
       const result = useMemo(() => {
         const taxOnUnderReported = Math.max(0, revisedTax - reportedTax);
-        let rate = nature === "mis" ? 2.0 : 0.5;
-        let penalty = taxOnUnderReported * rate;
-        // Sec 270AA immunity if assessee accepts addition, pays tax & interest within demand-notice period
-        if (immunity && nature === "under") penalty = 0;
-        return { taxOnUnderReported, rate, penalty: Math.round(penalty), immunityAvailable: nature === "under" };
-      }, [underReported, reportedTax, revisedTax, nature, immunity]);
+        const rate = nat === "under" ? 0.5 : 2.0;
+        const fullPenalty = Math.round(taxOnUnderReported * rate);
+        // Waiver: new law (Sec 440) for every case, on paying tax and interest and, for misreporting, additional income-tax
+        // of 100% (120% for Sec 439(11)(g)) in lieu of the penalty. Earlier law (Sec 270AA): under-reporting only.
+        const waiverAvailable = isTY || nat === "under";
+        const waived = immunity && waiverAvailable;
+        const addlRate = !waived ? 0 : nat === "under" ? 0 : nat === "unexpl" ? 1.2 : 1.0;
+        const addlTax = Math.round(taxOnUnderReported * addlRate);
+        const penalty = waived ? 0 : fullPenalty;
+        const cost = penalty + addlTax;
+        return { taxOnUnderReported, rate, fullPenalty, penalty, addlRate, addlTax, cost, waived, waiverAvailable };
+      }, [underReported, reportedTax, revisedTax, nat, immunity, isTY]);
 
+      const sec = isTY ? "Sec 439" : "Sec 270A";
       return (
         <div className="panel">
-          <PanelHead title="Sec 270A · Under/Misreporting Penalty" em="— 50% or 200% of incremental tax" sub="Replaced Sec 271(1)(c) from AY 2017-18. Under-reporting (math errors, missed income): 50% of additional tax payable. Misreporting (false claim, fictitious deduction, willful understatement): 200%. Sec 270AA gives immunity in cases of mere under-reporting if assessee pays tax + interest and doesn't appeal." meta={`Sec 270A · Sec 270AA<br/>50% or 200% of tax`}/>
+          <PanelHead title="Under-reporting & Misreporting Penalty" em="— Sec 439 (earlier 270A) · 50% or 200% of tax" sub="Penalty on the tax payable on under-reported income: 50% for under-reporting and 200% where the under-reporting is in consequence of misreporting. From tax year 2026-27 this is Sec 439 of the Income-tax Act 2025, with waiver under Sec 440 that also covers misreporting if additional income-tax is paid in lieu of the penalty. Up to FY 2025-26 the earlier Sec 270A applies, with immunity under Sec 270AA for under-reporting only." meta={isTY ? `Sec 439 · Sec 440<br/>earlier 270A · 270AA` : `Sec 270A · Sec 270AA<br/>50% or 200% of tax`}/>
           <div className="grid-2col">
             <div>
-              <NumInput label="Under-reported income (addition)" value={underReported} setValue={setUnderReported}/>
-              <NumInput label="Tax on returned income (per ITR)" value={reportedTax} setValue={setReportedTax}/>
-              <NumInput label="Tax on assessed income (post-addition)" value={revisedTax} setValue={setRevisedTax}/>
+              <NumInput label="Under-reported income (addition)" value={underReported} setValue={setUnderReported} hint="Shown against the penalty; the two tax figures below drive the result"/>
+              <NumInput label={isTY ? "Tax on income processed under Sec 270(1)(a) or last assessed (Y)" : "Tax on income processed under Sec 143(1)(a) or last assessed"} value={reportedTax} setValue={setReportedTax}/>
+              <NumInput label={isTY ? "Tax on that income plus the under-reported income (X)" : "Tax on that income plus the under-reported income"} value={revisedTax} setValue={setRevisedTax}/>
               <div className="field">
                 <label>Nature of default</label>
                 <div className="seg-control">
-                  <button className={nature==="under"?"active":""} onClick={()=>setNature("under")}>Under-reporting · 50%</button>
-                  <button className={nature==="mis"?"active":""} onClick={()=>setNature("mis")}>Misreporting · 200%</button>
+                  <button className={nat==="under"?"active":""} onClick={()=>setNature("under")}>Under-reporting · 50%</button>
+                  <button className={nat==="mis"?"active":""} onClick={()=>setNature("mis")}>Misreporting · 200%</button>
+                  {isTY && <button className={nat==="unexpl"?"active":""} onClick={()=>setNature("unexpl")}>Unexplained income · 200%</button>}
                 </div>
               </div>
-              {nature==="under" && (
+              {result.waiverAvailable && (
                 <div className="field">
-                  <label>Sec 270AA immunity sought?</label>
+                  <label>{isTY ? "Waiver under Sec 440 sought?" : "Immunity under Sec 270AA sought?"}</label>
                   <div className="seg-control">
-                    <button className={immunity?"active":""} onClick={()=>setImmunity(true)}>Yes — pay &amp; close</button>
-                    <button className={!immunity?"active":""} onClick={()=>setImmunity(false)}>No — defend in CIT(A)</button>
+                    <button className={immunity?"active":""} onClick={()=>setImmunity(true)}>Yes — pay and do not appeal</button>
+                    <button className={!immunity?"active":""} onClick={()=>setImmunity(false)}>No — contest in appeal</button>
                   </div>
                 </div>
               )}
-              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Misreporting examples (Sec 270A(9)):</b> false entries, suppression of facts, claim of deduction without basis, recording of factual misreps. The AO must establish — burden is higher than mere under-reporting.</div></div>
+              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Misreporting cases ({isTY ? "Sec 439(11)" : "Sec 270A(9)"}):</b> misrepresentation or suppression of facts, failure to record investments, claim of expenditure not substantiated by evidence, false entries in the books, failure to record a receipt bearing on total income, and failure to report an international or specified domestic transaction{isTY ? "; from tax year 2026-27 also unexplained income under Sec 195(1)(b) (clause (g))" : ""}.</div></div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:result.penalty===0?"oklch(0.55 0.15 150 / 0.1)":"oklch(0.72 0.18 25 / 0.1)",border:`1px solid ${result.penalty===0?"var(--ok,#16a34a)":"var(--danger,#C0392B)"}`,marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Sec 270A penalty</div>
-                <div style={{fontSize:"30px",fontWeight:900,color:result.penalty===0?"var(--ok,#16a34a)":"var(--danger,#C0392B)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.penalty)}</div>
-                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{(result.rate*100).toFixed(0)}% of ₹{fmt(result.taxOnUnderReported)} additional tax</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:result.cost===0?"oklch(0.55 0.15 150 / 0.1)":"oklch(0.72 0.18 25 / 0.1)",border:`1px solid ${result.cost===0?"var(--ok,#16a34a)":"var(--danger,#C0392B)"}`,marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ {result.waived && result.addlTax > 0 ? "Additional income-tax in lieu of penalty" : `${sec} penalty`}</div>
+                <div style={{fontSize:"30px",fontWeight:900,color:result.cost===0?"var(--ok,#16a34a)":"var(--danger,#C0392B)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.cost)}</div>
+                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.waived ? (result.addlTax > 0 ? `${(result.addlRate*100).toFixed(0)}% of ₹${fmt(result.taxOnUnderReported)} instead of a ₹${fmt(result.fullPenalty)} penalty` : `Penalty of ₹${fmt(result.fullPenalty)} waived`) : `${(result.rate*100).toFixed(0)}% of ₹${fmt(result.taxOnUnderReported)} tax on under-reported income`}</div>
               </div>
               <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
-                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Tax on assessed income</span><b>₹{fmt(revisedTax)}</b></div>
-                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>− Tax on returned income</span><b>−₹{fmt(reportedTax)}</b></div>
-                <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"6px",display:"flex",justifyContent:"space-between",fontSize:"13.5px"}}><span style={{fontWeight:700}}>Δ Additional tax payable</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.taxOnUnderReported)}</b></div>
-                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Penalty rate</span><b>{(result.rate*100).toFixed(0)}%</b></div>
+                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Tax including the under-reported income</span><b>₹{fmt(revisedTax)}</b></div>
+                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>− Tax on income processed or last assessed</span><b>−₹{fmt(reportedTax)}</b></div>
+                <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"6px",display:"flex",justifyContent:"space-between",fontSize:"13.5px"}}><span style={{fontWeight:700}}>Tax payable on under-reported income ({isTY ? "Sec 439(12)" : "Sec 270A(10)"})</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.taxOnUnderReported)}</b></div>
+                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Penalty rate ({nat === "under" ? (isTY ? "Sec 439(9)" : "Sec 270A(7)") : (isTY ? "Sec 439(10)" : "Sec 270A(8)")})</span><b>{(result.rate*100).toFixed(0)}%</b></div>
+                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Penalty before any waiver</span><b>₹{fmt(result.fullPenalty)}</b></div>
+                {underReported > 0 && <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>As a share of the under-reported income</span><b>{(result.cost / underReported * 100).toFixed(1)}%</b></div>}
               </div>
-              <div className="verdict ok"><div className="ic">✓</div><div><b>Sec 270AA immunity, up to FY 2025-26 (under-reporting only):</b> available if you pay the tax and interest within the period in the demand notice, do not appeal, and apply in Form 68 within one month from the end of the month in which the order is received. Not available for misreporting. <b>From tax year 2026-27 (Sec 440):</b> waiver also extends to misreporting if, besides the tax and interest, additional income-tax of 100% of the tax on the under-reported income (120% for unexplained income under Sec 439(11)(g)) is paid in lieu of the penalty, with no appeal; apply within one month from the end of the month in which the order is received.</div></div>
-              <div className="verdict warn" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>Misreporting is 4× worse</b> — and AO often <em>starts</em> by alleging misreporting to extract a higher penalty. Documentation of bona fide basis (CA opinion, valuation reports, transfer-pricing studies) is the best defence.</div></div>
+              {isTY
+                ? <div className="verdict ok"><div className="ic">✓</div><div><b>Waiver under Sec 440, from tax year 2026-27:</b> the penalty is waived, with immunity from prosecution under Sec 478 and 479, if the tax and interest in the demand notice are paid within the time allowed, no appeal is filed, and for misreporting additional income-tax of 100% of the tax on the under-reported income (120% for unexplained income under Sec 439(11)(g)) is paid in lieu of the penalty. Apply within one month from the end of the month in which the order is received.</div></div>
+                : <div className="verdict ok"><div className="ic">✓</div><div><b>Immunity under Sec 270AA, up to FY 2025-26 (under-reporting only):</b> available if you pay the tax and interest within the period in the demand notice, do not appeal, and apply in Form 68 within one month from the end of the month in which the order is received. Not available for misreporting.</div></div>}
+              <div className="verdict warn" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>Misreporting costs four times as much:</b> the Assessing Officer has to show which case of misreporting applies. Keep the basis for every claim on record (opinions, valuation reports, transfer pricing studies). An explanation found bona fide, with all material facts disclosed, is left out of under-reported income ({isTY ? "Sec 439(8)(a)" : "Sec 270A(6)(a)"}), but this does not help where there is misreporting.</div></div>
               <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Unexplained income (earlier Sec 68 to 69D):</b> up to FY 2025-26, income taxed under Sec 115BBE attracted the separate 10% penalty under Sec 271AAC <em>instead of</em> Sec 270A. From tax year 2026-27 that separate penalty is omitted; such income (Sec 102 to 106 of the Income-tax Act 2025) determined by the Assessing Officer and not shown in the return is misreporting under Sec 439(11)(g), with a penalty of 200% of the tax (see the unexplained income calculator).</div></div>
             </div>
           </div>
@@ -14592,7 +14661,7 @@
       sec269su:     { label:"Sec 187 / 269SU Digital Modes", comp: Sec269SUTool },
       penalty:      { label:"Late Fee & Penalty",    comp: PenaltyTool },
       sec115bbe:    { label:"Sec 115BBE Unexplained",   comp: Sec115BBETool },
-      sec270a:      { label:"Sec 270A Under-reporting", comp: Sec270ATool },
+      sec270a:      { label:"Sec 439 / 270A Penalty", comp: Sec270ATool },
       cash269:      { label:"Cash Sec 186/185/188",     comp: Cash269Tool },
       cash40a:      { label:"Sec 40A(3) Cash Expense",  comp: Cash40A3Tool },
       ais:          { label:"AIS / 26AS Reconciler", comp: AISReconcilerTool },
