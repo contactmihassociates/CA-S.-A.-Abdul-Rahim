@@ -948,7 +948,7 @@
       const [sellPrice, setSellPrice] = useToolState("cg.sell", 900000);
       const [expenses, setExpenses] = useToolState("cg.exp", 5000);
       const [buyDate, setBuyDate] = useToolState("cg.bd", "2022-06-15");
-      const [sellDate, setSellDate] = useToolState("cg.sd", `${y.fy.slice(0,4)}-04-10`);
+      const [sellDate, setSellDate] = useToolState("cg.saledate", `${y.fy.slice(0,4)}-04-10`); // own key; "cg.sd" was shared with the reinvestment planner
       const [indexed, setIndexed] = useToolState("cg.ind", false);
       const [taxpayer, setTaxpayer] = useToolState("cg.taxpayer", "");
       const [slab, setSlab] = useToolState("cg.slab", 0.30);
@@ -956,8 +956,9 @@
       const [preJan18, setPreJan18] = useToolState("cg.p18", false);
       const [fmv31Jan18, setFmv31Jan18] = useToolState("cg.fmv", 0);
       // Reinvestment exemptions
-      const [reinvest54, setReinvest54] = useToolState("cg.r54", 0);      // FA2025 Sec 54 / 54F
-      const [reinvest54EC, setReinvest54EC] = useToolState("cg.r54ec", 0); // FA2025 Sec 54EC — capped ₹50L/AY
+      // Sec 86 (earlier 54F) house reinvestment for long-term gold or unlisted shares. For land or building, the reinvestment
+      // exemptions (Sec 82, 86 and 85) are worked out in the reinvestment planner, /tools/cgreinvest/.
+      const [reinvest54, setReinvest54] = useToolState("cg.r54", 0);
 
       const r = useMemo(()=>{
         if (asset === "crypto") {
@@ -1004,7 +1005,7 @@
             rate = slab; regime = "STCG · Slab";
           }
         }
-        // Reinvestment reaches this point only for long-term gold or unlisted shares (property returns above with review notes),
+        // Reinvestment reaches this point only for long-term gold or unlisted shares (long-term property returns above; its exemptions are in the reinvestment planner),
         // so the house route is Sec 86 of the Income-tax Act 2025 (earlier Sec 54F): exempt part = gain × cost of the new house ÷
         // net consideration, cost above ₹10 Cr ignored (Sec 86(8), earlier proviso to Sec 54F(1)). Capital gain bonds under
         // Sec 85 (earlier 54EC) cover only land or building, so they give no exemption here.
@@ -1018,7 +1019,7 @@
         const totalTax = tax + cess;
         const isLoss = grossGain < 0;
         return { holding, indexation, isLT, days, grossGain, exemption, taxableGain, rate, tax, cess, totalTax, regime, useIndex, netProceeds: sellPrice - expenses - totalTax, indexedCost, effectiveCost, ciiBuy, ciiSell, reinvExempt, isLoss };
-      },[asset, buyPrice, sellPrice, expenses, buyDate, sellDate, indexed, taxpayer, slab, preJan18, fmv31Jan18, reinvest54, reinvest54EC, y.key]);
+      },[asset, buyPrice, sellPrice, expenses, buyDate, sellDate, indexed, taxpayer, slab, preJan18, fmv31Jan18, reinvest54, y.key]);
 
       const ASSETS = [
         {k:"equity",label:"Listed Equity Shares"},
@@ -1065,17 +1066,17 @@
                   {preJan18 && <NumInput label="FMV on 31-Jan-2018" value={fmv31Jan18} setValue={setFmv31Jan18} hint="Cost = higher of actual cost or min(FMV, sale value). FA2018 Sec 55(2)(ac)"/>}
                 </div>
               )}
-              {r.isLT && (asset==="property"||asset==="gold"||asset==="unlisted") && (
+              {r.isLT && (asset==="gold"||asset==="unlisted") && (
                 <div className="field-row">
-                  <NumInput label={asset==="property"?"Residential reinvestment · review note":(y.kind==="TY"?"Cost of new house · Sec 86 (earlier 54F)":"Cost of new house · Sec 54F")} value={reinvest54} setValue={setReinvest54} hint={asset==="property"?"Review note only; no exemption deducted":(y.kind==="TY"?"Exempt part = gain × cost ÷ net sale value; cost above ₹10 Cr ignored (Sec 86, earlier 54F)":"Exempt part = gain × cost ÷ net sale value; cost above ₹10 Cr ignored")}/>
-                  {asset==="property" && <NumInput label="Bond reinvestment · review note" value={reinvest54EC} setValue={setReinvest54EC} hint="Review note only; eligibility not assessed" max={5000000}/>}
+                  <NumInput label={y.kind==="TY"?"Cost of new house · Sec 86 (earlier 54F)":"Cost of new house · Sec 54F"} value={reinvest54} setValue={setReinvest54} hint={y.kind==="TY"?"Exempt part = gain × cost ÷ net sale value; cost above ₹10 Cr ignored (Sec 86, earlier 54F)":"Exempt part = gain × cost ÷ net sale value; cost above ₹10 Cr ignored"}/>
                 </div>
               )}
             </div>
             <div>
               {r.error&&<div className="verdict" role="alert">{r.error}</div>}
               {!r.error&&<>
-              {r.propertyComparison&&<p className="verdict">{PROPERTY_SCOPE} Reinvestment entries are retained as review notes only. Valuation, improvement costs, gifts and inherited assets need separate review.</p>}
+              {r.propertyComparison&&<p className="verdict">{PROPERTY_SCOPE} Valuation, improvement costs, gifts and inherited assets need separate review.</p>}
+              {r.propertyComparison && r.isLT && <div className="verdict"><div className="ic">i</div><div><b>Reinvestment exemptions are not deducted here.</b> To work out the exemption for a new house ({y.kind==="TY"?"Sec 82, earlier 54, or Sec 86, earlier 54F":"Sec 54 or 54F"}) or capital gain bonds ({y.kind==="TY"?"Sec 85, earlier 54EC":"Sec 54EC"}), with the caps and time limits, use the <a href="/tools/cgreinvest/">capital gain reinvestment planner</a>.</div></div>}
               <div className="result">
                 <div className="label">{r.regime}</div>
                 <div className="big"><span className="cur">₹</span>{fmt(r.totalTax)}</div>
@@ -1096,14 +1097,14 @@
               {r.propertyComparison && <PropertyComparison detail={r.propertyComparison}/>}
               {r.indexation && indexed && <IndexationFlow detail={r.indexation}/>}
               {r.holding && asset!=="debtMF" && <HoldingTimeline holding={r.holding}/>}
-              {asset!=="crypto"&&!r.propertyComparison&&<div className="verdict"><div className="ic">◆</div><div>Set off LT losses against LT gains only · ST losses against ST or LT. Carry forward for 8 AYs (file ITR by due date). {y.kind==="TY"?"Sec 82 (earlier 54), Sec 86 (earlier 54F) and Sec 85 (earlier 54EC)":"54/54F/54EC"} exemptions available for property reinvestment.</div></div>}
+              {asset!=="crypto"&&!r.propertyComparison&&<div className="verdict"><div className="ic">◆</div><div>Set off LT losses against LT gains only · ST losses against ST or LT. Carry forward for 8 AYs (file ITR by due date). {y.kind==="TY"?"Sec 82 (earlier 54), Sec 86 (earlier 54F) and Sec 85 (earlier 54EC)":"54/54F/54EC"} reinvestment exemptions are worked out in the <a href="/tools/cgreinvest/">reinvestment planner</a>.</div></div>}
               {asset!=="crypto" && !r.propertyComparison && r.isLoss && <div className="verdict"><div className="ic">!</div><div><b>Net loss ₹{fmt(Math.abs(r.grossGain))}</b> — carry-forward permitted to 8 AYs per FA2025 Sec 74. STCL can offset ST or LT gains; LTCL only against LT gains. File ITR by due date (139(1)) to claim.</div></div>}
               {asset==="crypto" && <><div className="verdict"><div>No loss set-off or carry-forward for VDA transfers. Reinvestment and indexation do not reduce this subtotal. For all three years and a trade ledger, open the <a href="/tools/vda/">VDA transfer tool</a>.</div></div><VdaFlow gains={r.taxableGain||0} losses={Math.max(0,-r.grossGain)||0} tax={r.tax||0} cess={r.cess||0}/></>}
               {r.reinvExempt > 0 && <div className="verdict ok"><div className="ic">✓</div><div>Exemption of <b>₹{fmt(r.reinvExempt)}</b> under {y.kind==="TY"?"Sec 86 (earlier 54F)":"Sec 54F"}, in the ratio of the new house cost to the net sale value. The house must be bought within 1 yr before or 2 yrs after the sale, or built within 3 yrs, and you must not own more than one other house on the date of sale. Capital gain bonds ({y.kind==="TY"?"Sec 85, earlier 54EC":"Sec 54EC"}) are open only to gains on land or building.</div></div>}
               <ExportBar
                 filename="calc-capgains"
                 summary={`Capital Gains · ${asset} · ${r.regime} · Gain ₹${fmt(r.grossGain)} · ${r.propertyComparison?"Pre-adjustment property subtotal":asset==="crypto"?"Subtotal before surcharge/rebate":"Tax"} ₹${fmt(r.totalTax)}`}
-                data={{ asset, buyDate, sellDate, buyPrice, sellPrice, expenses, grossGain: r.grossGain, rate: r.rate, tax: r.totalTax, ...(r.propertyComparison?{taxpayer,reliefEligible:r.propertyComparison.eligible,taxBeforeRelief:r.propertyComparison.baseTax,indexedComparisonTax:r.propertyComparison.indexedTax,relief:r.propertyComparison.relief,reinvestmentPropertyNote:reinvest54,reinvestmentBondsNote:reinvest54EC,propertyReference:r.propertyComparison.section}:{}), scope:r.propertyComparison?PROPERTY_SCOPE:asset==="crypto"?"Transfer subtotal before surcharge/rebate; not final liability":"Capital gains estimate", reinvestment: r.reinvExempt, indexedCost: r.indexedCost, indexationApplied:r.useIndex, ...(r.indexation ? {indexBaseFY:r.indexation.baseFY,buyCII:r.ciiBuy,sellCII:r.ciiSell} : {}), ...(r.holding ? {holdingMonths:r.holding.months,holdingBoundary:r.holding.anniversary,longTermFrom:r.holding.firstLongTerm,holdingReference:r.holding.section} : {}) }}
+                data={{ asset, buyDate, sellDate, buyPrice, sellPrice, expenses, grossGain: r.grossGain, rate: r.rate, tax: r.totalTax, ...(r.propertyComparison?{taxpayer,reliefEligible:r.propertyComparison.eligible,taxBeforeRelief:r.propertyComparison.baseTax,indexedComparisonTax:r.propertyComparison.indexedTax,relief:r.propertyComparison.relief,propertyReference:r.propertyComparison.section}:{}), scope:r.propertyComparison?PROPERTY_SCOPE:asset==="crypto"?"Transfer subtotal before surcharge/rebate; not final liability":"Capital gains estimate", reinvestment: r.reinvExempt, indexedCost: r.indexedCost, indexationApplied:r.useIndex, ...(r.indexation ? {indexBaseFY:r.indexation.baseFY,buyCII:r.ciiBuy,sellCII:r.ciiSell} : {}), ...(r.holding ? {holdingMonths:r.holding.months,holdingBoundary:r.holding.anniversary,longTermFrom:r.holding.firstLongTerm,holdingReference:r.holding.section} : {}) }}
               />
               <YearStamp mt="12px"/>
               </>}
@@ -2169,22 +2170,20 @@
     };
 
     // ==================== HSN LOOKUP ====================
-    // Curated ~200 entries — CBIC Notifications 1/2017 (Goods) & 11/2017 (Services), FA2025
+    // Only entries whose rate from 22-Sep-2025 is listed in the GST Council press release of 3-Sep-2025 (56th meeting,
+    // Annexures I to IV); tobacco and pan masala at 40% from 1-Feb-2026 as announced by the Government. Items whose rate did not
+    // change are not listed. Rates depend on the full 8-digit code and its conditions in the rate notifications.
     const HSN_DATA = [
-      // 0% Goods
-      {code:"0101",desc:"Live horses, asses, mules",gst:0},{code:"0201",desc:"Meat of bovine animals, fresh/chilled",gst:0},{code:"0301",desc:"Live fish",gst:0},{code:"0401",desc:"Milk & cream, not concentrated",gst:0},{code:"0407",desc:"Birds' eggs, in shell",gst:0},{code:"0501",desc:"Human hair, unworked",gst:0},{code:"0601",desc:"Live plants, bulbs, roots",gst:0},{code:"0701",desc:"Potatoes, fresh or chilled",gst:0},{code:"0702",desc:"Tomatoes, fresh or chilled",gst:0},{code:"0703",desc:"Onions, shallots, garlic",gst:0},{code:"0801",desc:"Coconuts, Brazil nuts, cashews (raw)",gst:0},{code:"0901",desc:"Coffee, not roasted",gst:0},{code:"0902",desc:"Tea, not flavoured",gst:0},{code:"1001",desc:"Wheat and meslin",gst:0},{code:"1006",desc:"Rice (other than basmati)",gst:0},{code:"1101",desc:"Wheat or meslin flour",gst:0},{code:"1102",desc:"Maize (corn) flour",gst:0},{code:"1201",desc:"Soya beans",gst:0},{code:"1701",desc:"Jaggery (khandsari/jaggery powder)",gst:0},{code:"2201",desc:"Waters, natural/mineral, not sweetened",gst:0},{code:"2501",desc:"Common salt (iodised / non-iodised)",gst:0},{code:"4901",desc:"Printed books, newspapers, maps",gst:0},
-      // 3%
-      {code:"7101",desc:"Pearls, natural or cultured",gst:3},{code:"7102",desc:"Diamonds, worked or unworked",gst:3},{code:"7103",desc:"Precious stones (emerald, sapphire)",gst:3},{code:"7106",desc:"Silver (incl. silver plated with gold)",gst:3},{code:"7108",desc:"Gold (incl. gold plated with platinum)",gst:3},{code:"7113",desc:"Articles of jewellery, precious metal",gst:3},
+      // Nil
+      {code:"0401",desc:"Ultra-high temperature (UHT) milk",gst:0},{code:"0406",desc:"Chena or paneer, pre-packaged and labelled",gst:0},{code:"1905",desc:"Pizza bread",gst:0},{code:"1905",desc:"Khakhra, chapathi or roti (or 2106)",gst:0},{code:"2106",desc:"Paratha, parotta and other Indian breads",gst:0},{code:"4820",desc:"Exercise books, graph books and laboratory notebooks",gst:0},
       // 5%
-      {code:"1005",desc:"Maize (corn)",gst:5},{code:"1507",desc:"Soya-bean oil & fractions",gst:5},{code:"1511",desc:"Palm oil & fractions",gst:5},{code:"1601",desc:"Sausages & similar products (meat)",gst:5},{code:"1701",desc:"Cane / beet sugar (other)",gst:5},{code:"1901",desc:"Malt extract; food preps (infants)",gst:5},{code:"2101",desc:"Extracts, essences of coffee, tea",gst:5},{code:"2501",desc:"Sea salt, table salt",gst:5},{code:"3004",desc:"Medicaments (life-saving drugs)",gst:5},{code:"3401",desc:"Shampoo, hair conditioners",gst:5},{code:"3808",desc:"Insecticides, fungicides, weedkillers",gst:5},{code:"4801",desc:"Newsprint in rolls or sheets",gst:5},{code:"5201",desc:"Cotton, not carded or combed",gst:5},{code:"5208",desc:"Woven cotton fabrics",gst:5},{code:"6101",desc:"Men's overcoats, anoraks (knitted)",gst:5},{code:"8423",desc:"Weighing machinery",gst:5},{code:"8432",desc:"Agricultural machinery, soil preparation",gst:5},{code:"8713",desc:"Invalid carriages, motorised/non",gst:5},{code:"9021",desc:"Orthopaedic appliances, braces",gst:5},{code:"9804",desc:"Life-saving equipment (boats etc.)",gst:5},
-      // 12%
-      {code:"0201",desc:"Meat of bovine — frozen",gst:12},{code:"0204",desc:"Meat of sheep/goat — frozen",gst:12},{code:"0303",desc:"Fish, frozen (excl. fish fillets)",gst:12},{code:"1202",desc:"Ground-nuts, roasted",gst:12},{code:"1704",desc:"Sugar confectionery (no cocoa)",gst:12},{code:"1806",desc:"Chocolate and other cocoa preparations",gst:12},{code:"2009",desc:"Fruit juices, unfermented",gst:12},{code:"3301",desc:"Essential oils (non-deoterpenated)",gst:12},{code:"3923",desc:"Plastic packing articles, stoppers",gst:12},{code:"4818",desc:"Toilet paper, napkins (paper)",gst:12},{code:"6101",desc:"Men's overcoats / suits (woven)",gst:12},{code:"6211",desc:"Track suits, ski suits, swimwear",gst:12},{code:"6403",desc:"Footwear — outer sole/upper leather",gst:12},{code:"8424",desc:"Fire extinguishers",gst:12},{code:"9018",desc:"Medical / surgical instruments",gst:12},{code:"9401",desc:"Seats (excl. barber/dentist chairs)",gst:12},{code:"9503",desc:"Toys — tricycles, scooters, dolls",gst:12},{code:"9506",desc:"Sports equipment — gym, athletics",gst:12},
+      {code:"0405",desc:"Butter, ghee, butter oil and dairy spreads",gst:5},{code:"1704",desc:"Sugar confectionery and sugar boiled confectionery",gst:5},{code:"1806",desc:"Chocolates and other food preparations containing cocoa",gst:5},{code:"1905",desc:"Pastry, cakes, biscuits and other bakers' wares",gst:5},{code:"2009",desc:"Fruit, nut and vegetable juices",gst:5},{code:"2101",desc:"Extracts, essences and concentrates of coffee and tea",gst:5},{code:"2105",desc:"Ice cream and other edible ice",gst:5},{code:"2106",desc:"Namkeens, bhujia, mixture and similar edible preparations (2106 90)",gst:5},{code:"2201",desc:"Drinking water packed in 20 litre bottles",gst:5},{code:"2201",desc:"Waters, including mineral waters, without added sugar or flavour",gst:5},{code:"3004",desc:"Medicaments put up for retail sale (some specified drugs are nil)",gst:5},{code:"3304",desc:"Talcum powder and face powder",gst:5},{code:"3305",desc:"Hair oil and shampoo",gst:5},{code:"3306",desc:"Toothpaste and dental floss",gst:5},{code:"3401",desc:"Toilet soap (other than industrial soap) in bars, cakes or moulded shapes",gst:5},{code:"4011",desc:"Tyres for tractors (4011 70 00)",gst:5},{code:"6101",desc:"Apparel and clothing accessories (Chapters 61 and 62), sale value up to ₹2,500 a piece",gst:5},{code:"6403",desc:"Footwear (Chapter 64), sale value up to ₹2,500 a pair",gst:5},{code:"8432",desc:"Agricultural, horticultural or forestry machinery for soil preparation (also 8433, 8436)",gst:5},{code:"8701",desc:"Tractors (other than road tractors for semi-trailers above 1800 cc)",gst:5},{code:"8712",desc:"Bicycles and other cycles, not motorised",gst:5},{code:"9004",desc:"Spectacles and goggles for correcting vision",gst:5},{code:"9018",desc:"Medical, surgical, dental and veterinary instruments and appliances",gst:5},{code:"9403",desc:"Furniture wholly made of bamboo, cane or rattan",gst:5},{code:"9503",desc:"Toys such as tricycles, scooters and pedal cars (other than electronic toys)",gst:5},{code:"9504",desc:"Playing cards, chess, carrom and other board games (not video games)",gst:5},{code:"9506",desc:"Sports goods",gst:5},
       // 18%
-      {code:"1905",desc:"Bread, biscuits, wafers, pastry",gst:18},{code:"2106",desc:"Food preparations n.e.s.",gst:18},{code:"2710",desc:"Petroleum oils, mineral oils",gst:18},{code:"2941",desc:"Antibiotics",gst:18},{code:"3006",desc:"Pharmaceutical goods — plasters",gst:18},{code:"3206",desc:"Pigments, paints (inorganic)",gst:18},{code:"3209",desc:"Paints/varnishes, water-based",gst:18},{code:"3304",desc:"Beauty/make-up preparations",gst:18},{code:"3305",desc:"Hair preparations",gst:18},{code:"3306",desc:"Oral hygiene preparations",gst:18},{code:"3401",desc:"Soap, organic surface-active products",gst:18},{code:"3402",desc:"Washing preparations, lubricants",gst:18},{code:"3507",desc:"Enzymes, prepared enzymes",gst:18},{code:"3707",desc:"Chemical preparations (photography)",gst:18},{code:"3808",desc:"Rodenticides, disinfectants",gst:18},{code:"3901",desc:"Polymers of ethylene, in primary forms",gst:18},{code:"3917",desc:"Tubes, pipes, hoses of plastics",gst:18},{code:"3926",desc:"Other articles of plastics n.e.s.",gst:18},{code:"4009",desc:"Tubes, pipes — rubber",gst:18},{code:"4415",desc:"Packing cases, boxes — wood",gst:18},{code:"4817",desc:"Envelopes, letters, plain postcards",gst:18},{code:"4819",desc:"Cartons, boxes of paper/paperboard",gst:18},{code:"4821",desc:"Paper / paperboard labels",gst:18},{code:"4901",desc:"Printed books (VAT exempt, GST 0%)",gst:0},{code:"5402",desc:"High-tenacity yarn of nylon/polyester",gst:18},{code:"6101",desc:"Overcoats (value > ₹1,000)",gst:18},{code:"6403",desc:"Footwear value > ₹1,000",gst:18},{code:"7005",desc:"Float glass, surface-ground glass",gst:18},{code:"7213",desc:"Bars/rods — iron, steel hot-rolled",gst:18},{code:"7308",desc:"Iron / steel structures, bridges",gst:18},{code:"7312",desc:"Stranded wire, cables, ropes — iron",gst:18},{code:"7321",desc:"Stoves, grates, cookers (iron/steel)",gst:18},{code:"7610",desc:"Aluminium structures",gst:18},{code:"8414",desc:"Pumps for air/vacuum, compressors",gst:18},{code:"8415",desc:"Air-conditioning machines",gst:28},{code:"8471",desc:"Computers, laptops, tablets",gst:18},{code:"8481",desc:"Taps, cocks, valves (plumbing)",gst:18},{code:"8501",desc:"Electric motors and generators",gst:18},{code:"8507",desc:"Electric accumulators (batteries)",gst:18},{code:"8517",desc:"Telephone sets, smartphones",gst:18},{code:"8528",desc:"Monitors and projectors (TV/video)",gst:18},{code:"8601",desc:"Rail locomotives, diesel/electric",gst:18},{code:"8704",desc:"Motor vehicles for goods transport",gst:18},{code:"8708",desc:"Parts and accessories of motor vehicles",gst:18},{code:"9003",desc:"Frames and mountings for spectacles",gst:18},{code:"9403",desc:"Furniture n.e.s.",gst:18},{code:"9404",desc:"Mattress supports; mattresses",gst:18},{code:"9405",desc:"Lamps, lighting fittings",gst:18},{code:"9506",desc:"Bicycles (without motor)",gst:18},
-      // 28%
-      {code:"2202",desc:"Aerated waters, sweetened beverages",gst:28},{code:"2402",desc:"Cigars, cigarettes of tobacco",gst:28},{code:"2403",desc:"Other manufactured tobacco",gst:28},{code:"2710",desc:"Fuel oils — HSD (petrol/diesel exempt)",gst:28},{code:"3825",desc:"Residual products, chemical industry",gst:28},{code:"4011",desc:"New pneumatic rubber tyres",gst:28},{code:"8415",desc:"Air-conditioning machines",gst:28},{code:"8521",desc:"Video recording/reproducing apparatus",gst:28},{code:"8703",desc:"Motor cars — passenger",gst:28},{code:"8711",desc:"Motorcycles",gst:28},{code:"8716",desc:"Trailers and semi-trailers",gst:28},{code:"9504",desc:"Video game consoles, arcade games",gst:28},
-      // SAC Services
-      {code:"9954",desc:"Construction — residential complex",gst:5},{code:"9954",desc:"Construction — commercial (other)",gst:18},{code:"9961",desc:"Wholesale trade services",gst:18},{code:"9962",desc:"Retail trade services",gst:18},{code:"9963",desc:"Restaurant services (non-AC, no liquor)",gst:5},{code:"9963",desc:"Restaurant services (AC or liquor licence)",gst:18},{code:"9964",desc:"Passenger transport by road/rail",gst:5},{code:"9965",desc:"Goods transport services (GTA)",gst:5},{code:"9966",desc:"Rental services of transport vehicles",gst:18},{code:"9967",desc:"Courier services",gst:18},{code:"9968",desc:"Postal and courier services",gst:18},{code:"9971",desc:"Financial and banking services",gst:18},{code:"9971",desc:"Insurance services",gst:18},{code:"9972",desc:"Real estate — residential (under construction)",gst:5},{code:"9972",desc:"Real estate — commercial rental",gst:18},{code:"9973",desc:"Leasing / rental services (machinery)",gst:18},{code:"9981",desc:"Repair services — machinery & equipment",gst:18},{code:"9982",desc:"Legal services",gst:18},{code:"9982",desc:"Accounting & book-keeping services",gst:18},{code:"998222",desc:"Accounting, auditing, book-keeping",gst:18},{code:"998231",desc:"Tax consultancy and preparation",gst:18},{code:"998232",desc:"Insolvency and receivership services",gst:18},{code:"9983",desc:"Other professional / technical services",gst:18},{code:"9984",desc:"Telecommunications services",gst:18},{code:"9984",desc:"Broadcasting and information supply",gst:18},{code:"9985",desc:"Support services — employment",gst:18},{code:"9985",desc:"Security / guard services",gst:18},{code:"9986",desc:"Agriculture support services",gst:0},{code:"9987",desc:"Maintenance / repair of machinery",gst:18},{code:"9988",desc:"Manufacturing services on physical inputs (job work)",gst:12},{code:"9991",desc:"Public administration services",gst:18},{code:"9992",desc:"Education services",gst:0},{code:"9993",desc:"Human health and social care",gst:0},{code:"9994",desc:"Sewage and waste collection",gst:18},{code:"9995",desc:"Services of membership organisations",gst:18},{code:"9996",desc:"Recreational, cultural, sporting services",gst:18},{code:"9997",desc:"Other miscellaneous services",gst:18},{code:"9998",desc:"Domestic services (household)",gst:0},{code:"9999",desc:"Services provided by governments",gst:0},
+      {code:"2523",desc:"Portland and other hydraulic cements",gst:18},{code:"4011",desc:"New pneumatic tyres of rubber (other than bicycle and rear tractor tyres)",gst:18},{code:"6101",desc:"Apparel and clothing accessories (Chapters 61 and 62), sale value above ₹2,500 a piece",gst:18},{code:"6403",desc:"Footwear (Chapter 64), sale value above ₹2,500 a pair",gst:18},{code:"8415",desc:"Air-conditioning machines",gst:18},{code:"8422",desc:"Dishwashing machines",gst:18},{code:"8507",desc:"Electric accumulators (batteries), other than lithium-ion",gst:18},{code:"8528",desc:"Television sets, monitors and projectors",gst:18},{code:"8703",desc:"Petrol, LPG or CNG cars up to 1200 cc and 4,000 mm long",gst:18},{code:"8703",desc:"Diesel cars up to 1500 cc and 4,000 mm long",gst:18},{code:"8704",desc:"Motor vehicles for the transport of goods",gst:18},{code:"8708",desc:"Parts and accessories of motor vehicles (other than specified tractor parts)",gst:18},{code:"8711",desc:"Motorcycles up to 350 cc",gst:18},
+      // 40%
+      {code:"2106",desc:"Pan masala (2106 90 20), from 1-Feb-2026",gst:40},{code:"2202",desc:"Waters, including aerated waters, with added sugar or flavour (2202 10)",gst:40},{code:"2202",desc:"Caffeinated beverages (2202 99 90)",gst:40},{code:"2402",desc:"Cigars, cheroots and cigarettes, from 1-Feb-2026",gst:40},{code:"2403",desc:"Other manufactured tobacco, such as chewing tobacco, from 1-Feb-2026",gst:40},{code:"8703",desc:"Motor cars other than the small cars at 18%",gst:40},{code:"8711",desc:"Motorcycles above 350 cc",gst:40},
+      // SAC services
+      {code:"9963",desc:"Hotel accommodation up to ₹7,500 a unit a day, without input tax credit",gst:5},{code:"9964",desc:"Air travel, other than economy class",gst:18},{code:"9965",desc:"Goods transport agency: 5% without input tax credit, or 18% with it",gst:5},{code:"9971",desc:"Individual life and health insurance, and their reinsurance (exempt)",gst:0},{code:"9988",desc:"Job work not covered elsewhere (residual entry)",gst:18},{code:"9996",desc:"Cinema tickets up to ₹100",gst:5},{code:"99972",desc:"Beauty and physical well-being services (gyms, salons, spas, yoga), without input tax credit",gst:5},
     ];
     const HSNTool = () => {
       const [q, setQ] = useToolState("hsn.q","");
@@ -2197,23 +2196,25 @@
         setRecents(next);
         navigator.clipboard.writeText(code).then(()=>toast("Copied "+code)).catch(()=>{});
       };
-      const RATE_CHIPS = [-1,0,3,5,12,18,28];
+      const RATE_CHIPS = [-1,0,5,18,40];
+      // Rate chips saved earlier (3%, 12% or 28%) fall back to all rates
+      const rf = RATE_CHIPS.includes(rateFilter) ? rateFilter : -1;
       const matches = useMemo(()=>{
         let data = HSN_DATA;
-        if (rateFilter >= 0) data = data.filter(h=>h.gst===rateFilter);
+        if (rf >= 0) data = data.filter(h=>h.gst===rf);
         if (!deferredQ) return data.slice(0,20);
         const ql = deferredQ.toLowerCase();
         return data.filter(h=>h.code.startsWith(deferredQ)||h.desc.toLowerCase().includes(ql)).slice(0,50);
-      },[deferredQ, rateFilter]);
+      },[deferredQ, rf]);
       const isPending = q !== deferredQ;
       return (
         <div className="panel">
-          <PanelHead noYear title="HSN / SAC Lookup" em="— GST rate finder" sub="~200 curated codes from CBIC Notifications 1/2017 & 11/2017. Filter by rate, click code to copy." meta="HSN goods · SAC services<br/>~200 entries"/>
+          <PanelHead noYear title="HSN / SAC Lookup" em="— GST rates from 22-Sep-2025" sub="60 HSN and SAC entries whose GST rate changed from 22-Sep-2025 on the recommendation of the 56th GST Council (press release of 3-Sep-2025), with tobacco and pan masala at 40% from 1-Feb-2026. Items whose rate did not change are not listed. Check the rate against the rate notification for the full 8-digit code and its conditions before billing. Filter by rate, click a code to copy." meta="HSN goods · SAC services<br/>60 entries"/>
           <div className="field"><label>Search by code or description</label><input value={q} onChange={e=>setQ(e.target.value)} placeholder="e.g. 998222 or 'restaurant'" autoComplete="off"/></div>
           <div style={{display:"flex",gap:"6px",flexWrap:"wrap",margin:"12px 0"}}>
             {RATE_CHIPS.map(r=>(
-              <button key={r} onClick={()=>setRateFilter(r)} style={{padding:"6px 12px",borderRadius:"100px",fontSize:"11px",border:"1px solid var(--line)",background:rateFilter===r?"var(--accent)":"transparent",color:rateFilter===r?"var(--bg)":"var(--fg-dim)",fontFamily:"var(--mono)",letterSpacing:"0.06em",cursor:"pointer"}}>
-                {r<0?"All rates":r+"% GST"}
+              <button key={r} onClick={()=>setRateFilter(r)} style={{padding:"6px 12px",borderRadius:"100px",fontSize:"11px",border:"1px solid var(--line)",background:rf===r?"var(--accent)":"transparent",color:rf===r?"var(--bg)":"var(--fg-dim)",fontFamily:"var(--mono)",letterSpacing:"0.06em",cursor:"pointer"}}>
+                {r<0?"All rates":r===0?"Nil or exempt":r+"% GST"}
               </button>
             ))}
           </div>
@@ -2224,7 +2225,7 @@
               <div className="hsn-result" key={i}>
                 <button className="code" onClick={()=>addRecent(h.code)} title="Click to copy" style={{cursor:"pointer",background:"none",border:"none",fontFamily:"var(--mono)",fontSize:"14px",color:"var(--accent)",fontWeight:600}}>{h.code}</button>
                 <div className="desc">{h.desc}</div>
-                <div className="gst">{h.gst}%</div>
+                <div className="gst">{h.gst===0?"Nil":h.gst+"%"}</div>
               </div>
             ))}
           </div>
@@ -4051,12 +4052,15 @@
       const { y } = useYear();
       const isTY = y.kind === "TY";
       const [sub, setSub] = useToolState("cg.sub","54");
-      const [saleDate, setSaleDate] = useToolState("cg.sd","2025-06-15");
+      const [saleDate, setSaleDate] = useToolState("cgr.sd","2025-06-15"); // own key; "cg.sd" was shared with the capital gains tool
       const [salePrice, setSalePrice] = useToolState("cg.sp",15000000);
       const [costBasis, setCostBasis] = useToolState("cg.cb",6000000);
       const [reinvested, setReinvested] = useToolState("cg.ri",0);
+      const [transferCost, setTransferCost] = useToolState("cg.tc",0);
       const r = useMemo(()=>{
-        const ltcg = Math.max(0, salePrice-costBasis);
+        // Net consideration = sale consideration less brokerage, legal and other expenses wholly for the transfer
+        const netConsideration = Math.max(0, salePrice - transferCost);
+        const ltcg = Math.max(0, netConsideration-costBasis);
         const sd = new Date(saleDate);
         const within2y = new Date(sd); within2y.setFullYear(sd.getFullYear()+2);
         const within3y = new Date(sd); within3y.setFullYear(sd.getFullYear()+3);
@@ -4067,23 +4071,23 @@
           // above ₹10 Cr is ignored (Sec 82(7), earlier Sec 54(1) proviso).
           const exemption = Math.min(reinvested, 100000000, ltcg);
           const taxable = ltcg - exemption;
-          return {ltcg,exemption,taxable,tax:taxable*0.125,deadline:within2y,window:"Purchase: 1 yr before to 2 yr after sale · Construction: 3 yr after sale",cap:isTY?"Cost of new house above ₹10 Cr ignored (Sec 82(7))":"Cost of new house above ₹10 Cr ignored (Finance Act 2023)"};
+          return {netConsideration,ltcg,exemption,taxable,tax:taxable*0.125,deadline:within2y,window:"Purchase: 1 yr before to 2 yr after sale · Construction: 3 yr after sale",cap:isTY?"Cost of new house above ₹10 Cr ignored (Sec 82(7))":"Cost of new house above ₹10 Cr ignored (Finance Act 2023)"};
         }
         if (sub==="54F"){
           // Sec 86 from tax year 2026-27 (earlier Sec 54F): LTCG on any asset other than a residential house. Exempt part =
           // gain × cost of new house ÷ net consideration, whole gain if the cost is equal or more. Cost above ₹10 Cr is ignored
           // (Sec 86(8), earlier the proviso to Sec 54F(1)).
-          const ratio = Math.min(1, Math.min(reinvested, 100000000) / Math.max(1, salePrice));
+          const ratio = Math.min(1, Math.min(reinvested, 100000000) / Math.max(1, netConsideration));
           const exemption = Math.round(ltcg * ratio);
           const taxable = ltcg - exemption;
-          return {ltcg,exemption,taxable,tax:taxable*0.125,deadline:within2y,window:"Purchase: 1 yr before to 2 yr after · Construct: 3 yr after sale",cap:isTY?"Cost of new house above ₹10 Cr ignored (Sec 86(8)) · not if you own more than one other house on the date of sale (Sec 86(5))":"Cost of new house above ₹10 Cr ignored · not if you own more than one other house on the date of sale"};
+          return {netConsideration,ltcg,exemption,taxable,tax:taxable*0.125,deadline:within2y,window:"Purchase: 1 yr before to 2 yr after · Construct: 3 yr after sale",cap:isTY?"Cost of new house above ₹10 Cr ignored (Sec 86(8)) · not if you own more than one other house on the date of sale (Sec 86(5))":"Cost of new house above ₹10 Cr ignored · not if you own more than one other house on the date of sale"};
         }
         // Capital gain bonds: Sec 85 of the Income-tax Act 2025 from tax year 2026-27 (earlier Sec 54EC). Invest within 6 months;
         // ₹50L cap in a year and across the year of transfer and the next year together (Sec 85(2), earlier second proviso to Sec 54EC(1)).
         const exemption = Math.min(reinvested, ltcg, 5000000);
         const taxable = ltcg - exemption;
-        return {ltcg,exemption,taxable,tax:taxable*0.125,deadline:within6m,window:"Within 6 months of sale",cap:isTY?"₹50 L in a tax year and across the year of transfer and the next (Sec 85(2)) · NHAI / REC and notified bonds · 5-yr lock-in":"₹50 L in a year and across the year of transfer and the next (NHAI / REC and notified bonds · 5-yr lock-in)"};
-      },[sub,saleDate,salePrice,costBasis,reinvested,isTY]);
+        return {netConsideration,ltcg,exemption,taxable,tax:taxable*0.125,deadline:within6m,window:"Within 6 months of sale",cap:isTY?"₹50 L in a tax year and across the year of transfer and the next (Sec 85(2)) · NHAI / REC and notified bonds · 5-yr lock-in":"₹50 L in a year and across the year of transfer and the next (NHAI / REC and notified bonds · 5-yr lock-in)"};
+      },[sub,saleDate,salePrice,costBasis,reinvested,transferCost,isTY]);
       const cessRate = (rulesFor(y.key)||{cess:0.04}).cess;
       const secLabel = isTY ? (sub==="54EC" ? "Sec 85 (earlier 54EC)" : sub==="54F" ? "Sec 86 (earlier 54F)" : "Sec 82 (earlier 54)") : `Sec ${sub}`;
       return (
@@ -4098,8 +4102,9 @@
             <div className="form-group">
               <div className="field"><label>Date of sale</label><input type="date" value={saleDate} onChange={e=>setSaleDate(e.target.value)}/></div>
               <NumInput label="Sale consideration (₹)" value={salePrice} setValue={setSalePrice}/>
+              <NumInput label="Transfer expenses (brokerage, legal fees)" value={transferCost} setValue={setTransferCost} hint="Expenses wholly for the transfer; sale consideration less these is the net consideration"/>
               <NumInput label="Cost of acquisition and improvement" value={costBasis} setValue={setCostBasis} hint="Without indexation at 12.5%; a resident individual or HUF selling land or building bought before 23-Jul-2024 may compare 20% with indexation"/>
-              <NumInput label={sub==="54F"?"Net consideration reinvested in new house":sub==="54EC"?(isTY?"Amount in capital gain bonds (Sec 85, earlier 54EC)":"Amount in 54EC bonds"):"Amount in new residential property"} value={reinvested} setValue={setReinvested}/>
+              <NumInput label={sub==="54F"?"Cost of the new residential house":sub==="54EC"?(isTY?"Amount in capital gain bonds (Sec 85, earlier 54EC)":"Amount in 54EC bonds"):"Amount in new residential property"} value={reinvested} setValue={setReinvested}/>
             </div>
             <div>
               <div className="result">
@@ -4107,6 +4112,7 @@
                 <div className="big"><span className="cur">₹</span>{fmt(r.taxable*0.125*(1+cessRate))}</div>
                 <div className="sub">Tax after exemption · 12.5% plus {cessRate*100}% cess · before surcharge</div>
                 <div className="breakdown">
+                  <div className="bd-row"><span className="k">Net consideration</span><span className="v">₹{fmt(r.netConsideration)}</span></div>
                   <div className="bd-row"><span className="k">LTCG before exemption</span><span className="v">₹{fmt(r.ltcg)}</span></div>
                   <div className="bd-row"><span className="k">Exemption under {secLabel}</span><span className="v">₹{fmt(r.exemption)}</span></div>
                   <div className="bd-row"><span className="k">Taxable LTCG</span><span className="v">₹{fmt(r.taxable)}</span></div>
@@ -7288,6 +7294,7 @@
       const [intraProfit, setIntraProfit] = useToolState("fno.intraProfit", 0);
       const [intraLoss, setIntraLoss] = useToolState("fno.intraLoss", 0);
       const [salaryIncome, setSalaryIncome] = useToolState("fno.salary", 1500000);
+      const [otherIncome, setOtherIncome] = useToolState("fno.other", 0);
       const [digitalTxn, setDigitalTxn] = useToolState("fno.digital", true);
       const [age, setAge] = useToolState("fno.age", "under60");
       // Sell-side value drives STT — the FA2026 hike (futures 0.02→0.05%,
@@ -7309,13 +7316,24 @@
         // receipts are 5% or less
         const presumptiveLimit = digitalTxn ? 30000000 : 20000000;
         const canUse44AD = turnover <= presumptiveLimit;
-        // Taxable business income: net F&O profit plus net speculative (intraday) profit; losses are not set off here
+        // Set-off (earlier Sec 70, 71, 72 and 73): an F&O (non-speculative) loss goes first against intraday (speculative) profit,
+        // then against other income except salary; the rest is carried forward 8 years. An intraday loss goes only against
+        // intraday profit and is carried forward 4 years.
+        const specIncomeGross = Math.max(0, specPnL);
+        const specLossCF = Math.max(0, -specPnL);
+        const nonSpecLoss = Math.max(0, -nonSpecPnL);
+        const lossVsSpec = Math.min(nonSpecLoss, specIncomeGross);
+        const specIncome = specIncomeGross - lossVsSpec;
+        const lossVsOther = Math.min(nonSpecLoss - lossVsSpec, Math.max(0, otherIncome));
+        const nonSpecLossCF = nonSpecLoss - lossVsSpec - lossVsOther;
         const businessIncome = Math.max(0, nonSpecPnL);
-        const specIncome = Math.max(0, specPnL);
-        const totalIncome = salaryIncome + businessIncome + specIncome;
+        const otherAfterSetOff = Math.max(0, otherIncome) - lossVsOther;
+        // Standard deduction only against salary, and never more than the salary
+        const stdCap = Math.min(Math.max(0, salaryIncome), ((rulesFor(y.key) || { stdDeduction: { new: 75000 } }).stdDeduction.new));
+        const totalIncome = Math.max(0, salaryIncome) + otherAfterSetOff + businessIncome + specIncome;
         const tax = calcIncomeTax({
-          grossIncome: totalIncome, regime: "new", section80C: 0, section80D: 0,
-          hra: 0, homeLoan: 0, nps: 0, nps80CCD2: 0, age,
+          grossIncome: Math.max(0, totalIncome - stdCap), regime: "new", section80C: 0, section80D: 0,
+          hra: 0, homeLoan: 0, nps: 0, nps80CCD2: 0, age, noStdDeduction: true,
           otherDeductions: 0, isPensioner: false, yearKey: y.key,
         });
         // Audit for low profit (Sec 63, earlier Sec 44AB(e) read with 44AD(4)/(5)): within the presumptive limit, profit below
@@ -7328,8 +7346,8 @@
         const sttFut = futSell * y.sttFutures;
         const sttOpt = optSellPrem * y.sttOptions;
         const sttTotal = sttFut + sttOpt;
-        return { nonSpecPnL, specPnL, turnover, auditThreshold, auditTrigger, presumptiveRate, presumptiveIncome, presumptiveLimit, canUse44AD, businessIncome, specIncome, totalIncome, tax, declaredPct, auditLowMargin, basicExemption, sttFut, sttOpt, sttTotal };
-      }, [futProfit, futLoss, optProfit, optLoss, intraProfit, intraLoss, salaryIncome, digitalTxn, age, futSell, optSellPrem, y]);
+        return { nonSpecPnL, specPnL, turnover, auditThreshold, auditTrigger, presumptiveRate, presumptiveIncome, presumptiveLimit, canUse44AD, businessIncome, specIncome, totalIncome, tax, declaredPct, auditLowMargin, basicExemption, sttFut, sttOpt, sttTotal, lossVsSpec, lossVsOther, nonSpecLossCF, specLossCF, stdCap };
+      }, [futProfit, futLoss, optProfit, optLoss, intraProfit, intraLoss, salaryIncome, otherIncome, digitalTxn, age, futSell, optSellPrem, y]);
 
       return (
         <div className="panel">
@@ -7354,7 +7372,8 @@
                 <NumInput label={`Options sell premium @ ${(y.sttOptions*100).toFixed(3)}%`} value={optSellPrem} setValue={setOptSellPrem}/>
               </div>
               <div style={{marginTop:"14px"}}>
-                <NumInput label="Salary / other income (FY)" value={salaryIncome} setValue={setSalaryIncome}/>
+                <NumInput label="Salary income (year)" value={salaryIncome} setValue={setSalaryIncome} hint="An F&O loss cannot be set off against salary"/>
+                <NumInput label="Other income at slab rates (interest, rent)" value={otherIncome} setValue={setOtherIncome} hint="An F&O loss is set off against this income"/>
                 <div className="field">
                   <label>Transaction mode</label>
                   <div className="seg-control">
@@ -7395,8 +7414,16 @@
               <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.18 0.02 250 / 0.6)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
                 <div style={{fontSize:"11px",letterSpacing:"0.1em",textTransform:"uppercase",color:"var(--fg-soft)",fontWeight:700,marginBottom:"6px"}}>Total tax payable</div>
                 <div style={{fontSize:"22px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)"}}>₹{fmt(result.tax.totalTax)}</div>
-                <div style={{fontSize:"11.5px",color:"var(--fg-dim)",marginTop:"4px"}}>New regime · on total income ₹{fmt(result.totalIncome)}{result.specIncome > 0 ? ` (includes intraday profit ₹${fmt(result.specIncome)})` : ""} · standard deduction applied to the salary · Effective {fmt2(result.tax.effRate)}%</div>
+                <div style={{fontSize:"11.5px",color:"var(--fg-dim)",marginTop:"4px"}}>New regime · on gross total income ₹{fmt(result.totalIncome)}{result.specIncome > 0 ? ` (includes intraday profit ₹${fmt(result.specIncome)})` : ""} · standard deduction ₹{fmt(result.stdCap)} against the salary only</div>
               </div>
+
+              {(result.lossVsSpec + result.lossVsOther + result.nonSpecLossCF + result.specLossCF) > 0 && <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.18 0.02 250 / 0.6)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
+                <div style={{fontSize:"11px",letterSpacing:"0.1em",textTransform:"uppercase",color:"var(--fg-soft)",fontWeight:700,marginBottom:"6px"}}>Loss set-off</div>
+                {result.lossVsSpec > 0 && <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:"var(--fg-dim)"}}>F&amp;O loss set off against intraday profit</span><b>₹{fmt(result.lossVsSpec)}</b></div>}
+                {result.lossVsOther > 0 && <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:"var(--fg-dim)"}}>F&amp;O loss set off against other income</span><b>₹{fmt(result.lossVsOther)}</b></div>}
+                {result.nonSpecLossCF > 0 && <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:"var(--fg-dim)"}}>F&amp;O loss carried forward (8 years)</span><b>₹{fmt(result.nonSpecLossCF)}</b></div>}
+                {result.specLossCF > 0 && <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:"var(--fg-dim)"}}>Intraday loss carried forward (4 years)</span><b>₹{fmt(result.specLossCF)}</b></div>}
+              </div>}
 
               {result.sttTotal > 0 && <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.18 0.02 250 / 0.6)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
                 <div style={{fontSize:"11px",letterSpacing:"0.1em",textTransform:"uppercase",color:"var(--fg-soft)",fontWeight:700,marginBottom:"6px"}}>Securities Transaction Tax · {y.label}</div>
@@ -7405,7 +7432,7 @@
                 <div style={{display:"flex",justifyContent:"space-between",padding:"2px 0",fontSize:"12px"}}><span style={{color:"var(--fg-dim)"}}>Options @ {(y.sttOptions*100).toFixed(3)}%</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.sttOpt)}</b></div>
               </div>}
               {y.key === "TY2026-27" && <div className="verdict warn" style={{marginBottom:"8px"}}><div className="ic">!</div><div><b>{y.fa} STT hike:</b> futures went 0.020% → <b>0.050%</b> and options 0.100% → <b>0.150%</b> on the sell side. Switch to AY 2026-27 above to price trades made in FY 2025-26 at the old rates.</div></div>}
-              <div className="verdict"><div className="ic">i</div><div><b>Speculative losses</b> (intraday equity) can ONLY be set off against speculative gains, carried forward 4 years. F&amp;O losses are non-speculative — set off against any head except salary; carry forward 8 years against business income only. Losses are not set off in the tax figure above.</div></div>
+              <div className="verdict"><div className="ic">i</div><div><b>Speculative losses</b> (intraday equity) can ONLY be set off against speculative gains, carried forward 4 years. F&amp;O losses are non-speculative: set off against intraday profit and any other income except salary in the same year, as in the tax figure above; the balance is carried forward 8 years against business income only, if the return is filed by the due date.</div></div>
               <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>ITR-3 mandatory</b> — Sch BP, Sch CG (if equity holding), Sch OS. STT is allowed as expense for business traders. Brokerage, demat AMC, internet, software, advisor fees all deductible.</div></div>
             </div>
           </div>
@@ -7416,16 +7443,18 @@
     // Professional Tax — state-wise monthly slabs (employer-deducted).
     const ProfessionalTaxTool = () => {
       const states = {
-        "TN": { name: "Tamil Nadu", slabs:[[0,21000,0],[21001,30000,135],[30001,45000,315],[45001,60000,690],[60001,75000,1025],[75001,Infinity,1250]], unit:"half-yearly" },
+        // Greater Chennai Corporation half-yearly slabs from the half-year beginning October 2024 (circular dated 20 January 2025),
+        // as in the guide /guides/professional-tax-chennai-rates-due-dates/. Other local bodies in Tamil Nadu set their own rates.
+        "TN": { name: "Tamil Nadu (Greater Chennai Corporation)", slabs:[[0,21000,0],[21001,30000,180],[30001,45000,425],[45001,60000,930],[60001,75000,1025],[75001,Infinity,1250]], unit:"half-yearly", note:"Chennai Corporation rates from October 2024; other local bodies in Tamil Nadu set their own. Due by 30 September and 31 March." },
         "KA": { name: "Karnataka", slabs:[[0,25000,0],[25001,Infinity,200]], unit:"monthly" },
-        "MH": { name: "Maharashtra", slabs:[[0,7500,0],[7501,10000,175],[10001,Infinity,200]], unit:"monthly", note:"₹300 in Feb (₹2,500 cap/yr)" },
+        "MH": { name: "Maharashtra", slabs:[[0,7500,0],[7501,10000,175],[10001,Infinity,200]], unit:"monthly", feb:300, note:"₹300 in Feb (₹2,500 cap/yr)" },
         "WB": { name: "West Bengal", slabs:[[0,10000,0],[10001,15000,110],[15001,25000,130],[25001,40000,150],[40001,Infinity,200]], unit:"monthly" },
         "TS": { name: "Telangana", slabs:[[0,15000,0],[15001,20000,150],[20001,Infinity,200]], unit:"monthly" },
         "AP": { name: "Andhra Pradesh", slabs:[[0,15000,0],[15001,20000,150],[20001,Infinity,200]], unit:"monthly" },
         "GJ": { name: "Gujarat", slabs:[[0,12000,0],[12001,Infinity,200]], unit:"monthly" },
         "KL": { name: "Kerala", slabs:[[0,12000,0],[12001,17999,120],[18000,29999,180],[30000,44999,300],[45000,59999,450],[60000,74999,600],[75000,99999,750],[100000,124999,1000],[125000,Infinity,1250]], unit:"half-yearly" },
-        "MP": { name: "Madhya Pradesh", slabs:[[0,18750,0],[18751,25000,125],[25001,33333,167],[33334,Infinity,208]], unit:"monthly", note:"₹212 in Feb (₹2,500 cap/yr)" },
-        "OD": { name: "Odisha", slabs:[[0,13304,0],[13305,25000,125],[25001,Infinity,200]], unit:"monthly", note:"₹300 in Feb" },
+        "MP": { name: "Madhya Pradesh", slabs:[[0,18750,0],[18751,25000,125],[25001,33333,167],[33334,Infinity,208]], unit:"monthly", feb:212, note:"₹212 in Feb (₹2,500 cap/yr)" },
+        "OD": { name: "Odisha", slabs:[[0,13304,0],[13305,25000,125],[25001,Infinity,200]], unit:"monthly", feb:300, note:"₹300 in Feb" },
         "AS": { name: "Assam", slabs:[[0,10000,0],[10001,15000,150],[15001,24999,180],[25000,Infinity,208]], unit:"monthly" },
         "JK": { name: "Jammu & Kashmir", slabs:[[0,4166,0],[4167,8333,75],[8334,12500,125],[12501,16666,175],[16667,20833,200],[20834,Infinity,208]], unit:"monthly" },
         "PB": { name: "Punjab", slabs:[[0,Infinity,200]], unit:"monthly", note:"Flat ₹200/month, ₹2,400/yr" },
@@ -7443,14 +7472,16 @@
         const lookupSalary = st.unit === "half-yearly" ? monthlySalary * 6 : monthlySalary;
         const slab = st.slabs.find(s => lookupSalary >= s[0] && lookupSalary <= s[1]);
         const ptAmount = slab ? slab[2] : 0;
-        const monthly = st.unit === "half-yearly" ? Math.round(ptAmount / 6) : ptAmount;
-        const annual = st.unit === "half-yearly" ? ptAmount * 2 : ptAmount * 12;
-        return { monthly, annual, name: st.name, slabs: st.slabs, note: st.note || "", unit: st.unit };
+        const monthly = st.unit === "half-yearly" ? 0 : ptAmount;
+        // February amount applies only on the top slab, where the state note sets it to reach the ₹2,500 limit
+        const topSlab = slab && slab[1] === Infinity;
+        const annual = st.unit === "half-yearly" ? ptAmount * 2 : (st.feb && topSlab ? ptAmount * 11 + st.feb : ptAmount * 12);
+        return { monthly, halfYear: st.unit === "half-yearly" ? ptAmount : 0, annual, name: st.name, slabs: st.slabs, note: st.note || "", unit: st.unit };
       }, [state, monthlySalary]);
 
       return (
         <div className="panel">
-          <PanelHead title="Professional Tax" em="— state-wise employer deduction" sub="Levied by 17 states under their respective State Tax on Professions Acts. Maximum ₹2,500/year (Article 276 of Constitution). Employer deducts and remits. Deductible from salary as 'less: Professional Tax' u/s 16(iii)." meta={`FY ${currentFY()}<br/>Article 276 · Sec 16(iii)`}/>
+          <PanelHead title="Professional Tax" em="— state-wise employer deduction" sub="Levied by states, and in Tamil Nadu by each local body, on salaries, professions and trades, up to ₹2,500 a person a year under Article 276 of the Constitution. The employer deducts it from salary and pays it over. Tamil Nadu figures are the Greater Chennai Corporation half-yearly slabs from October 2024. Professional tax paid is deducted from salary income only under the old regime (earlier Sec 16(iii))." meta={`FY ${currentFY()}<br/>Article 276 · earlier Sec 16(iii)`}/>
           <div className="grid-2col">
             <div>
               <div className="field">
@@ -7459,7 +7490,7 @@
                   {Object.entries(states).map(([k,v])=>(<option key={k} value={k}>{v.name}</option>))}
                 </select>
               </div>
-              <NumInput label="Monthly gross salary" value={monthlySalary} setValue={setMonthlySalary} hint="Basic + DA + allowances (pre-deduction)"/>
+              <NumInput label="Monthly gross salary" value={monthlySalary} setValue={setMonthlySalary} hint={result.unit==="half-yearly" ? "Six months of this salary is the half-yearly salary used for the slab" : "Basic + DA + allowances (pre-deduction)"}/>
               <div style={{padding:"12px",borderRadius:"10px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginTop:"10px"}}>
                 <div style={{fontFamily:"var(--mono)",fontSize:"10.5px",letterSpacing:"0.12em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"8px"}}>{result.name} slabs ({result.unit})</div>
                 <div style={{fontSize:"11.5px",lineHeight:1.7}}>
@@ -7476,12 +7507,14 @@
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
                 <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>◆ Professional tax</div>
-                <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Monthly deduction</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.monthly)}</b></div>
+                {result.unit==="half-yearly"
+                  ? <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Per half-year (on ₹{fmt(monthlySalary*6)})</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.halfYear)}</b></div>
+                  : <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Monthly deduction</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.monthly)}</b></div>}
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"10px",display:"flex",justifyContent:"space-between",fontSize:"16px"}}><span style={{fontWeight:700}}>Annual liability</span><b style={{fontFamily:"var(--mono)",color:"var(--gold,#FFB400)"}}>₹{fmt(result.annual)}</b></div>
               </div>
-              <div className="verdict"><div className="ic">i</div><div><b>Constitutional cap ₹2,500/year</b> (Article 276). Any state slab beyond this is invalid. PT deducted is allowed as a deduction u/s 16(iii) — already reduced from gross salary on Form 16.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Filing:</b> Employer files monthly/quarterly returns to State Commercial Tax dept. Late deduction/remit attracts interest + penalty. For self-employed professionals, register separately under PT Act.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>No-PT states:</b> Delhi, UP, Haryana, Rajasthan, Uttarakhand, J&amp;K (some categories), Goa, HP, AR, NL, Mizo, Mani. PT was meant to fund local bodies; ~10 states have not legislated it.</div></div>
+              <div className="verdict"><div className="ic">i</div><div><b>Constitutional cap ₹2,500/year</b> (Article 276). Under the old regime, professional tax paid is deducted from salary income (earlier Sec 16(iii)) and shown on Form 16; the new regime, which is the default, does not allow it.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Payment:</b> the employer enrols, deducts and pays the tax to the state department or, in Tamil Nadu, to the local body (in Chennai, the Greater Chennai Corporation, by 30 September and 31 March). Late payment attracts interest and penalty. Self-employed professionals and traders are assessed separately.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>States without professional tax</b> in this list: Delhi, Uttar Pradesh, Haryana and Rajasthan. Rates change by state notification; check the current rate with the state or local body before paying.</div></div>
             </div>
           </div>
         </div>
@@ -8503,26 +8536,43 @@
       const [payeeType, setPayeeType] = useToolState("c40a.payee", "regular");
       const [taxSlab, setTaxSlab] = useToolState("c40a.slab", 30);
       const [exemption, setExemption] = useToolState("c40a.exempt", "none");
+      const { y } = useYear();
+      const isTY = y.kind === "TY";
+      // Exceptions in Rule 6DD of the Income-tax Rules, 1962 (clause (j), banks closed on a holiday or strike, has been omitted there).
+      // From tax year 2026-27 the exceptions are those prescribed under Sec 36(7) of the Income-tax Act 2025.
+      const EXCEPTIONS = {
+        bank: "Payment to RBI, a bank, a co-operative bank or LIC (cl. (a))",
+        govt: "Payment to Government required in legal tender (cl. (b))",
+        agriculturalproduce: "Agricultural, dairy, poultry, fish or horticulture produce bought from the grower or producer (cl. (e))",
+        cottage: "Cottage industry products made without power, bought from the producer (cl. (f))",
+        village: "Village or town not served by any bank, to a person living or working there (cl. (g))",
+        terminal: "Gratuity or other terminal benefit to an employee or heir, up to ₹50,000 (cl. (h))",
+        salary: "Salary after TDS to an employee posted away for 15 days or more without a bank account there (cl. (i))",
+        agent: "Payment to an agent who must pay cash for goods or services on your behalf (cl. (k))",
+      };
+      const exKey = EXCEPTIONS[exemption] ? exemption : "none";
+      const sec3 = isTY ? "Sec 36(4) (earlier 40A(3))" : "Sec 40A(3)";
+      const sec3A = isTY ? "Sec 36(5) (earlier 40A(3A))" : "Sec 40A(3A)";
 
       const result = useMemo(() => {
         const limit = payeeType === "transport" ? 35000 : 10000;
-        if (exemption !== "none") return { disallowed: 0, ok: true, reason: "Rule 6DD exemption invoked — payment kept allowable.", limit };
+        if (exKey !== "none") return { disallowed: 0, ok: true, reason: "An exception is selected, so the payment stays allowable. Keep evidence that it applies.", limit };
         const violation = amount > limit;
         const disallowed = violation ? amount : 0;
         const taxImpact = Math.round(disallowed * taxSlab / 100);
         return { disallowed, taxImpact, ok: !violation, limit };
-      }, [mode, amount, payeeType, taxSlab, exemption]);
+      }, [mode, amount, payeeType, taxSlab, exKey]);
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 40A(3) Cash Expense" em="— ₹10K / ₹35K disallowance" sub="Cash payments above ₹10,000 (₹35,000 for transporters) to a single person in a single day are entirely disallowed as a business expense under Sec 40A(3). Sec 40A(3A) deems such payments income if the related expense was claimed in an earlier year. Rule 6DD lists narrow exemptions." meta={`Sec 40A(3) / (3A)<br/>Rule 6DD exemptions`}/>
+          <PanelHead title="Sec 40A(3) Cash Expense" em="— ₹10K / ₹35K disallowance · Sec 36(4) from tax year 2026-27" sub="An expense paid to one person in a day above ₹10,000 (₹35,000 for plying, hiring or leasing goods carriages) otherwise than by account payee cheque or draft, or a bank or online mode, is disallowed in full. If the expense was allowed in an earlier year and paid this way later, the payment is taxed as business income in the year of payment. From tax year 2026-27 these are Sec 36(4) to (6) of the Income-tax Act 2025 (earlier Sec 40A(3) and (3A)). The exceptions are those prescribed under Sec 36(7), earlier Rule 6DD of the Income-tax Rules 1962." meta={isTY ? `${y.label}<br/>Sec 36(4)-(7) · earlier 40A(3) / (3A)` : `${y.label}<br/>Sec 40A(3) / (3A) · Rule 6DD`}/>
           <div className="grid-2col">
             <div>
               <div className="field">
                 <label>Year of payment vs claim</label>
                 <div className="seg-control">
-                  <button className={mode==="current"?"active":""} onClick={()=>setMode("current")}>Same year · Sec 40A(3)</button>
-                  <button className={mode==="prior"?"active":""} onClick={()=>setMode("prior")}>Expense claimed earlier · Sec 40A(3A)</button>
+                  <button className={mode==="current"?"active":""} onClick={()=>setMode("current")}>Same year · {sec3}</button>
+                  <button className={mode==="prior"?"active":""} onClick={()=>setMode("prior")}>Expense claimed earlier · {sec3A}</button>
                 </div>
               </div>
               <NumInput label="Cash payment (single day · single payee)" value={amount} setValue={setAmount}/>
@@ -8535,14 +8585,10 @@
               </div>
               <NumInput label="Marginal tax slab %" value={taxSlab} setValue={setTaxSlab} hint="Effective firm/individual rate" suffix="" max={42}/>
               <div className="field">
-                <label>Rule 6DD exemption claimed?</label>
-                <select value={exemption} onChange={e=>setExemption(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
-                  <option value="none">No exemption — normal rule</option>
-                  <option value="bankclosed">Payment on bank-holiday / strike</option>
-                  <option value="village">Village without banking facility</option>
-                  <option value="govttax">Govt taxes / cesses</option>
-                  <option value="agriculturalproduce">Agricultural produce direct from grower</option>
-                  <option value="salary">Salary &amp; gratuity to employee posted elsewhere</option>
+                <label>{isTY ? "Prescribed exception (earlier Rule 6DD)" : "Rule 6DD exception"}</label>
+                <select value={exKey} onChange={e=>setExemption(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                  <option value="none">None, the normal rule applies</option>
+                  {Object.entries(EXCEPTIONS).map(([k,v])=>(<option key={k} value={k}>{v}</option>))}
                 </select>
               </div>
             </div>
@@ -8550,7 +8596,7 @@
               <div style={{padding:"18px",borderRadius:"12px",background:result.ok?"oklch(0.55 0.15 150 / 0.1)":"oklch(0.72 0.18 25 / 0.1)",border:`1px solid ${result.ok?"var(--ok,#16a34a)":"var(--danger,#C0392B)"}`,marginBottom:"12px"}}>
                 <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>{result.ok?"✓ Allowable":"✗ Disallowed"}</div>
                 <div style={{fontSize:"26px",fontWeight:900,color:result.ok?"var(--ok,#16a34a)":"var(--danger,#C0392B)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.disallowed)}</div>
-                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.ok ? (result.reason || `Within ₹${fmt(result.limit)} per-day cap.`) : (mode==="prior" ? `Deemed income u/s Sec 40A(3A) in current year — ₹${fmt(result.amount||amount)}.` : `Entire ₹${fmt(amount)} disallowed; only the excess over ₹${fmt(result.limit)} is NOT a reduction — full amount falls.`)}</div>
+                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.ok ? (result.reason || `Within the ₹${fmt(result.limit)} limit for a person in a day.`) : (mode==="prior" ? `₹${fmt(amount)} is taxed as business income this year under ${sec3A}.` : `The whole ₹${fmt(amount)} is disallowed under ${sec3}, not only the part above ₹${fmt(result.limit)}.`)}</div>
               </div>
               {!result.ok && (
                 <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
@@ -8558,9 +8604,9 @@
                   <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Tax cost @ {taxSlab}%</span><b style={{color:"var(--danger,#C0392B)"}}>₹{fmt(result.taxImpact)}</b></div>
                 </div>
               )}
-              <div className="verdict warn"><div className="ic">⚠</div><div><b>Whole-amount disallowance:</b> unlike GST input rules, Sec 40A(3) disallows the <em>entire</em> payment when it crosses the cap, not just the excess. A ₹15,000 cash payment costs you a full ₹15,000 deduction.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Aggregation:</b> multiple cash payments to the same payee on the same day are aggregated before applying the cap. Splitting bills doesn't help — the AO will combine.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Rule 6DD escapes</b> are narrow and document-heavy: bank holiday/strike, village without bank, agricultural produce direct from grower, employee in transit, govt taxes. Keep evidence.</div></div>
+              <div className="verdict warn"><div className="ic">⚠</div><div><b>Whole-amount disallowance:</b> once the payment crosses the limit, the <em>entire</em> payment is disallowed, not just the excess. A ₹15,000 cash payment loses the full ₹15,000 deduction.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Aggregation:</b> all payments to the same person in a day are added together before applying the limit, so splitting a bill does not help. Payments by account payee cheque or draft, or by a bank or online mode such as UPI, NEFT, RTGS, IMPS, debit or credit card (earlier Rule 6ABBA), are outside the rule.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Exceptions</b> are narrow. Rule 6DD of the Income-tax Rules 1962 lists payments to banks or LIC, to Government in legal tender, for produce bought from the grower, in a village without a bank, small terminal benefits, salary to staff posted away, and a few others; its exception for days when banks were closed has been omitted. From tax year 2026-27 check the exceptions prescribed under Sec 36(7). Keep evidence.</div></div>
             </div>
           </div>
         </div>
@@ -10899,18 +10945,20 @@
       const [age, setAge] = useToolState("s192.age", "under60");
       const [monthsRemaining, setMonthsRemaining] = useToolState("s192.rem", 12);
       const [tdsTillDate, setTdsTillDate] = useToolState("s192.paid", 0);
+      const { y } = useYear();
+      const isTY = y.kind === "TY";
 
       const result = useMemo(() => {
-        const r = calcIncomeTax({ grossIncome: grossSalary, regime, age, section80C, section80D, hra: hraExempt, homeLoan, nps, nps80CCD2, otherDeductions: 0, isPensioner: false });
+        const r = calcIncomeTax({ grossIncome: grossSalary, regime, age, section80C, section80D, hra: hraExempt, homeLoan, nps, nps80CCD2, otherDeductions: 0, isPensioner: false, yearKey: y.key });
         const annualTax = r.totalTax;
         const stillToDeduct = Math.max(0, annualTax - tdsTillDate);
         const monthlyTDS = monthsRemaining > 0 ? Math.round(stillToDeduct / monthsRemaining) : 0;
         return { annualTax, stillToDeduct, monthlyTDS, taxableIncome: r.taxableIncome, effRate: r.effRate };
-      }, [grossSalary, hraExempt, section80C, section80D, homeLoan, nps, nps80CCD2, regime, age, monthsRemaining, tdsTillDate]);
+      }, [grossSalary, hraExempt, section80C, section80D, homeLoan, nps, nps80CCD2, regime, age, monthsRemaining, tdsTillDate, y.key]);
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 192 · Monthly Salary TDS" em="— Average-rate basis · Form 12BB" sub="Employer deducts monthly TDS at the average rate of income-tax for the FY. The new regime is the default; an individual without business or professional income chooses the old regime in the return itself for the year (Form 10-IEA was the separate option under the earlier law only for those with business or professional income). Investment proofs (Form 12BB) lower estimated tax mid-year. Use this to compute the remaining-month TDS after earlier deductions." meta={`Sec 192 · Sec 192(2A)<br/>average rate · Form 12BB`}/>
+          <PanelHead title="Sec 192 · Monthly Salary TDS" em="— Average-rate basis · Form 12BB" sub="Employer deducts monthly TDS at the average rate of income-tax for the FY. The new regime is the default; an individual without business or professional income chooses the old regime in the return itself for the year (Form 10-IEA was the separate option under the earlier law only for those with business or professional income). Investment proofs (Form 12BB) lower estimated tax mid-year. Use this to compute the remaining-month TDS after earlier deductions." meta={isTY ? `${y.label}<br/>Sec 392 (earlier 192) · average rate` : `${y.label}<br/>Sec 192 · average rate · Form 12BB`}/>
           <div className="grid-2col">
             <div>
               <NumInput label="Annual gross salary" value={grossSalary} setValue={setGrossSalary}/>
@@ -10952,7 +11000,7 @@
               </div>
               <div className="verdict"><div className="ic">i</div><div><b>Form 12BB</b> declarations (rent, LIC, PPF, home-loan, NPS, donations) can be submitted any time during the FY — recompute TDS for remaining months once filed. Final reconciliation is at March payroll.</div></div>
               <div className="verdict warn" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>Default regime (FA 2023):</b> the new regime is the default for individuals. Old-regime deductions (Sec 80C, HRA) apply only if the old regime is chosen; an individual without business or professional income makes that choice in the return itself for the year. Form 10-IEA was the separate option under the earlier law only for those with business or professional income.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Other income reporting (Sec 192(2B)):</b> employee can declare other income (interest, rent, etc.) so employer factors it into TDS — useful to avoid year-end demand. Cannot reduce TDS using losses though.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Other income ({isTY ? "Sec 392(4), earlier 192(2B)" : "Sec 192(2B)"}):</b> the employee can give the employer details of other income, such as interest or rent, and of TDS or TCS on it, so the employer takes them into account. The only loss that can reduce salary TDS is a loss under the head house property, which the new regime does not allow against salary.</div></div>
             </div>
           </div>
           <RulesSource/>
@@ -14330,78 +14378,73 @@
 
     // Sec 115BAD / Sec 115BAE — Concessional regime for co-operative societies.
     const Sec115BADTool = () => {
+      const { y } = useYear();
+      const isTY = y.kind === "TY";
       const [profit, setProfit] = useToolState("s115bad.profit", 25000000);
       const [regime, setRegime] = useToolState("s115bad.regime", "115bad");
       const [hasManufacturing, setHasManufacturing] = useToolState("s115bad.mfg", false);
-      const [hasExemptions, setHasExemptions] = useToolState("s115bad.exempt", true);
+      const [deductions, setDeductions] = useToolState("s115bad.ded", 0);
+      const secBAD = isTY ? "Sec 203 (earlier 115BAD)" : "Sec 115BAD";
+      const secBAE = isTY ? "Sec 204 (earlier 115BAE)" : "Sec 115BAE";
 
       const result = useMemo(() => {
-        let rate, surcharge, name;
-        if (regime === "normal") {
-          rate = 0.30; surcharge = profit > 10000000 ? 0.12 : 0; name = "Normal rate (30%)";
-        } else if (regime === "115bad") {
-          rate = 0.22; surcharge = 0.10; name = "Sec 115BAD concessional (22%)";
-        } else if (regime === "115bae") {
-          if (hasManufacturing) { rate = 0.15; surcharge = 0.10; name = "Sec 115BAE manufacturing co-op (15%)"; }
-          else { rate = 0.22; surcharge = 0.10; name = "Sec 115BAE non-mfg defaults to 22%"; }
-        }
-        if (!hasExemptions || regime === "normal") {
-          // forfeits exemptions only if BAD / BAE elected
-        }
-        const baseTax = profit * rate;
-        const sc = baseTax * surcharge;
-        const cess = (baseTax + sc) * 0.04;
-        const total = Math.round(baseTax + sc + cess);
-        const effRate = total / profit * 100;
-        return { rate, surcharge, name, baseTax: Math.round(baseTax), sc: Math.round(sc), cess: Math.round(cess), total, effRate };
-      }, [profit, regime, hasManufacturing, hasExemptions]);
+        // Normal provisions: income after the deductions otherwise available (such as earlier Sec 80P), taxed at 10% up to
+        // ₹10,000, 20% from ₹10,000 to ₹20,000 and 30% above; surcharge 7% above ₹1 Cr and 12% above ₹10 Cr (Finance Act 2023).
+        const normalIncome = Math.max(0, profit - Math.max(0, deductions));
+        const normalBase = Math.min(normalIncome, 10000) * 0.10 + Math.max(0, Math.min(normalIncome, 20000) - 10000) * 0.20 + Math.max(0, normalIncome - 20000) * 0.30;
+        const normalSc = normalIncome > 100000000 ? 0.12 : normalIncome > 10000000 ? 0.07 : 0;
+        const normal = { name: "Normal provisions (10% / 20% / 30%)", income: normalIncome, baseTax: normalBase, surcharge: normalSc };
+        // Concessional regimes: 22% (Sec 203, earlier 115BAD) or 15% for an eligible new manufacturing society (Sec 204, earlier
+        // 115BAE), each with a flat 10% surcharge and without deductions such as earlier Sec 80P.
+        const mfg15 = regime === "115bae" && hasManufacturing;
+        const conc = { name: regime === "115bae" ? (mfg15 ? `${secBAE} manufacturing (15%)` : `${secBAE}: other income at 22%`) : `${secBAD} (22%)`, income: Math.max(0, profit), baseTax: Math.max(0, profit) * (mfg15 ? 0.15 : 0.22), surcharge: 0.10 };
+        const finish = (o) => { const sc = o.baseTax * o.surcharge; const cess = (o.baseTax + sc) * 0.04; return { ...o, baseTax: Math.round(o.baseTax), sc: Math.round(sc), cess: Math.round(cess), total: Math.round(o.baseTax + sc + cess) }; };
+        const n = finish(normal), c = finish(conc);
+        return { normal: n, conc: c, saving: n.total - c.total };
+      }, [profit, regime, hasManufacturing, deductions, secBAD, secBAE]);
+      const row = (k, v) => <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>{k}</span><b>₹{fmt(v)}</b></div>;
+      const card = (o, hl) => (
+        <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:`1px solid ${hl?"var(--gold,#FFB400)":"var(--line-soft)"}`,marginBottom:"10px"}}>
+          <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ {o.name}</div>
+          <div style={{fontSize:"26px",fontWeight:900,color:hl?"var(--gold,#FFB400)":"#fff",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(o.total)}</div>
+          {row("Total income taxed", o.income)}
+          {row("Tax", o.baseTax)}
+          {row(`Surcharge @ ${(o.surcharge*100).toFixed(0)}%`, o.sc)}
+          {row("Cess @ 4%", o.cess)}
+        </div>
+      );
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 115BAD / BAE · Co-op Society" em="— 22% / 15% mfg concessional" sub="FA 2020 Sec 115BAD allows co-operative societies to opt for a 22% concessional rate (+ 10% surcharge + 4% cess = 25.17% effective) in lieu of normal 30%, forfeiting most exemptions/deductions including Sec 80P. FA 2023 Sec 115BAE further concessionalises new manufacturing co-ops at 15%. AMT does not apply to either." meta={`Sec 115BAD · Sec 115BAE<br/>FA 2020 + FA 2023`}/>
+          <PanelHead title="Sec 115BAD / BAE · Co-op Society" em="— 22% / 15% concessional · Sec 203 / 204 from tax year 2026-27" sub="A resident co-operative society can opt to pay tax at 22% with a flat 10% surcharge and 4% cess (25.168% in all), giving up deductions such as the one for co-operative societies (earlier Sec 80P, now Sec 149) except dividends from other co-operative societies up to the dividend it distributes to its members, instead of the normal rates of 10%, 20% and 30% with surcharge of 7% above ₹1 Cr and 12% above ₹10 Cr. A society set up and registered on or after 1-Apr-2023 that began manufacturing by 31-Mar-2024 can opt for 15%. From tax year 2026-27 these are Sec 203 and 204 of the Income-tax Act 2025 (earlier Sec 115BAD and 115BAE). Alternate minimum tax does not apply to a society that has opted." meta={isTY ? `${y.label}<br/>Sec 203 · 204 (earlier 115BAD · 115BAE)` : `${y.label}<br/>Sec 115BAD · Sec 115BAE`}/>
           <div className="grid-2col">
             <div>
-              <NumInput label="Total income (book / taxable profit)" value={profit} setValue={setProfit}/>
+              <NumInput label="Total income before the deductions given up" value={profit} setValue={setProfit}/>
+              <NumInput label="Deductions available only under the normal provisions" value={deductions} setValue={setDeductions} hint="For example the deduction for co-operative societies (earlier Sec 80P), which the concessional regimes do not allow, apart from dividends from other co-operative societies up to the dividend distributed to members"/>
               <div className="field">
-                <label>Regime elected</label>
-                <select value={regime} onChange={e=>setRegime(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
-                  <option value="normal">Normal rate (30% + surcharge + cess)</option>
-                  <option value="115bad">Sec 115BAD concessional (22%)</option>
-                  <option value="115bae">Sec 115BAE new manufacturing (15%)</option>
+                <label>Concessional regime to compare</label>
+                <select value={regime === "115bae" ? "115bae" : "115bad"} onChange={e=>setRegime(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                  <option value="115bad">{secBAD} · 22%</option>
+                  <option value="115bae">{secBAE} · new manufacturing 15%</option>
                 </select>
               </div>
               {regime === "115bae" && (
                 <div className="field">
-                  <label>Engaged in manufacturing/production?</label>
+                  <label>Income from manufacture or production of the article?</label>
                   <div className="seg-control">
-                    <button className={hasManufacturing?"active":""} onClick={()=>setHasManufacturing(true)}>Yes — 15% rate</button>
-                    <button className={!hasManufacturing?"active":""} onClick={()=>setHasManufacturing(false)}>No — falls back to 22%</button>
+                    <button className={hasManufacturing?"active":""} onClick={()=>setHasManufacturing(true)}>Yes · 15%</button>
+                    <button className={!hasManufacturing?"active":""} onClick={()=>setHasManufacturing(false)}>Other income · 22%</button>
                   </div>
                 </div>
               )}
-              <div className="field">
-                <label>Claiming exemptions (Sec 80P / Sec 35AD etc.)?</label>
-                <div className="seg-control">
-                  <button className={hasExemptions?"active":""} onClick={()=>setHasExemptions(true)}>Yes</button>
-                  <button className={!hasExemptions?"active":""} onClick={()=>setHasExemptions(false)}>No</button>
-                </div>
-              </div>
-              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Trade-off:</b> Sec 115BAD / BAE election is one-time + irrevocable for the co-op. Forfeit Sec 80P (the gold-standard co-op deduction), Sec 35 / 35AD, additional depreciation, accumulated unabsorbed depreciation. Often only profitable for co-ops not heavily using Sec 80P.</div></div>
+              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>The option:</b> it is exercised in the prescribed form by the due date of the return and, once exercised, cannot be withdrawn for that or any later year. It becomes invalid for a year in which the conditions are not met.</div></div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ {result.name}</div>
-                <div style={{fontSize:"30px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.total)}</div>
-                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>Effective rate {result.effRate.toFixed(2)}% on profit ₹{fmt(profit)}</div>
-              </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
-                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Base tax @ {(result.rate*100).toFixed(0)}%</span><b>₹{fmt(result.baseTax)}</b></div>
-                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>+ Surcharge @ {(result.surcharge*100).toFixed(0)}%</span><b>₹{fmt(result.sc)}</b></div>
-                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>+ 4% cess</span><b>₹{fmt(result.cess)}</b></div>
-              </div>
-              <div className="verdict ok"><div className="ic">✓</div><div><b>AMT carve-out:</b> Sec 115BAD / BAE co-ops are not subject to Sec 115JC AMT — the elected regime is the final tax. Normal regime co-ops face 15% AMT on adjusted total income.</div></div>
-              <div className="verdict warn" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>Sec 115BAE manufacturing conditions:</b> set up &amp; registered between 1-Apr-2023 and 31-Mar-2024 (extended), engaged in mfg/production, doesn't use second-hand P&amp;M, doesn't carry on any other business. Strict — most existing co-ops won't qualify.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Compare with corp Sec 115BAA/BAB:</b> Sec 115BAD mirrors Sec 115BAA (22% for companies). Sec 115BAE mirrors Sec 115BAB (15% manufacturing). Surcharge is uniform 10% across both regimes for co-ops vs flat 10% for corps.</div></div>
+              {card(result.conc, result.saving > 0)}
+              {card(result.normal, result.saving <= 0)}
+              <div className={result.saving > 0 ? "verdict ok" : "verdict"}><div className="ic">{result.saving > 0 ? "✓" : "i"}</div><div>{result.saving > 0 ? <>The concessional regime costs <b>₹{fmt(result.saving)}</b> less than the normal provisions on these figures.</> : <>The normal provisions cost <b>₹{fmt(-result.saving)}</b> less on these figures, so the option does not help.</>}</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Alternate minimum tax ({isTY ? "Sec 206(2), earlier 115JC" : "Sec 115JC"}):</b> it does not apply to a society that has opted for either regime. Under the normal provisions a society pays at least 15% of adjusted total income, plus surcharge and cess, where it claims other profit-linked deductions or the investment-linked deduction (earlier Sec 35AD); the deduction for co-operative societies (earlier Sec 80P) is not added back for this test. This calculator does not work out alternate minimum tax.</div></div>
+              <div className="verdict warn" style={{marginTop:"8px"}}><div className="ic">!</div><div><b>15% regime conditions:</b> set up and registered on or after 1-Apr-2023, began manufacturing or production on or before 31-Mar-2024, and meets the conditions on plant, machinery and buildings. Income not from manufacturing and short-term gains on non-depreciable assets are taxed at 22%.</div></div>
             </div>
           </div>
         </div>

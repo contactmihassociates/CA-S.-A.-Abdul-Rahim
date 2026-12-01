@@ -159,9 +159,9 @@
     "h1": "Capital gain reinvestment exemption planner",
     "title": "Capital gain reinvestment planner",
     "description": "Plan the exemption on long-term capital gains by reinvesting in a house, bonds or a new residential property. Uses the figures you enter.",
-    "summary": "This tool shows how much of a long-term capital gain can be kept exempt by reinvesting in a residential house under section 82 or 86, earlier sections 54 and 54F, or in capital gain bonds under section 85, earlier section 54EC. It is used by taxpayers who have sold property or other long-term assets. You need to enter the sale date, the sale value, the cost and the amount you plan to reinvest, and the result shows the exempt amount, the taxable balance and the time limits.",
+    "summary": "This tool shows how much of a long-term capital gain can be kept exempt by reinvesting in a residential house under section 82 or 86, earlier sections 54 and 54F, or in capital gain bonds under section 85, earlier section 54EC. It is used by taxpayers who have sold property or other long-term assets. You need to enter the sale date, the sale value, the transfer expenses, the cost and the amount you plan to reinvest, and the result shows the exempt amount, the taxable balance and the time limits.",
     "steps": [
-      "Enter the sale date, the sale value, the cost and the amount you plan to reinvest.",
+      "Enter the sale date, the sale value, the transfer expenses, the cost and the amount you plan to reinvest.",
       "Choose the reinvestment route to match your situation.",
       "Read the exempt amount, the taxable balance, the tax with cess and the time limits in the result."
     ],
@@ -581,9 +581,9 @@
     "description": "Compute the income from futures and options trading as non-speculative business income, with turnover for audit purposes.",
     "summary": "This tool computes the profit or loss from futures and options trading as non-speculative business income, the turnover used to test the need for audit and the tax under the new regime. It is used by traders in equity and commodity derivatives. You need to enter the gross profits and losses on futures, options and intraday trades, the sale values for securities transaction tax and your other income, and the result shows the turnover, the audit position and the tax.",
     "steps": [
-      "Enter the gross profits and losses on futures, options and intraday trades, and your salary or other income.",
+      "Enter the gross profits and losses on futures, options and intraday trades, your salary and your other income.",
       "Choose the share of cash receipts and your age to match your situation.",
-      "Read the net profit or loss, the turnover, the audit position and the tax in the result."
+      "Read the net profit or loss, the turnover, the audit position, the loss set-off and the tax in the result."
     ],
     "note": "Turnover is computed by a prescribed method; check the audit limits and the loss set-off rules."
   },
@@ -999,11 +999,11 @@
     "h1": "Professional tax calculator by state",
     "title": "Professional tax calculator by state",
     "description": "Find the professional tax payable on salary in each state, deducted by the employer and remitted to the state.",
-    "summary": "This tool finds the professional tax deducted by the employer on salary, using the slabs of the state concerned. It is used by salaried employees and employers. You need to enter the monthly salary and the state of work, and the result shows the monthly and annual professional tax.",
+    "summary": "This tool finds the professional tax deducted by the employer on salary, using the slabs of the state concerned, and for Tamil Nadu the half-yearly slabs of the Greater Chennai Corporation. It is used by salaried employees and employers. You need to enter the monthly salary and the state of work, and the result shows the professional tax for each month or half-year and for the year.",
     "steps": [
       "Enter the monthly salary and the state of work.",
-      "Choose the state and the pay period to match your situation.",
-      "Read the monthly and annual professional tax in the result."
+      "Choose the state to match your situation.",
+      "Read the professional tax for the month or half-year and for the year in the result."
     ],
     "note": "Slabs differ by state and can change; verify the current slab with the state department."
   },
@@ -1083,10 +1083,10 @@
     "h1": "HSN and SAC code lookup",
     "title": "HSN and SAC code lookup",
     "description": "Search HSN and SAC codes and the GST rate that applies, for the more common goods and services. Uses the figures you enter.",
-    "summary": "This tool searches a list of commonly used HSN and SAC codes and shows the GST rate attached to each. It is used by businesses classifying goods and services for GST. You need to enter a keyword or a code, and the result shows the code, its description and the GST rate.",
+    "summary": "This tool searches a list of HSN and SAC codes whose GST rate changed from 22 September 2025 and shows the new rate for each. It is used by businesses classifying goods and services for GST. You need to enter a keyword or a code, and the result shows the code, its description and the GST rate.",
     "steps": [
       "Enter a keyword or a code in the fields provided.",
-      "Choose a filter by goods or services to match your situation.",
+      "Choose a GST rate filter to match your situation.",
       "Read the code, its description and the GST rate in the result."
     ],
     "note": "The list is selective and rates change by notification; confirm the code and rate from official sources."
@@ -1623,11 +1623,11 @@
     "h1": "Cash payment disallowance, Section 40A(3)",
     "title": "Cash payment disallowance, Section 40A(3)",
     "description": "Estimate the expenditure disallowed when a business pays above the cash limit to one person in a day. Uses the figures you enter.",
-    "summary": "This tool estimates the expenditure disallowed when a business pays cash above the limit to a single person in a single day. It is used by businesses and professionals under audit. You need to enter the cash payment, the number of payments in a day and your slab rate, and the result shows the amount disallowed and the extra tax.",
+    "summary": "This tool estimates the expenditure disallowed when a business pays cash above the limit to a single person in a single day. It is used by businesses and professionals under audit. You need to enter the total paid in cash to one person in a day and your tax rate, and the result shows the amount disallowed and the extra tax.",
     "steps": [
-      "Enter the cash payment, the number of payments in a day and your slab rate.",
-      "Choose the type of payee to match your situation.",
-      "Read the amount disallowed and the extra tax in the result."
+      "Enter the total paid in cash to one person in a day and your tax rate.",
+      "Choose the year of the claim, the type of payee and any Rule 6DD exception to match your situation.",
+      "Read the amount disallowed or taxed and the extra tax in the result."
     ],
     "note": "A higher limit applies to transport payments; confirm the exceptions listed in the rules."
   },
