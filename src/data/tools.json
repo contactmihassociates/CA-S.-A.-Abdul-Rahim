@@ -1,5 +1,5 @@
 {
- "app": "/toolkit/app.d855e6f66a09.js",
+ "app": "/toolkit/app.b1fc31a2fc97.js",
  "css": "/toolkit/toolkit.78efe9c2bf23.css",
  "categories": [
   {
@@ -631,8 +631,8 @@
    "cat": "tax",
    "catLabel": "Direct Tax",
    "title": "Sec 56(2)(viib) · Angel Tax",
-   "em": "Abolished by FA 2025 for new issues",
-   "sub": "Closely-held (unlisted) companies issuing shares at a price above FMV pay tax under Sec 56(2)(viib) on the excess — at 30% + cess. FA 2023 extended to NR investors. DPIIT-recognised startups with CBDT exemption are excluded. FA 2025 abolished Sec 56(2)(viib) entirely w.e.f. 1-Apr-2025."
+   "em": "not applicable from AY 2025-26",
+   "sub": "A closely held company that issued shares above their fair market value (FMV) was taxed under Sec 56(2)(viib) on the excess, as income from other sources at the company's rate. The Finance Act 2023 extended it to non-resident investors. DPIIT-recognised startups meeting the CBDT conditions, and money from venture capital funds and Category I or II AIFs, were outside it. The Finance (No. 2) Act 2024 switched it off from AY 2025-26, so shares issued from 1-Apr-2024 are not covered, and the Income-tax Act 2025 has no such provision."
   },
   {
    "key": "partner",
@@ -640,8 +640,8 @@
    "cat": "tax",
    "catLabel": "Direct Tax",
    "title": "Sec 40(b) · Partnership / LLP",
-   "em": "Interest 12% · Remuneration limits",
-   "sub": "Partnership firm / LLP can deduct partner interest @ max 12% simple interest, and working-partner remuneration capped under FA 2024 revised limits: Rs 3L or 90% of first Rs 6L book profit (higher) + 60% of balance. Remuneration must be authorised by deed. Firm taxed at 30% flat + cess; surcharge if total income > Rs 1Cr."
+   "em": "",
+   "sub": "A partnership firm or LLP can deduct interest to partners up to 12% simple interest a year, and remuneration to working partners up to a limit on book profit: on the first Rs 6L of book profit or a loss, Rs 3L or 90% of the book profit, whichever is higher, and 60% of the balance (from AY 2025-26). Both must be authorised by the deed. The firm pays 30% plus 12% surcharge above Rs 1 Cr and 4% cess. From tax year 2026-27 the limits are in Sec 35 of the Income-tax Act 2025 (earlier Sec 40(b))."
   },
   {
    "key": "fno",
@@ -650,7 +650,7 @@
    "catLabel": "Direct Tax",
    "title": "F&O / Derivatives Tax",
    "em": "non-speculative business income",
-   "sub": "Futures & Options income is treated as 'Non-Speculative Business Income' u/s 43(5)(d) — taxed at slab rates, NOT as capital gains. Intraday equity is 'Speculative'. Turnover for audit = absolute sum of profits and losses. Reported in ITR-3, Sch BP."
+   "sub": "Futures and options income is non-speculative business income (earlier Sec 43(5)(d)), taxed at slab rates, not as capital gains. Intraday equity trading is speculative. Turnover for audit is the total of profits and losses, without sign. The presumptive scheme and its low-profit audit test use Sec 58 and 63 of the Income-tax Act 2025 (earlier Sec 44AD and 44AB). Reported in ITR-3, Schedule BP."
   },
   {
    "key": "corp115",
@@ -695,7 +695,7 @@
    "catLabel": "Direct Tax",
    "title": "HUF Tax Planner",
    "em": "split family income across two PANs",
-   "sub": "Hindu Undivided Family is a separate taxable entity with its own PAN and basic exemption. Ancestral assets, joint family gifts (via will from parents/grandparents), and family business income can be parked in HUF. Karta files individual return + HUF files separately."
+   "sub": ""
   },
   {
    "key": "sec80g",
@@ -776,7 +776,7 @@
    "catLabel": "Direct Tax",
    "title": "Sec 10(10D) · Life Insurance Maturity",
    "em": "Premium-to-SA test + Rs 5L cap · Schedule II from tax year 2026-27",
-   "sub": "Maturity proceeds of a life insurance policy are exempt if the premium in any year does not exceed a share of the sum assured: 20% for policies issued from 1-Apr-2003 to 31-Mar-2012, 10% after that, or 15% for a policy on a person with disability or a specified disease issued from 1-Apr-2013. ULIPs issued from 1-Feb-2021 also need aggregate ULIP premium of Rs 2.5L or less, and other policies issued from 1-Apr-2023 aggregate premium of Rs 5L or less, in each year. From tax year 2026-27 this is Schedule II, serial number 2, of the Income-tax Act 2025 (earlier Sec 10(10D)). Death claims are always exempt."
+   "sub": "Maturity proceeds of a life insurance policy are exempt if the premium in any year does not exceed a share of the sum assured: 20% for policies issued from 1-Apr-2003 to 31-Mar-2012, 10% after that, or 15% for a policy on a person with disability or a specified disease issued from 1-Apr-2013. ULIPs issued from 1-Feb-2021 also need aggregate ULIP premium of Rs 2.5L or less, and other policies issued from 1-Apr-2023 aggregate premium of Rs 5L or less, in each year. From tax year 2026-27 this is Schedule II, serial number 2, of the Income-tax Act 2025 (earlier Sec 10(10D)). Death claims are exempt, except under a Keyman policy."
   },
   {
    "key": "fdtax",

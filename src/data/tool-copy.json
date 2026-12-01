@@ -163,7 +163,7 @@
     "steps": [
       "Enter the sale date, the sale value, the cost and the amount you plan to reinvest.",
       "Choose the reinvestment route to match your situation.",
-      "Read the exempt amount, the taxable balance and the time limits in the result."
+      "Read the exempt amount, the taxable balance, the tax with cess and the time limits in the result."
     ],
     "note": "Each exemption has its own time limit and conditions; confirm the conditions before investing."
   },
@@ -378,7 +378,7 @@
     "summary": "This tool computes the tax on long-term capital gains from listed equity shares and units of equity-oriented funds and business trusts under section 198, earlier section 112A. It is used by investors who hold shares and equity mutual funds for more than a year. You need to enter the sale value, the cost, any value on 31 January 2018 and your other income, and the result shows the gain, the exempt part and the tax.",
     "steps": [
       "Enter the sale value, the cost, any value on 31 January 2018 and your other income.",
-      "Choose the asset type, whether you are a resident individual or HUF and your tax regime to match your situation.",
+      "Choose the asset type, whether securities transaction tax was paid as required, whether you are a resident individual or HUF and your tax regime to match your situation.",
       "Read the gain, the exemption, the unused basic exemption set off and the tax in the result."
     ],
     "note": "Off-market sales and unlisted shares are taxed under the general rule instead; for shares, securities transaction tax must have been paid on purchase and sale."
@@ -555,23 +555,23 @@
     "h1": "Angel tax calculator, Section 56(2)(viib)",
     "title": "Angel tax calculator, Section 56(2)(viib)",
     "description": "Estimate the excess share premium taxed in a closely held company; check the tax year as the provision has changed.",
-    "summary": "This tool estimates the share premium above fair market value that is taxed in a closely held company, and notes the change in the law. It is used by company founders and finance teams who issue shares. You need to enter the issue value, the fair market value and the number of shares issued, and the result shows the excess premium and the amount that would be taxed.",
+    "summary": "This tool estimates the share premium above fair market value that was taxed in a closely held company under section 56(2)(viib), which does not apply from the assessment year 2025-26. It is used by company founders and finance teams dealing with past share issues. You need to enter the issue value, the fair market value, the number of shares, the date of issue and the investor type, and the result shows the excess and the tax.",
     "steps": [
       "Enter the issue value, the fair market value and the number of shares issued.",
-      "Choose the date of issue and the investor type to match your situation.",
-      "Read the excess premium and the amount that would be taxed in the result."
+      "Choose the date of issue, the investor type and the company tax rate to match your situation.",
+      "Read the excess over fair market value and the tax with cess in the result."
     ],
-    "note": "The provision was withdrawn for new issues from a later date; check the date of your share issue."
+    "note": "Shares issued on or after 1 April 2024 are not covered; the provision matters only for earlier years."
   },
   "partner": {
     "h1": "Partnership firm interest and remuneration limit",
     "title": "Partner interest and remuneration limit",
     "description": "Work out the interest and remuneration to partners that a firm or LLP can claim as a deduction. Uses the figures you enter.",
-    "summary": "This tool works out the interest and remuneration to partners that a firm or LLP can claim, using the prescribed limits on book profit. It is used by partnership firms, LLPs and their accountants. You need to enter the book profit, the capital of each partner and the interest and remuneration paid, and the result shows the allowed interest, the allowed remuneration and the disallowed excess.",
+    "summary": "This tool works out the interest and remuneration to partners that a firm or LLP can claim under section 35 of the Income-tax Act, 2025, earlier section 40(b), and the tax of the firm. It is used by partnership firms, LLPs and their accountants. You need to enter the book profit, the interest to partners and its rate, and the remuneration paid, and the result shows the allowed amounts, the disallowed excess and the tax.",
     "steps": [
-      "Enter the book profit, the capital of each partner and the interest and remuneration paid.",
-      "Choose the type of firm and the working partners to match your situation.",
-      "Read the allowed interest, the allowed remuneration and the disallowed excess in the result."
+      "Enter the book profit before interest and remuneration, the interest paid to partners and its rate.",
+      "Enter the remuneration paid to working partners to match your situation.",
+      "Read the allowed interest, the remuneration limit, the disallowed excess and the tax of the firm in the result."
     ],
     "note": "The deed must authorise the payments; confirm the deed provisions and the basis of the calculation."
   },
@@ -579,11 +579,11 @@
     "h1": "Futures and options tax calculator",
     "title": "Futures and options tax calculator",
     "description": "Compute the income from futures and options trading as non-speculative business income, with turnover for audit purposes.",
-    "summary": "This tool computes the profit or loss from futures and options trading as business income and the turnover used to test the need for audit. It is used by traders in equity and commodity derivatives. You need to enter the realised profit or loss on each contract, the premium, and the expenses, and the result shows the net profit or loss, the turnover and the tax at your slab rate.",
+    "summary": "This tool computes the profit or loss from futures and options trading as non-speculative business income, the turnover used to test the need for audit and the tax under the new regime. It is used by traders in equity and commodity derivatives. You need to enter the gross profits and losses on futures, options and intraday trades, the sale values for securities transaction tax and your other income, and the result shows the turnover, the audit position and the tax.",
     "steps": [
-      "Enter the realised profit or loss on each contract, the premium, and the expenses.",
-      "Choose the instrument type to match your situation.",
-      "Read the net profit or loss, the turnover and the tax at your slab rate in the result."
+      "Enter the gross profits and losses on futures, options and intraday trades, and your salary or other income.",
+      "Choose the share of cash receipts and your age to match your situation.",
+      "Read the net profit or loss, the turnover, the audit position and the tax in the result."
     ],
     "note": "Turnover is computed by a prescribed method; check the audit limits and the loss set-off rules."
   },
@@ -639,10 +639,10 @@
     "h1": "HUF tax planner",
     "title": "HUF tax planner",
     "description": "Compare the tax of a family with and without a Hindu Undivided Family, which has its own PAN and slab. Uses the figures you enter.",
-    "summary": "This tool compares the combined tax with and without a Hindu Undivided Family, which is a separate taxpayer with its own PAN. It is used by families who have or plan a HUF. You need to enter the income of the individual, the income of the HUF and the deductions, and the result shows the tax for each taxpayer and the combined tax.",
+    "summary": "This tool compares the combined tax with and without a Hindu Undivided Family, which is a separate taxpayer with its own PAN but no standard deduction and no rebate. It is used by families who have or plan a HUF. You need to enter the family income, the income that belongs to the HUF and the deductions, and the result shows the tax for each taxpayer and the combined tax.",
     "steps": [
-      "Enter the income of the individual, the income of the HUF and the deductions.",
-      "Choose the regime and the sources of income to match your situation.",
+      "Enter the total family income, the income that belongs to the HUF and any deductions.",
+      "Choose the regime and whether the income of the karta is salary to match your situation.",
       "Read the tax for each taxpayer and the combined tax in the result."
     ],
     "note": "Clubbing rules can apply to income from assets transferred to the HUF; check the source of the income."
@@ -750,7 +750,7 @@
     "summary": "This tool checks whether the maturity proceeds of a life insurance policy are exempt under Schedule II of the Income-tax Act, 2025, earlier section 10(10D), by testing the premium against the sum assured and the yearly premium caps. It is used by policyholders approaching maturity. You need to enter the sum assured, the premium, the date of issue, the total yearly premium of your policies, the premiums paid and the amount received, and the result shows whether the proceeds are exempt and the tax if they are not.",
     "steps": [
       "Enter the sum assured, the highest annual premium, the premiums paid and the amount received.",
-      "Choose the policy type, the date of issue and whether it is a death claim to match your situation.",
+      "Choose the policy type, the date of issue, whether it is a death claim and whether it is a Keyman policy to match your situation.",
       "Read whether the proceeds are exempt and the taxable amount and tax in the result."
     ],
     "note": "A Keyman policy is never exempt; a ULIP above the Rs 2.5 lakh cap is taxed as capital gains, so use the ULIP calculator for it."
@@ -834,8 +834,8 @@
     "summary": "This tool checks whether the stamp duty value replaces the agreement value as the sale consideration for capital gains on land or building under section 78, earlier section 50C. It is used by sellers of land and buildings. You need to enter the agreement value, the stamp duty value and the cost, and the result shows whether the section applies, the consideration adopted and the capital gain.",
     "steps": [
       "Enter the agreement value, the stamp duty value and the cost of the property.",
-      "Enter any advance received on or before the agreement date to match your situation.",
-      "Read whether the section applies, the consideration adopted and the capital gain in the result."
+      "Enter any advance received on or before the agreement, its mode and the stamp duty value on the agreement date to match your situation.",
+      "Read whether the section applies, the consideration adopted, the capital gain and the tax with cess in the result."
     ],
     "note": "The agreement value stands if the stamp duty value is not more than 110 percent of it; the buyer may be taxed separately on the gap."
   },
