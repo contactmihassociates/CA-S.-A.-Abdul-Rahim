@@ -183,11 +183,11 @@
     "h1": "Section 80IAC startup deduction calculator",
     "title": "Section 80IAC startup deduction calculator",
     "description": "Estimate the profit deduction for an eligible startup over the permitted block of years, based on its profits and years of claim.",
-    "summary": "This tool estimates the deduction on profits of an eligible startup for the years chosen within the permitted period. It is used by founders and finance teams of recognised startups. You need to enter the year of incorporation, the profits of each year and the years you choose to claim, and the result shows the profit eligible for deduction and the resulting tax saving estimate.",
+    "summary": "This tool estimates the deduction on profits of an eligible startup for the years chosen within the permitted period. It is used by founders and finance teams of recognised startups. You need to enter the profit and turnover for the year, the financial year of incorporation, the years you intend to claim and your tax rate, and the result shows whether the startup qualifies, the profit eligible for deduction and the resulting tax saving estimate.",
     "steps": [
-      "Enter the year of incorporation, the profits of each year and the years you choose to claim.",
-      "Choose the claim years and the eligibility details to match your situation.",
-      "Read the profit eligible for deduction and the resulting tax saving estimate in the result."
+      "Enter the profit and turnover for the year, the financial year of incorporation and your tax rate.",
+      "Choose whether the startup holds the certificate of eligible business and the number of years to claim to match your situation.",
+      "Read whether it qualifies, the profit eligible for deduction and the resulting tax saving estimate in the result."
     ],
     "note": "Eligibility needs recognition and a certificate from the competent authority; confirm each condition before claiming."
   },
@@ -195,13 +195,13 @@
     "h1": "Section 54GB property to startup calculator",
     "title": "Section 54GB property to startup calculator",
     "description": "Check the exemption on gains from residential property sold and invested in the shares of an eligible startup company.",
-    "summary": "This tool checks the exemption on the gain from the sale of a residential property when the net consideration is invested in shares of an eligible company. It is used by individuals and HUFs who sold a residential property. You need to enter the sale value, the cost, the net consideration and the amount subscribed in shares, and the result shows the exempt gain, the taxable balance and the key dates.",
+    "summary": "This tool checks the exemption on the gain from the sale of a residential property when the net consideration was invested in shares of an eligible company that bought new plant and machinery. It is used by individuals and HUFs who sold a residential property while the scheme was open. You need to enter the long-term gain, the net consideration, the cost of the new asset bought by the company and your shareholding, and the result shows the exempt gain, the taxable balance and the tax saved.",
     "steps": [
-      "Enter the sale value, the cost, the net consideration and the amount subscribed in shares.",
-      "Choose the date of sale and the investment details to match your situation.",
-      "Read the exempt gain, the taxable balance and the key dates in the result."
+      "Enter the long-term gain, the net consideration, the cost of the new asset bought by the company and your shareholding.",
+      "Choose whether the company bought the new asset within one year to match your situation.",
+      "Read the exempt gain, the taxable balance and the tax saved in the result."
     ],
-    "note": "The scheme has time limits and a lock-in on the shares; confirm that the company meets the conditions."
+    "note": "The scheme covers sales up to 31 March 2022 and has a five-year lock-in on the shares and the new asset; confirm that the company met the conditions."
   },
   "sec54b": {
     "h1": "Section 54B agricultural land exemption",
@@ -231,11 +231,11 @@
     "h1": "Section 43CA stamp duty value calculator",
     "title": "Section 43CA stamp duty value calculator",
     "description": "Check the stamp duty value deemed as sale value when a builder or developer sells property held as stock-in-trade.",
-    "summary": "This tool checks whether the stamp duty value of a property held as stock-in-trade is taken as the sale value, using the permitted tolerance band. It is used by builders, developers and buyers of such properties. You need to enter the agreement value and the stamp duty value of the property, and the result shows the value adopted for tax and any difference from the agreed value.",
+    "summary": "This tool checks whether the stamp duty value of a property held as stock-in-trade is taken as the sale value, using the permitted tolerance band. It is used by builders, developers and buyers of such properties. You need to enter the agreed consideration, the stamp duty value on registration and, where the agreement came earlier, the value on the agreement date, and the result shows the value adopted for tax, the additional income and the buyer's income from the gap.",
     "steps": [
-      "Enter the agreement value and the stamp duty value of the property.",
-      "Choose the date of agreement and of registration to match your situation.",
-      "Read the value adopted for tax and any difference from the agreed value in the result."
+      "Enter the agreed consideration, the stamp duty value on registration and your tax rate.",
+      "Choose whether the agreement came before registration and how the amount was received by that date, and enter the value on the agreement date if it applies.",
+      "Read the value adopted for tax, the additional income and the buyer's income from the gap in the result."
     ],
     "note": "The tolerance and the date for the stamp duty value depend on the facts of the sale; check the agreement and registration dates."
   },
@@ -267,11 +267,11 @@
     "h1": "Section 14A exempt income disallowance",
     "title": "Section 14A exempt income disallowance",
     "description": "Compute the expenditure disallowed against exempt income using the prescribed formula on average investments. Uses the figures you enter.",
-    "summary": "This tool computes the expenditure disallowed for earning exempt income, using the prescribed formula based on average investments in exempt assets. It is used by businesses, companies and individuals with exempt income. You need to enter the exempt income, the investments at the start and end of the year and the expenses claimed, and the result shows the average investment, the amount disallowed and the amount allowed.",
+    "summary": "This tool computes the expenditure disallowed for earning exempt income, using the prescribed formula based on average investments in exempt assets. It is used by businesses, companies and individuals with exempt income. You need to enter the expenditure directly relating to exempt income, the average value of the investments yielding it and the total expenditure claimed, and the result shows the amount by the formula, the amount disallowed and its tax cost.",
     "steps": [
-      "Enter the exempt income, the investments at the start and end of the year and the expenses claimed.",
-      "Choose the method used and any direct expenses to match your situation.",
-      "Read the average investment, the amount disallowed and the amount allowed in the result."
+      "Enter the direct expenditure, the average value of the investments yielding exempt income and the total expenditure claimed.",
+      "Choose your tax rate and whether exempt income was earned to match your situation.",
+      "Read the amount by the formula, the amount disallowed and its tax cost in the result."
     ],
     "note": "The formula applies where the assessing officer is not satisfied with the claim; check the facts of your case."
   },
@@ -291,11 +291,11 @@
     "h1": "Foreign portfolio investor tax calculator",
     "title": "FPI tax calculator under Section 115AD",
     "description": "Estimate tax on income of a foreign portfolio investor at the special rates applied on a gross basis. Uses the figures you enter.",
-    "summary": "This tool estimates tax on the income of a foreign portfolio investor at the special rates, applied on a gross basis without deductions. It is used by foreign portfolio investors and their tax advisers. You need to enter the type and amount of each income and the gains on securities, and the result shows the tax by type of income, the surcharge and the total.",
+    "summary": "This tool estimates tax on the income of a foreign portfolio investor at the special rates, applied on a gross basis without deductions. It is used by foreign portfolio investors and their tax advisers. You need to enter the type and amount of income and the surcharge band, and the result shows the base tax, the surcharge, the cess and the total.",
     "steps": [
-      "Enter the type and amount of each income and the gains on securities.",
-      "Choose the type of income and any treaty rate to match your situation.",
-      "Read the tax by type of income, the surcharge and the total in the result."
+      "Enter the amount of income from securities or gains on their transfer.",
+      "Choose the type of income and the surcharge band to match your situation.",
+      "Read the base tax, the surcharge, the cess and the total in the result."
     ],
     "note": "A treaty may give a lower rate; check the treaty and the documents needed to claim it."
   },
@@ -495,11 +495,11 @@
     "h1": "Section 80JJAA employment deduction calculator",
     "title": "Section 80JJAA deduction calculator",
     "description": "Estimate the deduction for the extra employee cost of new workers, claimed over three consecutive years. Uses the figures you enter.",
-    "summary": "This tool estimates the deduction for the additional cost of new employees, claimed for three consecutive years. It is used by employers who have hired new workers. You need to enter the salary of each new employee, the date of joining and the number of days worked, and the result shows the additional employee cost, the deduction and the years of claim.",
+    "summary": "This tool estimates the deduction for the additional cost of new employees, claimed for three consecutive years. It is used by employers who have hired new workers. You need to enter the number of additional employees and their average monthly emoluments, and the result shows the additional employee cost, the yearly deduction and the total over three years.",
     "steps": [
-      "Enter the salary of each new employee, the date of joining and the number of days worked.",
-      "Choose the year of employment and the salary band to match your situation.",
-      "Read the additional employee cost, the deduction and the years of claim in the result."
+      "Enter the number of additional employees and their average monthly emoluments.",
+      "Check the salary limit and the days of service condition against your situation.",
+      "Read the additional employee cost, the yearly deduction and the total over three years in the result."
     ],
     "note": "The employee must meet the salary cap and the days of service condition, and an audit report is needed."
   },
@@ -507,13 +507,13 @@
     "h1": "Agniveer corpus fund deduction calculator",
     "title": "Agniveer corpus fund deduction calculator",
     "description": "Check the deduction for contributions to the Agniveer Corpus Fund by the personnel and the Central Government.",
-    "summary": "This tool checks the deduction for contributions to the Agniveer Corpus Fund by the enrolled person and the matching Government contribution. It is used by personnel enrolled under the Agnipath Scheme. You need to enter the contribution made by the person and by the Government in the year, and the result shows the deduction allowed and the amount taxable on withdrawal.",
+    "summary": "This tool checks the deduction for contributions to the Agniveer Corpus Fund by the enrolled person and the matching Government contribution. It is used by personnel enrolled under the Agnipath Scheme. You need to enter the contribution made by the person and by the Government in the year, and the result shows the deduction under the chosen regime, the tax saved and the treatment of the payment from the Fund.",
     "steps": [
       "Enter the contribution made by the person and by the Government in the year.",
       "Select the regime from the options that apply to your case.",
-      "Read the deduction allowed and the amount taxable on withdrawal in the result."
+      "Read the deduction under the chosen regime, the tax saved and the treatment of the payment from the Fund in the result."
     ],
-    "note": "Check how the corpus is treated when it is paid out at the end of service."
+    "note": "Only the Government's contribution is deductible under the new regime; check which regime you will choose before relying on the result."
   },
   "mat": {
     "h1": "MAT and AMT calculator",

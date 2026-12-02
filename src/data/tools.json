@@ -1,5 +1,5 @@
 {
- "app": "/toolkit/app.ccd1e3dc2f0d.js",
+ "app": "/toolkit/app.06b4f67ac8c9.js",
  "css": "/toolkit/toolkit.78efe9c2bf23.css",
  "categories": [
   {
@@ -217,8 +217,8 @@
    "cat": "tax",
    "catLabel": "Direct Tax",
    "title": "Income Tax Calculator",
-   "em": "",
-   "sub": ""
+   "em": "old vs new regime",
+   "sub": "Compare income tax under the old and new regimes for the selected year, with the slabs, standard deduction, rebate for resident individuals, surcharge and cess that apply to that year."
   },
   {
    "key": "capgains",
@@ -226,8 +226,8 @@
    "cat": "tax",
    "catLabel": "Direct Tax",
    "title": "Capital Gains Calculator",
-   "em": "",
-   "sub": ""
+   "em": "short-term and long-term gains",
+   "sub": "Work out short-term or long-term capital gains and the tax on them for the selected year, by asset class: listed shares and equity funds, property, gold, debt funds, unlisted shares and crypto."
   },
   {
    "key": "sec50aa",
@@ -352,8 +352,8 @@
    "cat": "tax",
    "catLabel": "Direct Tax",
    "title": "Sec 80IAC · Eligible Startup Deduction",
-   "em": "100% × 3 AYs out of 10",
-   "sub": "DPIIT-recognised eligible startup gets a 100% profits-deduction for any 3 consecutive AYs out of the first 10 AYs from incorporation (FA 2024 extended from 7 → 10). Incorporation between 1-Apr-2016 and 31-Mar-2030, turnover ≤ Rs 100 crore in the deduction year, and the entity must be a company or LLP. MAT/AMT still applies."
+   "em": "100% × 3 years out of 10 · Sec 140 from tax year 2026-27",
+   "sub": "An eligible start-up, being a company or LLP incorporated on or after 1-Apr-2016 and before 1-Apr-2030 and holding a certificate of eligible business from the Inter-Ministerial Board of Certification, can deduct 100% of the profits of its eligible business for any three consecutive years out of the ten years beginning with the year of incorporation. Turnover in the year of claim must not exceed Rs 100 crore, raised to Rs 300 crore from tax year 2026-27 by the Finance Act 2026. The accounts must be audited and the audit report filed by the specified date. MAT or AMT can still apply. From tax year 2026-27 this is Sec 140 of the Income-tax Act 2025 (earlier Sec 80-IAC)."
   },
   {
    "key": "sec54gb",
@@ -361,8 +361,8 @@
    "cat": "tax",
    "catLabel": "Direct Tax",
    "title": "Sec 54GB · Property → Startup",
-   "em": "Pty LTCG into eligible startup equity",
-   "sub": "Individual/HUF can shelter LTCG on residential property by subscribing to equity shares of an eligible startup that uses ≥ 75% of proceeds (proportional) for new plant & machinery within 1 year. Holding requirement: 25% for DPIIT startup (50% for MSME). Lock-in: shares 5 years; new asset 5 years (3 for computers)."
+   "em": "gain on a house or plot invested in company shares",
+   "sub": "An individual or HUF could exempt the long-term capital gain on a residential house or plot by using the net consideration, before the return due date, to subscribe to equity shares of an eligible company, which then bought new plant and machinery within one year. The exempt part is the gain multiplied by the cost of the new asset over the net consideration. The investor must hold more than 25% of the share capital or voting rights. The section covers transfers up to 31-Mar-2022 where the company is an eligible start-up; this tool applies the conditions as they now read for that case. If the shares or the new asset are transferred within five years, or three years for computers bought by a certified technology start-up, the exempt gain becomes taxable in that year."
   },
   {
    "key": "sec54b",
@@ -388,8 +388,8 @@
    "cat": "tax",
    "catLabel": "Direct Tax",
    "title": "Sec 43CA · Builder SDV Deeming",
-   "em": "10% safe harbour · stock-in-trade",
-   "sub": "Builder/developer selling immovable property held as stock-in-trade. If actual consideration is below the stamp-duty value (SDV) by more than 10% (safe harbour), SDV is deemed the consideration. Buyer concurrently faces Sec 56(2)(x) deemed-gift on the same gap. Pre-booking with full online payment can lock in the agreement-date SDV."
+   "em": "110% tolerance · stock-in-trade · Sec 53 from tax year 2026-27",
+   "sub": "For land or building held as stock-in-trade by a builder or developer. If the stamp duty value is more than 110% of the consideration, the stamp duty value is taken as the sale value for business income. Where the agreement and registration dates differ and part of the consideration was received by bank or online mode on or before the agreement date, the stamp duty value on the agreement date is used. The buyer may be taxed on the same gap as income from other sources. From tax year 2026-27 this is Sec 53 of the Income-tax Act 2025 (earlier Sec 43CA)."
   },
   {
    "key": "sec40a",
@@ -415,8 +415,8 @@
    "cat": "tax",
    "catLabel": "Direct Tax",
    "title": "Sec 14A · Exempt-Income Disallowance",
-   "em": "Rule 8D · 1% of avg investment",
-   "sub": "Expenditure incurred in relation to exempt income is not deductible. Rule 8D quantifies: (i) direct expenditure traceable to the exempt income, PLUS (ii) 1% of average value of investments yielding exempt income (computed on opening + closing values). FA 2022 amendment confirms Sec 14A applies even if no exempt income is earned in the year."
+   "em": "1% of average investment · Sec 14 from tax year 2026-27",
+   "sub": "No deduction is allowed for expenditure incurred in relation to income that does not form part of total income. Where the Assessing Officer is not satisfied with the amount claimed, the prescribed method adds the expenditure directly relating to that income and 1% of the annual average of the monthly averages of the opening and closing values of the investments yielding it, limited to the total expenditure claimed. The rule applies even in a year in which no exempt income is earned. From tax year 2026-27 this is Sec 14 of the Income-tax Act 2025 (earlier Sec 14A, with the method in Rule 8D)."
   },
   {
    "key": "surcharge",
@@ -433,8 +433,8 @@
    "cat": "nri",
    "catLabel": "NRI / Cross-border",
    "title": "Sec 115AD · FPI Taxation",
-   "em": "Special rates · gross basis",
-   "sub": "Foreign Portfolio Investors (FPIs) registered under SEBI taxed at concessional flat rates: Sec 112A LTCG 12.5% (post 23-Jul-2024) / 10% pre, Sec 111A STCG 20% / 15% pre, other LTCG 12.5%, other STCG 30%, interest 20% (5% on notified RDB/government securities), other income 20%. Special-rate surcharge capped at 15%."
+   "em": "special rates on securities · Sec 210 from tax year 2026-27",
+   "sub": "Foreign Portfolio Investors notified as Foreign Institutional Investors pay tax at flat rates on income from securities and gains on their transfer: 20% on dividend and interest, 20% on short-term gains on STT-paid listed equity, 30% on other short-term gains, and 12.5% on long-term gains, with the first Rs 1.25 lakh of long-term gains on STT-paid listed equity not taxed. For a non-corporate investor, surcharge on dividends and capital gains is capped at 15%. Cess of 4% is added. From tax year 2026-27 this is Sec 210 of the Income-tax Act 2025 (earlier Sec 115AD)."
   },
   {
    "key": "sec94b",
@@ -496,8 +496,8 @@
    "cat": "tax",
    "catLabel": "Direct Tax",
    "title": "Sec 112A · LTCG on Listed Equity",
-   "em": "",
-   "sub": ""
+   "em": "gains above the yearly exemption · Sec 198 from tax year 2026-27",
+   "sub": "Long-term capital gains on listed equity shares, equity-oriented fund units and business trust units held for more than 12 months, taxed at a flat rate on gains above the yearly exemption. A resident individual or HUF first sets the gain against any unused basic exemption."
   },
   {
    "key": "ltcgharvest",
@@ -514,8 +514,8 @@
    "cat": "tax",
    "catLabel": "Direct Tax",
    "title": "Sec 111A · STCG on Listed Equity",
-   "em": "",
-   "sub": ""
+   "em": "flat rate on STT-paid sales · Sec 196 from tax year 2026-27",
+   "sub": "Short-term capital gains on listed equity shares and units of equity-oriented funds and business trusts held up to 12 months, where the sale is subject to STT, taxed at a flat rate. Resident individuals and HUFs first set the gain against any unused basic exemption of their regime."
   },
   {
    "key": "sec89",
@@ -531,9 +531,9 @@
    "label": "Sec 80GG Rent (no HRA)",
    "cat": "tax",
    "catLabel": "Direct Tax",
-   "title": "",
-   "em": "",
-   "sub": ""
+   "title": "Rent without HRA",
+   "em": "check eligibility and limits",
+   "sub": "For individual tenants who receive no HRA: checks eligibility for the rent deduction and compares its three limits for the selected year. These are reductions in taxable income, not tax savings."
   },
   {
    "key": "sec80u",
@@ -567,9 +567,9 @@
    "label": "HRA vs Sec 80GG",
    "cat": "tax",
    "catLabel": "Direct Tax",
-   "title": "",
-   "em": "",
-   "sub": ""
+   "title": "HRA or rent deduction",
+   "em": "check the applicable route",
+   "sub": "For individual tenants: the HRA exemption where salary includes HRA, or the rent deduction where it does not, with the limits that apply for the selected year. These are reductions in taxable income, not tax savings."
   },
   {
    "key": "sec87a",
@@ -577,8 +577,8 @@
    "cat": "tax",
    "catLabel": "Direct Tax",
    "title": "Sec 87A Rebate",
-   "em": "",
-   "sub": ""
+   "em": "rebate for resident individuals",
+   "sub": "Rebate against income-tax for a resident individual whose taxable income is within the limit for the selected year, under the new regime with marginal relief just above the limit, and under the old regime."
   },
   {
    "key": "sec80jjaa",
@@ -586,8 +586,8 @@
    "cat": "tax",
    "catLabel": "Direct Tax",
    "title": "Sec 80JJAA",
-   "em": "new employment incentive",
-   "sub": "30% deduction on additional employee cost for 3 consecutive years. Salary cap Rs 25K/month, EPF mandatory, employee for ≥240 days."
+   "em": "new employment incentive · Sec 146 from tax year 2026-27",
+   "sub": "A business whose accounts must be audited can deduct 30% of the additional employee cost for three consecutive years, beginning with the year the employment is provided. An additional employee must earn total emoluments of not more than Rs 25,000 a month, work at least 240 days in the year (150 days in apparel, footwear or leather manufacture) and participate in a recognised provident fund, and emoluments must be paid through a bank channel. The accountant's report must be furnished by the specified date. From tax year 2026-27 this is Sec 146 of the Income-tax Act 2025 (earlier Sec 80JJAA)."
   },
   {
    "key": "sec80cch",
@@ -595,8 +595,8 @@
    "cat": "tax",
    "catLabel": "Direct Tax",
    "title": "Sec 80CCH · Agniveer Corpus Fund",
-   "em": "FA 2023 · both regimes",
-   "sub": "Inserted by FA 2023 for personnel enrolled under the Agnipath Scheme. Sec 80CCH(1) gives full deduction for Agniveer's own contribution to the Agniveer Corpus Fund. Sec 80CCH(2) makes the Govt contribution taxable as salary but immediately deductible — net zero impact. Maturity (Seva Nidhi) payment after 4 years of service is fully exempt under Sec 10(12C)."
+   "em": "own contribution old regime only · Sec 125 from tax year 2026-27",
+   "sub": "For individuals enrolled in the Agnipath Scheme who subscribe to the Agniveer Corpus Fund on or after 1-Nov-2022. The whole of the individual's own contribution is deductible under the old regime only. The Central Government's contribution is included in salary and the whole of it is deductible under both regimes. The payment from the Fund at the end of service is exempt. From tax year 2026-27 this is Sec 125 of the Income-tax Act 2025 (earlier Sec 80CCH)."
   },
   {
    "key": "mat",
@@ -604,8 +604,8 @@
    "cat": "tax",
    "catLabel": "Direct Tax",
    "title": "MAT / AMT",
-   "em": "",
-   "sub": ""
+   "em": "minimum tax",
+   "sub": "Companies pay minimum alternate tax on book profit where normal tax is lower, and LLPs and firms pay alternate minimum tax at 18.5%. The rate and the treatment of the tax credit depend on the year selected."
   },
   {
    "key": "vda",
@@ -613,7 +613,7 @@
    "cat": "tax",
    "catLabel": "Direct Tax",
    "title": "Crypto / VDA transfer tax",
-   "em": "",
+   "em": "transfer ledger",
    "sub": "For individuals and HUFs: enter each disposal separately. The ledger totals positive transfer gains, keeps losses separate and reconciles the TDS you enter. It estimates transfer tax before surcharge, rebate and tax on other income; it does not determine your final return liability or refund."
   },
   {
@@ -640,7 +640,7 @@
    "cat": "tax",
    "catLabel": "Direct Tax",
    "title": "Sec 40(b) · Partnership / LLP",
-   "em": "",
+   "em": "Interest 12% · Remuneration limits · Sec 35 from tax year 2026-27",
    "sub": "A partnership firm or LLP can deduct interest to partners up to 12% simple interest a year, and remuneration to working partners up to a limit on book profit: on the first Rs 6L of book profit or a loss, Rs 3L or 90% of the book profit, whichever is higher, and 60% of the balance (from AY 2025-26). Both must be authorised by the deed. The firm pays 30% plus 12% surcharge above Rs 1 Cr and 4% cess. From tax year 2026-27 the limits are in Sec 35 of the Income-tax Act 2025 (earlier Sec 40(b))."
   },
   {
@@ -1135,8 +1135,8 @@
    "cat": "tds",
    "catLabel": "TDS / TCS",
    "title": "TDS Calculator",
-   "em": "",
-   "sub": ""
+   "em": "rates and thresholds",
+   "sub": "Find the TDS rate, the threshold and the higher rate without PAN for a payment under each TDS section for the selected year, for one payee or in batch mode for bulk payees."
   },
   {
    "key": "tcs",
@@ -1171,8 +1171,8 @@
    "cat": "tds",
    "catLabel": "TDS / TCS",
    "title": "EPF withdrawal TDS",
-   "em": "",
-   "sub": ""
+   "em": "withdrawal before five years of service",
+   "sub": "For an ordinary resident EPF Scheme withdrawal before five years of qualifying service: checks the threshold and applies the TDS rate with a valid operative PAN, or the higher rate without PAN, for the payment year selected. Review the assumptions below before using this estimate."
   },
   {
    "key": "panaadhaar",
@@ -1540,8 +1540,8 @@
    "cat": "finance",
    "catLabel": "Money & Loans",
    "title": "SGB · Sovereign Gold Bond",
-   "em": "",
-   "sub": ""
+   "em": "2.5% coupon",
+   "sub": "RBI-issued bonds with an 8-year tenure and a 2.5% coupon paid twice a year, taxable as income from other sources. Whether the gain on redemption is exempt depends on the year selected and on how the bond was bought."
   },
   {
    "key": "reit",
