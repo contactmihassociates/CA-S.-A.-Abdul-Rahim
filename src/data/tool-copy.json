@@ -63,10 +63,10 @@
     "h1": "CTC structure and take-home calculator",
     "title": "CTC structure and take-home calculator",
     "description": "Break a CTC into salary components and estimate monthly take-home pay under the old and new tax regimes. Uses the figures you enter.",
-    "summary": "This tool splits a cost-to-company figure into salary components and estimates the monthly in-hand pay after tax and deductions under each regime. It is used by employees comparing offers and employers designing salary structures. You need to enter the annual CTC, the proposed component split and your investments, and the result shows the monthly take-home pay, the annual tax and a comparison of both regimes.",
+    "summary": "This tool splits a cost-to-company figure into salary components and estimates the monthly in-hand pay after tax and deductions under each regime. It is used by employees comparing offers and employers designing salary structures. You need to enter the annual CTC, the share of basic pay and HRA, the rent paid and any other old-regime deductions, and the result shows the monthly take-home pay, the salary components and a comparison of both regimes.",
     "steps": [
-      "Enter the annual CTC, the proposed component split and your investments.",
-      "Choose the regime and the component amounts to match your situation.",
+      "Enter the annual CTC, the rent paid and any other old-regime deductions.",
+      "Choose the basic and HRA percentages, the city, the state for professional tax and employer NPS to match your situation.",
       "Read the monthly take-home pay, the annual tax and a comparison of both regimes in the result."
     ],
     "note": "Employer contribution and perquisite treatment vary by employer policy; check your offer letter for the actual structure."
@@ -123,10 +123,10 @@
     "h1": "ESOP and RSU tax calculator",
     "title": "ESOP and RSU tax calculator",
     "description": "Estimate tax on ESOP, RSU and sweat equity at exercise as a perquisite and again on sale as capital gain. Uses the figures you enter.",
-    "summary": "This tool estimates tax in two stages: the perquisite taxed as salary at exercise, and the capital gain on a later sale of the shares. It is used by employees and founders who receive stock options or restricted stock units. You need to enter the exercise cost, the market value at exercise, the sale value and the dates, and the result shows the perquisite value, the capital gain and the tax at each stage.",
+    "summary": "This tool estimates tax in two stages: the perquisite taxed as salary at exercise, and the capital gain on a later sale of the shares. It is used by employees and founders who receive stock options or restricted stock units. You need to enter the shares exercised, the amount paid per share, the market value at exercise, the sale value and the months held, and the result shows the perquisite value, the capital gain and the tax at each stage.",
     "steps": [
-      "Enter the exercise cost, the market value at exercise, the sale value and the dates.",
-      "Choose the type of shares and your slab rate to match your situation.",
+      "Enter the shares exercised, the amount paid per share, the market value at exercise, the sale value and the months held.",
+      "Choose listed or unlisted shares, start-up status and your slab rate to match your situation.",
       "Read the perquisite value, the capital gain and the tax at each stage in the result."
     ],
     "note": "Valuation of unlisted shares and the treatment of foreign shares need separate checking; use the valuation your employer reports."
@@ -303,10 +303,10 @@
     "h1": "Thin capitalisation interest limit calculator",
     "title": "Thin capitalisation limit calculator",
     "description": "Find how much interest paid to foreign associated enterprises is limited under the thin capitalisation rule. Uses the figures you enter.",
-    "summary": "This tool finds how much interest paid to non-resident associated enterprises can be claimed, using a share of earnings before interest, tax, depreciation and amortisation. It is used by companies with cross-border borrowing from related parties. You need to enter the interest expense, the EBITDA and the borrowing from associated enterprises, and the result shows the allowed interest, the excess interest and the carry forward.",
+    "summary": "This tool finds how much interest paid to non-resident associated enterprises can be claimed, using a share of earnings before interest, tax, depreciation and amortisation. It is used by companies with cross-border borrowing from related parties. You need to enter the interest paid to associated enterprises, the total interest expense, the EBITDA and any interest brought forward, and the result shows the allowed interest, the excess interest and the brought-forward interest allowed.",
     "steps": [
-      "Enter the interest expense, the EBITDA and the borrowing from associated enterprises.",
-      "Choose the lender type to match your situation.",
+      "Enter the interest paid to associated enterprises, the total interest expense, the EBITDA and any interest brought forward.",
+      "Choose the type of business to match your situation.",
       "Read the allowed interest, the excess interest and the carry forward in the result."
     ],
     "note": "Excess interest can be carried forward for a limited period; confirm eligibility and the carry-forward rules."
@@ -315,10 +315,10 @@
     "h1": "Statutory dues allowed on payment basis",
     "title": "Statutory dues on payment basis",
     "description": "Check which statutory dues are allowed only when paid, and the effect on taxable profit for the year. Uses the figures you enter.",
-    "summary": "This tool checks which statutory dues are allowed as a deduction only in the year of payment and shows the effect on taxable profit. It is used by businesses and professionals who keep accounts on the mercantile basis. You need to enter the dues provided in accounts and the dates and amounts actually paid, and the result shows the allowed amount, the disallowed amount and the amount allowed later.",
+    "summary": "This tool checks which statutory dues are allowed as a deduction only in the year of payment and shows the effect on taxable profit. It is used by businesses and professionals who keep accounts on the mercantile basis. You need to enter the type of due, the amount provided in the accounts and whether it was paid by the due date of the return or later, and the result shows the allowed amount, the disallowed amount and the amount allowed later.",
     "steps": [
-      "Enter the dues provided in accounts and the dates and amounts actually paid.",
-      "Choose the type of due and the payment date to match your situation.",
+      "Enter the amount provided in the accounts and your tax rate.",
+      "Choose the type of due and when it was paid to match your situation.",
       "Read the allowed amount, the disallowed amount and the amount allowed later in the result."
     ],
     "note": "Payment before the due date of filing the return is normally the test; confirm the date for each item."
@@ -342,7 +342,7 @@
     "summary": "This tool estimates the interest payable by a taxpayer where a refund granted earlier is found to be more than due at the regular assessment. It is used by taxpayers who received an intimation refund and then faced an assessment. You need to enter the refund received, the excess found and the months between refund and assessment, and the result shows the excess refund, the interest and the total amount due back.",
     "steps": [
       "Enter the refund received, the excess found and the months between refund and assessment.",
-      "Choose the dates of refund and assessment to match your situation.",
+      "Count any part of a month as a full month when entering the period.",
       "Read the excess refund, the interest and the total amount due back in the result."
     ],
     "note": "Part months are counted as full months; confirm the period from the date of the refund."
@@ -351,11 +351,11 @@
     "h1": "Interest on refund calculator",
     "title": "Interest on refund calculator",
     "description": "Estimate the interest the Department pays on a refund of excess tax, TDS or advance tax for the delay period. Uses the figures you enter.",
-    "summary": "This tool estimates the interest paid by the Department on a refund of excess advance tax, TDS or self-assessment tax. It is used by taxpayers waiting for a refund. You need to enter the refund amount, the date of payment and the date of the refund, and the result shows the interest period, the interest and the total refund.",
+    "summary": "This tool estimates the interest paid by the Department on a refund of excess advance tax, TDS or self-assessment tax. It is used by taxpayers waiting for a refund. You need to enter the refund amount, the type of tax refunded, the months from the start date to the refund and the tax determined, and the result shows the start date, the interest and the total refund.",
     "steps": [
-      "Enter the refund amount, the date of payment and the date of the refund.",
-      "Choose the type of tax paid and the period to match your situation.",
-      "Read the interest period, the interest and the total refund in the result."
+      "Enter the refund amount, the months from the start date to the refund and the tax determined.",
+      "Choose the type of tax refunded to match your situation.",
+      "Read the start date, the interest and the total refund in the result."
     ],
     "note": "The start of the interest period differs by type of payment; confirm the dates from your tax statements."
   },
@@ -771,11 +771,11 @@
     "h1": "First home loan interest deduction, Section 80EEA",
     "title": "Section 80EEA first home interest",
     "description": "Check the extra deduction on home loan interest for a first-time buyer, beyond the usual limit for house property.",
-    "summary": "This tool checks the extra deduction on home loan interest for a first-time buyer, which is over and above the usual limit on house property. It is used by home buyers who took loans in the eligible period. You need to enter the loan sanction date, the stamp duty value, the interest paid and the loan outstanding, and the result shows the extra deduction allowed and the interest already claimed.",
+    "summary": "This tool checks the extra deduction on home loan interest for a first-time buyer, which is over and above the usual limit on house property. It is used by home buyers who took loans in the eligible period. You need to enter the year the loan was sanctioned, the stamp duty value, the loan amount and the interest paid, and the result shows whether you qualify, the house property deduction and the extra deduction allowed.",
     "steps": [
-      "Enter the loan sanction date, the stamp duty value, the interest paid and the loan outstanding.",
-      "Choose the loan date to match your situation.",
-      "Read the extra deduction allowed and the interest already claimed in the result."
+      "Enter the stamp duty value, the loan amount and the interest paid for the year.",
+      "Choose the year of sanction and whether you owned another house to match your situation.",
+      "Read whether you qualify, the house property deduction and the extra deduction in the result."
     ],
     "note": "The deduction applies only to loans sanctioned within a stated window; confirm the dates and conditions."
   },

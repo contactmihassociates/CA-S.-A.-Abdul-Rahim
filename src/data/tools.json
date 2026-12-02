@@ -1,5 +1,5 @@
 {
- "app": "/toolkit/app.c6426be11f3c.js",
+ "app": "/toolkit/app.ccd1e3dc2f0d.js",
  "css": "/toolkit/toolkit.78efe9c2bf23.css",
  "categories": [
   {
@@ -263,7 +263,7 @@
    "catLabel": "Direct Tax",
    "title": "CTC Structuring",
    "em": "take-home",
-   "sub": "Slice your CTC into components, see monthly in-hand, compare regimes, and pick the best structure."
+   "sub": "Slice your CTC into components, see monthly in-hand, and compare regimes. The old regime deducts professional tax, the HRA exemption, EPF under the Rs 1.5 lakh limit and any other deductions you enter; the new regime allows the standard deduction and the employer NPS contribution only."
   },
   {
    "key": "gratuity",
@@ -308,15 +308,15 @@
    "catLabel": "Direct Tax",
    "title": "ESOP / RSU / Sweat Equity",
    "em": "two-stage tax",
-   "sub": "(1) Perquisite at exercise (FMV − exercise price) taxed as salary. (2) Capital gain at sale (Sale − FMV at exercise)."
+   "sub": "(1) Perquisite at exercise: fair market value on the date of exercise less the amount paid, taxed as salary under Sec 17(1)(d) of the Income-tax Act 2025 (earlier Sec 17(2)(vi)). (2) Capital gain at sale: sale value less that fair market value. Listed shares held more than 12 months pay 12.5% on gains above Rs 1.25 lakh (Sec 198, earlier 112A) and 20% if held for a shorter period (Sec 196, earlier 111A), plus 4% cess. Unlisted shares are long-term after 24 months."
   },
   {
    "key": "buyback",
-   "label": "Sec 115QA Buyback",
+   "label": "Sec 69 / 115QA Buyback",
    "cat": "tax",
    "catLabel": "Direct Tax",
    "title": "Buyback Tax",
-   "em": "",
+   "em": "three regimes · Sec 69 from tax year 2026-27",
    "sub": "Buyback taxation has moved three times. Until 30-Sep-2024 the company paid 23.296% under Sec 115QA on distributed income. From 1-Oct-2024 the entire consideration was taxed as deemed dividend in the shareholder's hands, with the cost of the shares allowed as a capital loss. From 1-Apr-2026 the Finance Act 2026 taxes it as capital gains under Sec 69 of the Income-tax Act 2025: tax on the net gain only, at 12.5% long-term and 20% short-term for listed shares, or the normal rate for short-term gains on unlisted shares. A promoter pays additional tax, taking the effective rate to 22% for a domestic company promoter and 30% for others."
   },
   {
@@ -442,8 +442,8 @@
    "cat": "compliance",
    "catLabel": "Compliance",
    "title": "Sec 94B · Thin-Cap Interest Limitation",
-   "em": "30% of EBITDA · NR-AE debt",
-   "sub": "Interest paid to non-resident associated enterprises (or to non-AE under AE guarantee) is deductible only up to 30% of EBITDA. Applies only if interest exceeds Rs 1 crore. Disallowed interest carries forward 8 years for set-off against EBITDA in future years. Banks and insurance companies are excluded."
+   "em": "30% of EBITDA · NR-AE debt · Sec 177 from tax year 2026-27",
+   "sub": "An Indian company or a permanent establishment of a foreign company paying interest on debt from a non-resident associated enterprise cannot deduct excess interest where that interest exceeds Rs 1 crore in the year. Excess interest is the lower of total interest above 30% of EBITDA and the interest paid to associated enterprises. Debt from an unrelated lender counts as AE debt where an AE backs it or places matching funds with the lender. Excess interest carries forward for 8 tax years, allowed within the 30% limit. Banking, insurance, a finance company in an IFSC and a notified class of NBFCs are excluded. From tax year 2026-27 this is Sec 177 of the Income-tax Act 2025 (earlier Sec 94B)."
   },
   {
    "key": "sec43b",
@@ -451,8 +451,8 @@
    "cat": "compliance",
    "catLabel": "Compliance",
    "title": "Sec 43B · Statutory Dues",
-   "em": "Allowable only on actual payment",
-   "sub": "Certain statutory and labour-related expenses are deductible only in the year of actual payment, NOT accrual. If paid on/before Sec 139(1) due date, allowed in the year of accrual. Otherwise allowed only in the year of payment. Covers tax/cess/duty, PF/gratuity, bonus, interest on PFI/bank loans, railway use charges, and leave encashment."
+   "em": "Allowable only on actual payment · Sec 37 from tax year 2026-27",
+   "sub": "Certain sums are deductible only in the year of actual payment, not accrual. If paid on or before the due date of the return, they are allowed in the year the liability arose; otherwise only in the year of payment. Covers tax, duty, cess, surcharge or fee, employer contributions to welfare funds, bonus or commission, interest on loans from specified financial entities, leave encashment and Indian Railways charges. A sum due to a micro or small enterprise beyond the MSMED Act time limit gets no due-date relief. From tax year 2026-27 this is Sec 37 of the Income-tax Act 2025 (earlier Sec 43B), with the due date under Sec 263(1) (earlier Sec 139(1))."
   },
   {
    "key": "sec234f",
@@ -469,8 +469,8 @@
    "cat": "compliance",
    "catLabel": "Compliance",
    "title": "Sec 234D · Excess Refund Interest",
-   "em": "0.5%/month payable BACK by taxpayer",
-   "sub": "When a refund granted at intimation (Sec 143(1)) is later found excessive at regular assessment (Sec 143(3)), the assessee pays 0.5% per month interest on the excess from the date of refund to the date of assessment. Mirrors Sec 244A which pays the taxpayer 0.5% per month for delayed refunds."
+   "em": "0.5%/month payable BACK by taxpayer · Sec 426 from tax year 2026-27",
+   "sub": "When a refund granted at intimation is later found to be more than due at regular assessment, or not due at all, the assessee pays simple interest at 0.5% for every month or part of a month on the excess (or the whole refund) from the date of the refund to the date of regular assessment. From tax year 2026-27 this is Sec 426 of the Income-tax Act 2025, with the intimation under Sec 270(1) (earlier Sec 234D and Sec 143(1)). An assessment made for the first time under Sec 279 counts as a regular assessment. The interest is reduced if an appeal or rectification later holds the refund correctly allowed."
   },
   {
    "key": "sec244a",
@@ -478,8 +478,8 @@
    "cat": "compliance",
    "catLabel": "Compliance",
    "title": "Sec 244A · Refund Interest by Govt",
-   "em": "0.5%/month TO taxpayer",
-   "sub": "Interest payable by the Department on excess TDS / advance-tax / self-assessment refunds. Rate: 0.5% per month = 6% p.a. simple. Different start dates by source: TDS/advance-tax refunds — from 1-April of AY; self-assessment / regular-assessment — from date of payment. Capped at the date of refund grant."
+   "em": "0.5%/month TO taxpayer · Sec 437 from tax year 2026-27",
+   "sub": "Simple interest paid by the Department on a refund, at 0.5% for every month or part of a month up to the date the refund is granted. For TDS, TCS and advance tax it runs from 1 April after the tax year if the return was filed by the due date, otherwise from the date of filing. For self-assessment tax it runs from the date of filing or payment, whichever is later. In other cases it runs from the date the tax or penalty was paid in excess of the demand. No interest is paid on a TDS, advance tax or self-assessment refund below 10% of the tax determined. From tax year 2026-27 this is Sec 437 of the Income-tax Act 2025 (earlier Sec 244A)."
   },
   {
    "key": "p10a",
@@ -793,8 +793,8 @@
    "cat": "tax",
    "catLabel": "Direct Tax",
    "title": "Sec 80EEA · First-time Home Buyer",
-   "em": "extra Rs 1.5L interest deduction",
-   "sub": "Over and above the Sec 24(b) Rs 2L cap on home loan interest, Sec 80EEA allows an additional Rs 1.5L deduction for first-time buyers. Conditions: property SDV ≤ Rs 45L, loan sanctioned between 01-Apr-2019 and 31-Mar-2022, individual must not own any other residential property at the time of sanction. Old regime only."
+   "em": "extra Rs 1.5L interest deduction · Sec 131 from tax year 2026-27",
+   "sub": "Beyond the Rs 2 lakh limit on interest for a self-occupied house, an individual can deduct up to Rs 1.5 lakh more of home loan interest. Conditions: loan from a bank or housing finance company sanctioned between 1-Apr-2019 and 31-Mar-2022, stamp duty value up to Rs 45 lakh, no residential house owned on the date of sanction, and not eligible under the Sec 80EE deduction. The same interest cannot be claimed twice. From tax year 2026-27 this is Sec 131 of the Income-tax Act 2025 (earlier Sec 80EEA). Old regime only."
   },
   {
    "key": "gaming",
@@ -937,8 +937,8 @@
    "cat": "tax",
    "catLabel": "Direct Tax",
    "title": "Sec 80EE · Legacy First-Home",
-   "em": "FY 2016-17 Rs 50K extra interest",
-   "sub": "The original first-time-buyer benefit: additional Rs 50K interest deduction over Sec 24(b) Rs 2L. Sanction window: 01-Apr-2016 to 31-Mar-2017. Loan ≤Rs 35L, property value ≤Rs 50L. Continues lifetime once eligibility met. Superseded by Sec 80EEA for post-2019 loans. Old regime only."
+   "em": "FY 2016-17 Rs 50K extra interest · Sec 130 from tax year 2026-27",
+   "sub": "The earlier first-home benefit: up to Rs 50,000 a year of home loan interest beyond the Rs 2 lakh house property limit. Conditions: loan from a bank or housing finance company sanctioned between 1-Apr-2016 and 31-Mar-2017, loan up to Rs 35 lakh, property value up to Rs 50 lakh, and no residential house owned on the date of sanction. It continues each year while interest is payable. From tax year 2026-27 this is Sec 130 of the Income-tax Act 2025 (earlier Sec 80EE). Old regime only."
   },
   {
    "key": "p44ada",

@@ -1985,14 +1985,15 @@
     // Professional Tax by state — FA2025 applicable rates
     const PT_STATES = [
       {k:"none",label:"No PT",annual:0},
-      {k:"MH",  label:"Maharashtra",annual:2500},  // FA2025 Sec 3 PT Act MH — ₹2,500/yr above ₹10k/mo
-      {k:"KA",  label:"Karnataka", annual:2400},   // FA2025 PT Act KA — ₹2,400/yr above ₹15k/mo
-      {k:"TN",  label:"Tamil Nadu",annual:2500},   // FA2025 PT Act TN — ₹2,500/yr
+      // Yearly amount at the top slab, matching the Professional Tax calculator; Article 276 caps it at ₹2,500.
+      {k:"MH",  label:"Maharashtra",annual:2500},
+      {k:"KA",  label:"Karnataka", annual:2400},
+      {k:"TN",  label:"Tamil Nadu (Chennai)",annual:2500},
       {k:"WB",  label:"West Bengal",annual:2400},
       {k:"AP",  label:"Andhra Pradesh",annual:2400},
       {k:"TS",  label:"Telangana",annual:2400},
       {k:"MP",  label:"Madhya Pradesh",annual:2500},
-      {k:"GJ",  label:"Gujarat",annual:3000},      // PT Act GJ — ₹3,000/yr above ₹12k/mo
+      {k:"GJ",  label:"Gujarat",annual:2400},
     ];
     // CTC presets
     const CTC_PRESETS = [
@@ -2009,6 +2010,9 @@
       const [ptState, setPtState] = useToolState("ctc.pt","TN");
       const [view, setView]       = useToolState("ctc.view","annual");
       const [inclNPS, setInclNPS] = useToolState("ctc.nps",false);
+      const [oldDed, setOldDed]   = useToolState("ctc.oldded",0);
+      const { y } = useYear();
+      const metroList = ((rulesFor(y.key)||{}).hra||{}).metroCities || ["Chennai","Delhi","Mumbai","Kolkata"];
       // Cross-tool: pull HRA rent/metro from HRA tool if available
       const xHraRent  = useCrossTool("hraRent",  0);
       const xHraMetro = useCrossTool("hraMetro", true);
@@ -2017,7 +2021,7 @@
       const r = useMemo(()=>{
         const basicAnn = ctc * basicPct/100;
         const hraAnn   = basicAnn * hraPct/100;
-        // EPF: 12% of basic, but capped at ₹1,800/m (on ₹15k wage ceiling) — FA2025 EPF Act Sec 6
+        // EPF: 12% of basic, limited here to ₹1,800 a month (12% of a ₹15,000 wage ceiling), a common employer choice.
         const empPFMon = Math.min(basicAnn/100*12/12, 1800);  // ₹1,800/m cap
         const employerPF = empPFMon * 12;
         const employeePF = employerPF; // matched
@@ -2033,16 +2037,18 @@
         // The employer NPS contribution is part of salary for tax and is then deducted under Sec 124(1) (earlier 80CCD(2)),
         // within 14% (new regime) or 10% (old regime) of basic pay; it is not the employee's own Sec 124(3) (earlier 80CCD(1B)) claim.
         const newTax = calcIncomeTax({grossIncome:grossNew+npsEmp,regime:"new",nps80CCD2:npsEmp,basicDA:basicAnn});
-        const oldTax = calcIncomeTax({grossIncome:grossOld+npsEmp,regime:"old",section80C:Math.min(150000,employeePF),section80D:25000,hra:0,homeLoan:0,nps:0,nps80CCD2:npsEmp,basicDA:basicAnn,otherDeductions:0});
+        // Old regime only: professional tax paid is deducted from salary (Sec 19(1) Table serial number 1, earlier Sec 16(iii));
+        // the new regime does not allow it (Sec 202). Other old-regime deductions, such as health insurance, are what the user enters.
+        const oldTax = calcIncomeTax({grossIncome:grossOld+npsEmp,regime:"old",section80C:Math.min(150000,employeePF),section80D:0,hra:0,homeLoan:0,nps:0,nps80CCD2:npsEmp,basicDA:basicAnn,otherDeductions:ptAnn+Math.max(0,Number(oldDed)||0)});
         const takeHomeNew = grossNew - newTax.totalTax - employeePF - ptAnn;
         const takeHomeOld = grossOld - oldTax.totalTax - employeePF - ptAnn;
         return { basicAnn,hraAnn,employerPF,employeePF,grat,npsEmp,special,hraExempt,grossOld,grossNew,newTax:newTax.totalTax,oldTax:oldTax.totalTax,takeHomeNew,takeHomeOld,ptAnn };
-      },[ctc,basicPct,hraPct,metro,rentMon,ptState,ptAnn,inclNPS,xHraRent,xHraMetro]);
+      },[ctc,basicPct,hraPct,metro,rentMon,ptState,ptAnn,inclNPS,xHraRent,xHraMetro,oldDed]);
       const div = view==="monthly"?12:1;
       const better = r.takeHomeNew>=r.takeHomeOld?"new":"old";
       return (
         <div className="panel">
-          <PanelHead title="CTC Structuring" em="— take-home" sub="Slice your CTC into components, see monthly in-hand, compare regimes, and pick the best structure." meta="EPF · PT · NPS<br/>Old vs New regime"/>
+          <PanelHead title="CTC Structuring" em="— take-home" sub="Slice your CTC into components, see monthly in-hand, and compare regimes. The old regime deducts professional tax, the HRA exemption, EPF under the Rs 1.5 lakh limit and any other deductions you enter; the new regime allows the standard deduction and the employer NPS contribution only." meta="EPF · PT · NPS<br/>Old vs New regime"/>
           <div style={{display:"flex",gap:"8px",flexWrap:"wrap",marginBottom:"14px"}}>
             {CTC_PRESETS.map(p=><button key={p.label} onClick={()=>applyPreset(p)} style={{padding:"7px 12px",borderRadius:"100px",fontSize:"11px",border:"1px solid var(--line)",background:"transparent",color:"var(--fg-dim)",fontFamily:"var(--mono)",letterSpacing:"0.06em",textTransform:"uppercase",cursor:"pointer"}}>{p.label}</button>)}
             {xHraRent>0 && <span style={{fontSize:"12px",color:"var(--ok)",fontFamily:"var(--mono)",padding:"7px 0"}}>✓ Rent ₹{fmt(xHraRent)}/mo pulled from HRA tool</span>}
@@ -2061,7 +2067,7 @@
                 <div className="range-row"><input type="range" min="20" max="60" value={hraPct} onChange={e=>setHraPct(parseInt(e.target.value))}/><span className="range-val">{hraPct}%</span></div>
               </div>
               <div className="field-row">
-                <div className="field"><label>City</label><div className="seg-control"><button className={metro?"active":""} onClick={()=>setMetro(true)}>Metro</button><button className={!metro?"active":""} onClick={()=>setMetro(false)}>Non-metro</button></div></div>
+                <div className="field"><label>City</label><div className="seg-control"><button className={metro?"active":""} onClick={()=>setMetro(true)}>50% city</button><button className={!metro?"active":""} onClick={()=>setMetro(false)}>Other · 40%</button></div><div className="hint">50% of basic for {metroList.join(", ")} ({y.label})</div></div>
                 <NumInput label="Rent paid/month" value={rentMon} setValue={setRentMon}/>
               </div>
               <div className="field"><label>State — Professional Tax</label>
@@ -2069,6 +2075,7 @@
                   {PT_STATES.map(s=><option key={s.k} value={s.k}>{s.label} — ₹{fmt(s.annual)}/yr</option>)}
                 </select>
               </div>
+              <NumInput label="Other old-regime deductions (health insurance etc.)" value={oldDed} setValue={setOldDed} hint="Used only for the old regime; the new regime does not allow them"/>
               <label style={{display:"flex",alignItems:"center",gap:"10px",fontSize:"13px"}}><input type="checkbox" checked={inclNPS} onChange={e=>setInclNPS(e.target.checked)}/>Include Employer NPS 10% of basic (Sec 124(1), earlier 80CCD(2))</label>
             </div>
             <div>
@@ -3818,26 +3825,30 @@
         const perq = (fmvExercise-exercisePrice)*shares;
         const perqTax = perq*(taxSlab/100); // taxed as salary perquisite
         const gain = (salePrice-fmvExercise)*shares;
-        // Holding period to qualify as LTCG: listed equity 12 months, unlisted equity 24 months
+        // Long-term only when held for more than 12 months (listed) or more than 24 months (unlisted), as in holding-period.js.
         const ltcgThreshold = isListed ? 12 : 24;
-        const isLTCG = hold>=ltcgThreshold;
+        const isLTCG = hold>ltcgThreshold;
+        // Special rates (Sec 198 and 196, earlier 112A and 111A; Sec 197 for unlisted) plus 4% cess; surcharge is not added.
+        // The slab rate entered already includes cess, so short-term gains on unlisted shares use it as it is.
+        const cess = 1.04;
         let cgTax;
         if (isLTCG){
           if (isListed){
             const exempt = 125000;
-            cgTax = Math.max(0, gain-exempt)*0.125; // 12.5%
+            cgTax = Math.max(0, gain-exempt)*0.125*cess;
           } else {
-            cgTax = gain*0.125; // 12.5% no indexation post Budget 2024
+            cgTax = gain*0.125*cess;
           }
         } else {
-          if (isListed) cgTax = gain*0.20; // STCG 111A
+          if (isListed) cgTax = gain*0.20*cess;
           else cgTax = gain*(taxSlab/100);
         }
+        cgTax = Math.max(0, cgTax);
         return {perq,perqTax,gain,cgTax,isLTCG,totalTax:perqTax+cgTax,netProceeds:salePrice*shares-perqTax-cgTax-exercisePrice*shares};
       },[shares,fmvExercise,exercisePrice,salePrice,hold,isListed,taxSlab]);
       return (
         <div className="panel">
-          <PanelHead title="ESOP / RSU / Sweat Equity" em="— two-stage tax" sub="(1) Perquisite at exercise (FMV − exercise price) taxed as salary. (2) Capital gain at sale (Sale − FMV at exercise)." meta="Sec 17(2)(vi) · Sec 112A / Sec 111A"/>
+          <PanelHead title="ESOP / RSU / Sweat Equity" em="— two-stage tax" sub="(1) Perquisite at exercise: fair market value on the date of exercise less the amount paid, taxed as salary under Sec 17(1)(d) of the Income-tax Act 2025 (earlier Sec 17(2)(vi)). (2) Capital gain at sale: sale value less that fair market value. Listed shares held more than 12 months pay 12.5% on gains above Rs 1.25 lakh (Sec 198, earlier 112A) and 20% if held for a shorter period (Sec 196, earlier 111A), plus 4% cess. Unlisted shares are long-term after 24 months." meta="Sec 17(1)(d) (earlier 17(2)(vi))<br/>Sec 198 / 196 (earlier 112A / 111A)"/>
           <div className="grid-2">
             <div className="form-group">
               <NumInput label="Number of shares exercised" value={shares} setValue={setShares} suffix="#"/>
@@ -3846,7 +3857,7 @@
               <NumInput label="Sale price per share" value={salePrice} setValue={setSalePrice}/>
               <NumInput label="Holding period after exercise (months)" value={hold} setValue={setHold} suffix="mo" max={240}/>
               <label style={{display:"flex",alignItems:"center",gap:10,fontSize:13}}><input type="checkbox" checked={isListed} onChange={e=>setIsListed(e.target.checked)}/>Listed equity on a recognised stock exchange (STT paid)</label>
-              <label style={{display:"flex",alignItems:"center",gap:10,fontSize:13}}><input type="checkbox" checked={eligibleStartup} onChange={e=>setEligibleStartup(e.target.checked)}/>Eligible startup u/s 80-IAC (perq-tax deferment available)</label>
+              <label style={{display:"flex",alignItems:"center",gap:10,fontSize:13}}><input type="checkbox" checked={eligibleStartup} onChange={e=>setEligibleStartup(e.target.checked)}/>Eligible start-up under Sec 140 (earlier 80-IAC): tax on the perquisite can be deferred</label>
               <div className="field"><label>Effective slab on perq (%) · {taxSlab}%</label><div className="range-row"><input type="range" min="0" max="42.74" step="0.5" value={taxSlab} onChange={e=>setTaxSlab(parseFloat(e.target.value))}/><span className="range-val">{taxSlab}%</span></div></div>
             </div>
             <div>
@@ -3858,12 +3869,12 @@
                   <div className="bd-row"><span className="k">Perquisite value (FMV − ex.price) × shares</span><span className="v">₹{fmt(r.perq)}</span></div>
                   <div className="bd-row"><span className="k">Perq tax @ slab</span><span className="v">₹{fmt(r.perqTax)}</span></div>
                   <div className="bd-row"><span className="k">Capital gain (sale − FMV at exercise) × shares</span><span className="v">₹{fmt(r.gain)}</span></div>
-                  <div className="bd-row"><span className="k">CG tax</span><span className="v">₹{fmt(r.cgTax)}</span></div>
+                  <div className="bd-row"><span className="k">CG tax (with 4% cess)</span><span className="v">₹{fmt(r.cgTax)}</span></div>
                   <div className="bd-row total"><span className="k">Net cash post-tax</span><span className="v">₹{fmt(r.netProceeds)}</span></div>
                 </div>
               </div>
-              {eligibleStartup && <div className="verdict ok"><div className="ic">✓</div><div>Eligible startup (DPIIT 80-IAC): perquisite tax can be <b>deferred</b> to earliest of (i) 48 months from end of relevant AY, (ii) sale of shares, (iii) leaving the company.</div></div>}
-              <div className="verdict"><div className="ic">i</div><div>For listed shares, LTCG threshold is 12 months; unlisted is 24 months. Budget 2024 unified LTCG to 12.5% across asset classes.</div></div>
+              {eligibleStartup && <div className="verdict ok"><div className="ic">✓</div><div>Eligible start-up (Sec 140, earlier 80-IAC): tax on the perquisite is payable within 14 days of the earliest of (i) the end of 60 months from the end of the tax year of allotment, (ii) the sale of the shares, (iii) leaving the employer (Sec 289(3) and 392(3) of the Income-tax Act 2025).</div></div>}
+              <div className="verdict"><div className="ic">i</div><div>Listed shares are long-term when held for <b>more than 12 months</b>, unlisted shares more than 24 months, counted from the date of exercise. Long-term gains are taxed at 12.5% without indexation. Surcharge is not included.</div></div>
             </div>
           </div>
         </div>
@@ -4997,7 +5008,7 @@
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 80EE · Legacy First-Home" em="— FY 2016-17 ₹50K extra interest" sub="The original first-time-buyer benefit: additional ₹50K interest deduction over Sec 24(b) ₹2L. Sanction window: 01-Apr-2016 to 31-Mar-2017. Loan ≤₹35L, property value ≤₹50L. Continues lifetime once eligibility met. Superseded by Sec 80EEA for post-2019 loans. Old regime only." meta={`Sec 80EE FA 2016<br/>old regime only`}/>
+          <PanelHead title="Sec 80EE · Legacy First-Home" em="— FY 2016-17 ₹50K extra interest · Sec 130 from tax year 2026-27" sub="The earlier first-home benefit: up to Rs 50,000 a year of home loan interest beyond the Rs 2 lakh house property limit. Conditions: loan from a bank or housing finance company sanctioned between 1-Apr-2016 and 31-Mar-2017, loan up to Rs 35 lakh, property value up to Rs 50 lakh, and no residential house owned on the date of sanction. It continues each year while interest is payable. From tax year 2026-27 this is Sec 130 of the Income-tax Act 2025 (earlier Sec 80EE). Old regime only." meta={`Sec 130 (earlier 80EE)<br/>old regime only`}/>
           <div className="grid-2col">
             <div>
               <NumInput label="Property value" value={propertyValue} setValue={setPropertyValue} hint="≤ ₹50L"/>
@@ -5024,7 +5035,7 @@
                   {result.eligible ? "✓ Eligible for Sec 80EE" : "✗ Ineligible"}
                 </div>
                 <div style={{fontSize:"11.5px",color:"var(--fg-dim)",lineHeight:1.55}}>
-                  {!result.isEligibleFY && <div>• Loan sanctioned outside FY 2016-17. Try Sec 80EEA (FY 2019-22).</div>}
+                  {!result.isEligibleFY && <div>• Loan sanctioned outside FY 2016-17. Try Sec 131 (earlier 80EEA, FY 2019-20 to 2021-22).</div>}
                   {!result.isLoanWithinLimit && <div>• Loan ₹{fmt(loanAmount)} exceeds ₹35L cap.</div>}
                   {!result.isPropertyWithinLimit && <div>• Property ₹{fmt(propertyValue)} exceeds ₹50L cap.</div>}
                   {!result.isFirstHome && <div>• Not a first-time buyer.</div>}
@@ -5035,7 +5046,7 @@
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Sec 80EE additional (₹50K cap)</span><b style={{color:result.sec80EE>0?"var(--ok,#16a34a)":"var(--fg-soft)"}}>₹{fmt(result.sec80EE)}</b></div>
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"10px",display:"flex",justifyContent:"space-between",fontSize:"15px"}}><span style={{fontWeight:700}}>Total interest deduction</span><b style={{fontFamily:"var(--mono)",color:"var(--gold,#FFB400)"}}>₹{fmt(result.totalDed)}</b></div>
               </div>
-              <div className="verdict"><div className="ic">i</div><div><b>Sec 80EE vs Sec 80EEA:</b> Sec 80EE is the legacy FY 2016-17 window. Sec 80EEA is the active FY 2019-22 window with a ₹1.5L cap and ₹45L SDV ceiling. Cannot claim both.</div></div>
+              <div className="verdict"><div className="ic">i</div><div><b>Sec 80EE vs Sec 80EEA:</b> Sec 130 (earlier 80EE) covers loans sanctioned in FY 2016-17. Sec 131 (earlier 80EEA) covers loans sanctioned from 1-Apr-2019 to 31-Mar-2022, up to ₹1.5 lakh, with a ₹45 lakh stamp duty value limit, and only for a person not eligible under Sec 130. Interest allowed under either is not allowed again under any other provision.</div></div>
               <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Lifetime benefit:</b> if you've been claiming Sec 80EE since FY 2016-17, the ₹50K addition continues every year until the loan ends, as long as you keep paying interest.</div></div>
             </div>
           </div>
@@ -6394,11 +6405,10 @@
       const [hasOtherProperty, setHasOtherProperty] = useToolState("80eea.other", false);
 
       const result = useMemo(() => {
-        // Sec 80EEA conditions:
-        // - Stamp duty value ≤ ₹45 lakh
-        // - Loan sanctioned between 01-Apr-2019 and 31-Mar-2022
-        // - Individual must not own any residential property on date of sanction
-        // - Sec 80EE not claimed
+        // Sec 131 of the Income-tax Act 2025 (earlier Sec 80EEA), for an individual not eligible under Sec 130 (earlier 80EE):
+        // loan from a financial institution sanctioned 1-Apr-2019 to 31-Mar-2022, stamp duty value up to ₹45 lakh, no residential
+        // house owned on the date of sanction; up to ₹1,50,000 a year. Interest allowed here is not allowed again elsewhere
+        // (Sec 131(3)), so the house property deduction (Sec 22(2), up to ₹2,00,000 for a self-occupied house) is taken first.
         const eligibleFY = ["2019-20","2020-21","2021-22"].includes(loanSanctionFY);
         const propWithinCap = propertyValue <= 4500000;
         const noOtherProp = !hasOtherProperty;
@@ -6413,7 +6423,7 @@
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 80EEA · First-time Home Buyer" em="— extra ₹1.5L interest deduction" sub="Over and above the Sec 24(b) ₹2L cap on home loan interest, Sec 80EEA allows an additional ₹1.5L deduction for first-time buyers. Conditions: property SDV ≤ ₹45L, loan sanctioned between 01-Apr-2019 and 31-Mar-2022, individual must not own any other residential property at the time of sanction. Old regime only." meta={`Sec 80EEA · FA 2019<br/>old regime only`}/>
+          <PanelHead title="Sec 80EEA · First-time Home Buyer" em="— extra ₹1.5L interest deduction · Sec 131 from tax year 2026-27" sub="Beyond the Rs 2 lakh limit on interest for a self-occupied house, an individual can deduct up to Rs 1.5 lakh more of home loan interest. Conditions: loan from a bank or housing finance company sanctioned between 1-Apr-2019 and 31-Mar-2022, stamp duty value up to Rs 45 lakh, no residential house owned on the date of sanction, and not eligible under the Sec 80EE deduction. The same interest cannot be claimed twice. From tax year 2026-27 this is Sec 131 of the Income-tax Act 2025 (earlier Sec 80EEA). Old regime only." meta={`Sec 131 (earlier 80EEA)<br/>old regime only`}/>
           <div className="grid-2col">
             <div>
               <NumInput label="Stamp Duty Value of property" value={propertyValue} setValue={setPropertyValue} hint="Must be ≤ ₹45L"/>
@@ -6455,8 +6465,8 @@
                 {result.lostBenefit > 0 && <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"12.5px"}}><span style={{color:"var(--danger,#C0392B)"}}>Foregone (ineligible)</span><b style={{color:"var(--danger,#C0392B)"}}>₹{fmt(result.lostBenefit)}</b></div>}
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"10px",display:"flex",justifyContent:"space-between",fontSize:"15px"}}><span style={{fontWeight:700}}>Total interest deduction</span><b style={{fontFamily:"var(--mono)",color:"var(--gold,#FFB400)"}}>₹{fmt(result.totalDed)}</b></div>
               </div>
-              <div className="verdict ok"><div className="ic">✓</div><div><b>Continues lifetime</b> — once eligibility met at sanction, the ₹1.5L claim continues every FY for the entire loan tenure, up to annual interest paid.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>Cannot stack with Sec 80EE</b> (the old FY 2016-17 version with ₹50K cap). Choose the higher benefit.</div></div>
+              <div className="verdict ok"><div className="ic">✓</div><div><b>Every year of the loan:</b> once the conditions are met at sanction, the claim of up to ₹1.5 lakh continues each year while interest is payable.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>Not with Sec 80EE:</b> a person eligible for the older deduction (Sec 130, earlier 80EE, for loans sanctioned in FY 2016-17) cannot claim this one.</div></div>
               <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>New regime:</b> Sec 80EEA and the Sec 24(b) interest deduction for a self-occupied house are not available under the new regime, which is the default for individuals. An individual without business or professional income chooses the old regime in the return itself for the year; under the earlier law, Form 10-IEA was the separate option for those with business or professional income. Compare both regimes, including the rebate, before choosing.</div></div>
             </div>
           </div>
@@ -8853,7 +8863,7 @@
 
       return (
         <div className="panel">
-          <PanelHead title="Buyback Tax" em={`— three regimes · ${y.label}`} sub="Buyback taxation has moved three times. Until 30-Sep-2024 the company paid 23.296% under Sec 115QA on distributed income. From 1-Oct-2024 the entire consideration was taxed as deemed dividend in the shareholder's hands, with the cost of the shares allowed as a capital loss. From 1-Apr-2026 the Finance Act 2026 taxes it as capital gains under Sec 69 of the Income-tax Act 2025: tax on the net gain only, at 12.5% long-term and 20% short-term for listed shares, or the normal rate for short-term gains on unlisted shares. A promoter pays additional tax, taking the effective rate to 22% for a domestic company promoter and 30% for others." meta={`Sec 69 (Income-tax Act 2025) · earlier Sec 115QA<br/>${y.fa}`}/>
+          <PanelHead title="Buyback Tax" em="— three regimes · Sec 69 from tax year 2026-27" sub="Buyback taxation has moved three times. Until 30-Sep-2024 the company paid 23.296% under Sec 115QA on distributed income. From 1-Oct-2024 the entire consideration was taxed as deemed dividend in the shareholder's hands, with the cost of the shares allowed as a capital loss. From 1-Apr-2026 the Finance Act 2026 taxes it as capital gains under Sec 69 of the Income-tax Act 2025: tax on the net gain only, at 12.5% long-term and 20% short-term for listed shares, or the normal rate for short-term gains on unlisted shares. A promoter pays additional tax, taking the effective rate to 22% for a domestic company promoter and 30% for others." meta={`Sec 69 (Income-tax Act 2025) · earlier Sec 115QA<br/>${y.fa}`}/>
           <div className="grid-2col">
             <div>
               <NumInput label="Number of shares bought back" value={shares} setValue={setShares} suffix="#" max={10000000}/>
@@ -12123,59 +12133,73 @@
     // Sec 94B — Thin Cap: interest on NR-AE debt limited to 30% of EBITDA; carry-forward 8 yrs.
     const Sec94BTool = () => {
       const [interestPaidAE, setInterestPaidAE] = useToolState("s94b.int", 5000000);
+      const [totalInterest, setTotalInterest] = useToolState("s94b.total", 5000000);
       const [ebitda, setEbitda] = useToolState("s94b.ebitda", 12000000);
       const [businessType, setBusinessType] = useToolState("s94b.btype", "general");
       const [taxRate, setTaxRate] = useToolState("s94b.rate", 25);
       const [carryForward, setCarryForward] = useToolState("s94b.cf", 0);
 
       const result = useMemo(() => {
-        const exempted = businessType === "bank" || businessType === "insurance";
-        if (exempted) return { exempted, deductible: interestPaidAE, disallowed: 0, allowable: interestPaidAE, deTriggered: false };
+        // Sec 177 of the Income-tax Act 2025 (earlier Sec 94B). Excess interest = the lower of (a) total interest paid or payable
+        // above 30% of EBITDA and (b) interest paid or payable to associated enterprises (Sec 177(4)). It applies only where
+        // interest on debt from a non-resident associated enterprise exceeds Rs 1 crore in the year (Sec 177(1)(b)).
+        // Excluded (Sec 177(3)(b)): banking or insurance, a finance company in an IFSC, and a notified class of NBFCs.
+        const aeInt = Math.max(0, Number(interestPaidAE) || 0);
+        const totInt = Math.max(aeInt, Number(totalInterest) || 0);
+        const cap30Ebitda = Math.max(0, (Number(ebitda) || 0) * 0.30);
+        const bf = Math.max(0, Number(carryForward) || 0);
+        const exempted = businessType === "bank" || businessType === "insurance" || businessType === "ifsc" || businessType === "nbfc";
+        if (exempted) return { exempted, disallowed: 0, allowable: totInt, cap30Ebitda, bfUsed: 0, deTriggered: false };
         const threshold = 10000000;
-        const triggered = interestPaidAE > threshold;
-        if (!triggered) return { exempted: false, deductible: interestPaidAE, disallowed: 0, allowable: interestPaidAE, deTriggered: false };
-        const cap30Ebitda = ebitda * 0.30;
-        const allowable = Math.min(interestPaidAE, cap30Ebitda);
-        const disallowed = Math.max(0, interestPaidAE - allowable);
+        const triggered = aeInt > threshold;
+        if (!triggered) return { exempted: false, disallowed: 0, allowable: totInt, cap30Ebitda, bfUsed: Math.min(bf, Math.max(0, cap30Ebitda - totInt)), deTriggered: false };
+        const disallowed = Math.min(Math.max(0, totInt - cap30Ebitda), aeInt);
+        const allowable = totInt - disallowed;
+        // Brought-forward excess interest is allowed only within the room left under the 30% limit (Sec 177(5)), for 8 years (Sec 177(6)).
+        const bfUsed = Math.min(bf, Math.max(0, cap30Ebitda - totInt));
         const taxImpact = Math.round(disallowed * taxRate / 100);
-        return { exempted: false, threshold, triggered, cap30Ebitda, allowable, disallowed, taxImpact, deTriggered: triggered };
-      }, [interestPaidAE, ebitda, businessType, taxRate, carryForward]);
+        return { exempted: false, threshold, triggered, cap30Ebitda, allowable, disallowed, bfUsed, taxImpact, deTriggered: triggered };
+      }, [interestPaidAE, totalInterest, ebitda, businessType, taxRate, carryForward]);
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 94B · Thin-Cap Interest Limitation" em="— 30% of EBITDA · NR-AE debt" sub="Interest paid to non-resident associated enterprises (or to non-AE under AE guarantee) is deductible only up to 30% of EBITDA. Applies only if interest exceeds ₹1 crore. Disallowed interest carries forward 8 years for set-off against EBITDA in future years. Banks and insurance companies are excluded." meta={`Sec 94B · FA 2017<br/>BEPS Action 4 · 30% EBITDA`}/>
+          <PanelHead title="Sec 94B · Thin-Cap Interest Limitation" em="— 30% of EBITDA · NR-AE debt · Sec 177 from tax year 2026-27" sub="An Indian company or a permanent establishment of a foreign company paying interest on debt from a non-resident associated enterprise cannot deduct excess interest where that interest exceeds Rs 1 crore in the year. Excess interest is the lower of total interest above 30% of EBITDA and the interest paid to associated enterprises. Debt from an unrelated lender counts as AE debt where an AE backs it or places matching funds with the lender. Excess interest carries forward for 8 tax years, allowed within the 30% limit. Banking, insurance, a finance company in an IFSC and a notified class of NBFCs are excluded. From tax year 2026-27 this is Sec 177 of the Income-tax Act 2025 (earlier Sec 94B)." meta={`Sec 177 (earlier 94B)<br/>30% of EBITDA`}/>
           <div className="grid-2col">
             <div>
               <NumInput label="Interest paid to NR associated enterprises" value={interestPaidAE} setValue={setInterestPaidAE}/>
+              <NumInput label="Total interest expense (all lenders)" value={totalInterest} setValue={setTotalInterest} hint="Includes the interest to associated enterprises"/>
               <NumInput label="EBITDA (book + adjustments)" value={ebitda} setValue={setEbitda} hint="Earnings before interest, tax, depreciation &amp; amortisation"/>
-              <NumInput label="Brought-forward Sec 94B disallowed interest" value={carryForward} setValue={setCarryForward} hint="Up to 8 years carry-forward"/>
+              <NumInput label="Brought-forward excess interest" value={carryForward} setValue={setCarryForward} hint="Within 8 tax years; allowed only within the 30% limit"/>
               <div className="field">
                 <label>Business type</label>
                 <select value={businessType} onChange={e=>setBusinessType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="general">General business / industry</option>
                   <option value="bank">Bank / scheduled bank</option>
                   <option value="insurance">Insurance company</option>
-                  <option value="nbfc">NBFC in specified financial activity</option>
+                  <option value="ifsc">Finance company in an IFSC</option>
+                  <option value="nbfc">NBFC in a class notified under Sec 177(3)</option>
                 </select>
               </div>
               <NumInput label="Marginal tax rate %" value={taxRate} setValue={setTaxRate} suffix="" max={42}/>
-              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Implementing BEPS Action 4:</b> India adopted the OECD thin-cap framework via FA 2017. The fixed-ratio approach (30% of EBITDA) is the most common globally — UK, US, Germany all sit in 20-30% range.</div></div>
+              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Which interest counts:</b> the 30% test uses the total interest of the borrower, but the amount disallowed can never exceed the interest paid to associated enterprises.</div></div>
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:result.disallowed>0?"oklch(0.72 0.18 25 / 0.1)":"oklch(0.55 0.15 150 / 0.1)",border:`1px solid ${result.disallowed>0?"var(--danger,#C0392B)":"var(--ok,#16a34a)"}`,marginBottom:"12px"}}>
                 <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>{result.exempted ? "✓ Excluded entity" : (result.disallowed > 0 ? "✗ Sec 94B disallowance" : "✓ Within 30% cap")}</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:result.disallowed>0?"var(--danger,#C0392B)":"var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.disallowed||0)}</div>
-                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.exempted ? "Bank / Insurance — full interest deductible" : (result.deTriggered ? `Cap = min(${result.allowable === interestPaidAE ? "full interest" : "30% × EBITDA"}, actual)` : `Interest ₹${fmt(interestPaidAE)} ≤ ₹1cr threshold — Sec 94B not triggered`)}</div>
+                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.exempted ? "Excluded entity: the limit does not apply" : (result.deTriggered ? "Lower of total interest above 30% of EBITDA and AE interest" : `AE interest ₹${fmt(interestPaidAE)} does not exceed ₹1 crore: the limit does not apply`)}</div>
               </div>
               <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Interest paid (NR-AE)</span><b>₹{fmt(interestPaidAE)}</b></div>
-                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>30% of EBITDA ceiling</span><b>₹{fmt(Math.round(result.cap30Ebitda || ebitda*0.30))}</b></div>
-                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Allowable this year</span><b style={{color:"var(--ok,#16a34a)"}}>₹{fmt(result.allowable || interestPaidAE)}</b></div>
+                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Total interest expense</span><b>₹{fmt(Math.max(interestPaidAE, totalInterest))}</b></div>
+                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>30% of EBITDA ceiling</span><b>₹{fmt(Math.round(result.cap30Ebitda))}</b></div>
+                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Allowable this year</span><b style={{color:"var(--ok,#16a34a)"}}>₹{fmt(result.allowable)}</b></div>
+                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Brought-forward interest allowed</span><b style={{color:"var(--ok,#16a34a)"}}>₹{fmt(result.bfUsed)}</b></div>
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"6px",display:"flex",justifyContent:"space-between",fontSize:"14px"}}><span style={{fontWeight:700}}>Tax cost @ {taxRate}%</span><b style={{fontFamily:"var(--mono)",color:"var(--danger,#C0392B)"}}>₹{fmt(result.taxImpact||0)}</b></div>
               </div>
-              <div className="verdict warn"><div className="ic">⚠</div><div><b>Wide AE definition:</b> Sec 92A is breath-takingly broad — ≥26% voting power, control over composition of board, advance &gt; 51% of book value of assets, ≥10 employees through manpower agency, etc. Many ostensibly "third-party" lenders fall within AE due to upstream relationships.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Guarantee trap:</b> if a non-AE third party lends but the loan is guaranteed by a NR-AE, the interest is <em>deemed</em> to be paid to the AE under Sec 94B(5). Don't pretend it's third-party debt — substance over form.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>8-year carry-forward:</b> disallowed interest survives forward, set-offable when future EBITDA accommodates. Useful for capital-intensive startups expecting high EBITDA growth.</div></div>
+              <div className="verdict warn"><div className="ic">⚠</div><div><b>Wide AE definition:</b> the transfer pricing definition of associated enterprise is broad and reaches beyond group companies, for example through voting power, large loans or control of the board. Check every lender against it.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Backed loans:</b> where an unrelated lender issues the debt but an associated enterprise gives it an implicit or explicit guarantee, or deposits matching funds with it, the debt is treated as issued by the associated enterprise (Sec 177(2), earlier second proviso to Sec 94B(1)).</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>8-year carry-forward:</b> excess interest is carried to the following 8 tax years and allowed against business income only within the room left under the 30% limit in that year (Sec 177(5) and (6)).</div></div>
             </div>
           </div>
         </div>
@@ -12191,48 +12215,54 @@
       const [taxRate, setTaxRate] = useToolState("s43b.rate", 25);
 
       const result = useMemo(() => {
-        const allowable = paidBeforeDue ? amount : 0;
+        // Sec 37 of the Income-tax Act 2025 (earlier Sec 43B). A sum paid by the due date of the return is allowed in the year of
+        // the liability (Sec 37(3)), except a sum due to a micro or small enterprise beyond the MSMED Act time limit (Sec 37(2)(g)).
+        const allowable = paidBeforeDue && bucket !== "msme" ? amount : 0;
         const disallowed = amount - allowable;
         const taxImpact = Math.round(disallowed * taxRate / 100);
-        const reallowedNextFY = (!paidBeforeDue && paidNextFY) ? disallowed : 0;
+        const reallowedNextFY = (disallowed > 0 && (paidNextFY || (bucket === "msme" && paidBeforeDue))) ? disallowed : 0;
         const buckets = {
-          tax: "Tax / duty / cess / fee (sales-tax, GST, customs)",
-          pf: "Employer contribution to PF / gratuity / superannuation",
+          tax: "Tax, duty, cess, surcharge or fee under any law",
+          pf: "Employer contribution to PF, superannuation, gratuity or other welfare fund",
           bonus: "Bonus or commission to employees",
-          interest_pfi: "Interest on loan from public financial institution",
-          interest_bank: "Interest on loan from scheduled bank",
-          railway: "Sum payable to Indian Railways for use of assets",
-          leave_enc: "Leave encashment to employees"
+          interest_pfi: "Interest on loan from a public financial institution, State financial or industrial investment corporation",
+          interest_nbfc: "Interest on loan from a notified class of NBFCs",
+          interest_bank: "Interest on loan from a scheduled bank or co-operative bank",
+          leave_enc: "Leave encashment to employees",
+          railway: "Sum payable to Indian Railways for use of railway assets",
+          msme: "Sum due to a micro or small enterprise beyond the MSMED Act time limit"
         };
         return { allowable, disallowed, taxImpact, reallowedNextFY, bucketLabel: buckets[bucket] };
       }, [bucket, amount, paidBeforeDue, paidNextFY, taxRate]);
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 43B · Statutory Dues" em="— Allowable only on actual payment" sub="Certain statutory and labour-related expenses are deductible only in the year of actual payment, NOT accrual. If paid on/before Sec 139(1) due date, allowed in the year of accrual. Otherwise allowed only in the year of payment. Covers tax/cess/duty, PF/gratuity, bonus, interest on PFI/bank loans, railway use charges, and leave encashment." meta={`Sec 43B(a)-(g) · Sec 139(1)<br/>cash basis`}/>
+          <PanelHead title="Sec 43B · Statutory Dues" em="— Allowable only on actual payment · Sec 37 from tax year 2026-27" sub="Certain sums are deductible only in the year of actual payment, not accrual. If paid on or before the due date of the return, they are allowed in the year the liability arose; otherwise only in the year of payment. Covers tax, duty, cess, surcharge or fee, employer contributions to welfare funds, bonus or commission, interest on loans from specified financial entities, leave encashment and Indian Railways charges. A sum due to a micro or small enterprise beyond the MSMED Act time limit gets no due-date relief. From tax year 2026-27 this is Sec 37 of the Income-tax Act 2025 (earlier Sec 43B), with the due date under Sec 263(1) (earlier Sec 139(1))." meta={`Sec 37 (earlier 43B)<br/>payment basis`}/>
           <div className="grid-2col">
             <div>
               <div className="field">
                 <label>Bucket</label>
                 <select value={bucket} onChange={e=>setBucket(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
-                  <option value="tax">Sec 43B(a) — Tax / duty / cess / fee</option>
-                  <option value="pf">Sec 43B(b) — PF / gratuity / superannuation (employer share)</option>
-                  <option value="bonus">Sec 43B(c) — Bonus / commission to employees</option>
-                  <option value="interest_pfi">Sec 43B(d) — Interest on PFI loan</option>
-                  <option value="interest_bank">Sec 43B(e) — Interest on scheduled bank loan</option>
-                  <option value="railway">Sec 43B(f) — Indian Railways use charges</option>
-                  <option value="leave_enc">Sec 43B(g) — Leave encashment</option>
+                  <option value="tax">Sec 37(2)(a) (43B(a)) — Tax / duty / cess / surcharge / fee</option>
+                  <option value="pf">Sec 37(2)(b) (43B(b)) — PF / superannuation / gratuity / welfare fund (employer)</option>
+                  <option value="bonus">Sec 37(2)(d) (43B(c)) — Bonus / commission to employees</option>
+                  <option value="interest_pfi">Sec 37(2)(e) (43B(d)) — Interest on PFI / SFC / SIIC loan</option>
+                  <option value="interest_nbfc">Sec 37(2)(e) (43B(da)) — Interest on loan from notified NBFC</option>
+                  <option value="interest_bank">Sec 37(2)(e) (43B(e)) — Interest on scheduled or co-operative bank loan</option>
+                  <option value="leave_enc">Sec 37(2)(c) (43B(f)) — Leave encashment</option>
+                  <option value="railway">Sec 37(2)(f) (43B(g)) — Indian Railways use charges</option>
+                  <option value="msme">Sec 37(2)(g) (43B(h)) — Due to micro or small enterprise, paid late</option>
                 </select>
               </div>
               <NumInput label="Amount of liability incurred" value={amount} setValue={setAmount}/>
               <div className="field">
-                <label>Paid on/before Sec 139(1) due date?</label>
+                <label>Paid on or before the due date of the return?</label>
                 <div className="seg-control">
-                  <button className={paidBeforeDue?"active":""} onClick={()=>setPaidBeforeDue(true)}>Yes — allowed this FY</button>
+                  <button className={paidBeforeDue?"active":""} onClick={()=>setPaidBeforeDue(true)}>{bucket==="msme" ? "Yes — still payment basis" : "Yes — allowed this FY"}</button>
                   <button className={!paidBeforeDue?"active":""} onClick={()=>setPaidBeforeDue(false)}>No — disallowed</button>
                 </div>
               </div>
-              {!paidBeforeDue && (
+              {(!paidBeforeDue || bucket==="msme") && (
                 <div className="field">
                   <label>Paid in a later FY?</label>
                   <div className="seg-control">
@@ -12242,7 +12272,7 @@
                 </div>
               )}
               <NumInput label="Marginal tax rate %" value={taxRate} setValue={setTaxRate} suffix="" max={42}/>
-              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Employer PF vs employee PF:</b> Sec 43B covers <em>employer</em> contributions only. Employee PF (TDS on salary) falls under Sec 36(1)(va) — must be deposited by the original PF/ESI Act due date, not Sec 139(1). Checkmate v. CIT 2022 confirmed this strict view.</div></div>
+              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Employer PF vs employee PF:</b> this rule covers the <em>employer's</em> contribution only. It does not apply to sums received from employees as their contribution to these funds (Sec 37(6), earlier Explanation 5 to Sec 43B); those must reach the fund by the due date under the relevant law.</div></div>
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:result.allowable===amount?"oklch(0.55 0.15 150 / 0.1)":"oklch(0.72 0.18 25 / 0.1)",border:`1px solid ${result.allowable===amount?"var(--ok,#16a34a)":"var(--danger,#C0392B)"}`,marginBottom:"12px"}}>
@@ -12254,12 +12284,11 @@
                 <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                   <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Tax cost this FY @ {taxRate}%</span><b style={{color:"var(--danger,#C0392B)"}}>₹{fmt(result.taxImpact)}</b></div>
                   <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Re-allowed in FY of payment</span><b style={{color:"var(--ok,#16a34a)"}}>₹{fmt(result.reallowedNextFY)}</b></div>
-                  <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Net cost (time-value only)</span><b>≈ ₹{fmt(Math.round(result.taxImpact * 0.10))}</b></div>
                 </div>
               )}
-              <div className="verdict warn"><div className="ic">⚠</div><div><b>Audit footprint:</b> Sec 43B disallowance shows up in Form 3CD Clause 26 — auditor must report unpaid &amp; paid-after-due statutory liabilities. Don't blind-spot this; CPC sends auto-notices on Clause 26 inconsistencies.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Sec 43B(g) leave encashment (FA 2023):</b> moved into Sec 43B with FA 2023 — earlier it was governed by Sec 43B(f). Same rule now — payment by Sec 139(1) due date is the key.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Sec 43B(h) MSME 45-day</b> is a separate sub-clause — handled in its own calculator. Note that Sec 43B(h) has no payment-by-Sec 139(1) escape (different deadline regime).</div></div>
+              <div className="verdict warn"><div className="ic">⚠</div><div><b>Allowed only once:</b> a sum already allowed in the year the liability arose is not allowed again when paid (Sec 37(5)). Interest converted into a loan or other deferred instrument is not treated as paid (Sec 37(4)).</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Leave encashment</b> is Sec 37(2)(c) (earlier Sec 43B(f)) and Indian Railways charges are Sec 37(2)(f) (earlier Sec 43B(g)). Both get the due-date relief.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Micro and small enterprises:</b> a sum paid beyond the time limit in Sec 15 of the MSMED Act is allowed only in the year of payment, even if paid before the due date of the return (Sec 37(2)(g) and (3), earlier Sec 43B(h)).</div></div>
             </div>
           </div>
         </div>
@@ -14803,7 +14832,8 @@
       const [monthsElapsed, setMonthsElapsed] = useToolState("s234d.months", 18);
 
       const result = useMemo(() => {
-        // Sec 234D: 0.5% per month from date of refund to date of assessment order revealing excess
+        // Sec 426 of the Income-tax Act 2025 (earlier Sec 234D): 0.5% for every month or part of a month, on the whole refund
+        // where none is due on regular assessment or on the excess, from the date of the refund to the date of regular assessment.
         const rate = 0.005;
         const interest = Math.round(excessAmt * rate * monthsElapsed);
         return { interest, total: excessAmt + interest };
@@ -14811,12 +14841,12 @@
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 234D · Excess Refund Interest" em="— 0.5%/month payable BACK by taxpayer" sub="When a refund granted at intimation (Sec 143(1)) is later found excessive at regular assessment (Sec 143(3)), the assessee pays 0.5% per month interest on the excess from the date of refund to the date of assessment. Mirrors Sec 244A which pays the taxpayer 0.5% per month for delayed refunds." meta={`Sec 234D · 0.5% p.m.<br/>excess refund payback`}/>
+          <PanelHead title="Sec 234D · Excess Refund Interest" em="— 0.5%/month payable BACK by taxpayer · Sec 426 from tax year 2026-27" sub="When a refund granted at intimation is later found to be more than due at regular assessment, or not due at all, the assessee pays simple interest at 0.5% for every month or part of a month on the excess (or the whole refund) from the date of the refund to the date of regular assessment. From tax year 2026-27 this is Sec 426 of the Income-tax Act 2025, with the intimation under Sec 270(1) (earlier Sec 234D and Sec 143(1)). An assessment made for the first time under Sec 279 counts as a regular assessment. The interest is reduced if an appeal or rectification later holds the refund correctly allowed." meta={`Sec 426 (earlier 234D) · 0.5% p.m.<br/>excess refund payback`}/>
           <div className="grid-2col">
             <div>
               <NumInput label="Original refund received" value={refundReceived} setValue={setRefundReceived}/>
               <NumInput label="Excess found at regular assessment" value={excessAmt} setValue={setExcessAmt}/>
-              <NumInput label="Months from refund to assessment" value={monthsElapsed} setValue={setMonthsElapsed} suffix="" max={120}/>
+              <NumInput label="Months from refund to assessment" value={monthsElapsed} setValue={setMonthsElapsed} suffix="" max={120} hint="Count a part of a month as a full month"/>
               <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>0.5% p.m. = 6% p.a.:</b> below market rate, but applies for the entire delay. A ₹1L excess held for 5 years means ₹30K interest — significant.</div></div>
             </div>
             <div>
@@ -14825,7 +14855,7 @@
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--danger,#C0392B)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.total)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>Excess ₹{fmt(excessAmt)} + interest ₹{fmt(result.interest)} (0.5% × {monthsElapsed} months)</div>
               </div>
-              <div className="verdict warn"><div className="ic">⚠</div><div><b>No additional penalty</b> — Sec 234D is purely time-value compensation to the exchequer. But Sec 270A under-reporting penalty (50%) may apply if the excess refund came from a deliberate misstatement.</div></div>
+              <div className="verdict warn"><div className="ic">⚠</div><div><b>Interest, not a penalty:</b> this interest only compensates for the time the excess was held. A separate penalty for under-reporting of income may still be considered where the excess refund came from a wrong claim.</div></div>
             </div>
           </div>
         </div>
@@ -14837,38 +14867,46 @@
       const [refundDue, setRefundDue] = useToolState("s244a.amt", 150000);
       const [monthsDelayed, setMonthsDelayed] = useToolState("s244a.months", 8);
       const [refundType, setRefundType] = useToolState("s244a.type", "tdsadvance");
+      const [taxDetermined, setTaxDetermined] = useToolState("s244a.taxdet", 1000000);
 
       const result = useMemo(() => {
-        const rate = 0.005; // 0.5% per month = 6% p.a.
-        const interest = Math.round(refundDue * rate * monthsDelayed);
-        const startDate = refundType === "tdsadvance" ? "1-April of AY" : "Date of payment / return filing";
-        return { rate, interest, total: refundDue + interest, startDate };
-      }, [refundDue, monthsDelayed, refundType]);
+        // Sec 437 of the Income-tax Act 2025 (earlier Sec 244A): 0.5% for every month or part of a month. Under Sec 437(2)
+        // (earlier proviso to 244A(1)(aa)) no interest is paid on a refund of TDS, TCS, advance tax or self-assessment tax
+        // that is less than 10% of the tax determined on intimation or regular assessment.
+        const rate = 0.005;
+        const below10 = refundType !== "other" && refundDue < 0.10 * Math.max(0, Number(taxDetermined) || 0);
+        const interest = below10 ? 0 : Math.round(refundDue * rate * Math.max(0, Math.ceil(Number(monthsDelayed) || 0)));
+        const startDate = refundType === "tdsadvance" ? "1 April after the tax year if the return was filed by the due date; otherwise the date of filing"
+          : refundType === "self" ? "the date of filing the return or payment of the tax, whichever is later" : "the date the tax or penalty was paid in excess of the demand";
+        return { rate, interest, total: refundDue + interest, startDate, below10 };
+      }, [refundDue, monthsDelayed, refundType, taxDetermined]);
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 244A · Refund Interest by Govt" em="— 0.5%/month TO taxpayer" sub="Interest payable by the Department on excess TDS / advance-tax / self-assessment refunds. Rate: 0.5% per month = 6% p.a. simple. Different start dates by source: TDS/advance-tax refunds — from 1-April of AY; self-assessment / regular-assessment — from date of payment. Capped at the date of refund grant." meta={`Sec 244A · 0.5% p.m.<br/>6% p.a. on refund`}/>
+          <PanelHead title="Sec 244A · Refund Interest by Govt" em="— 0.5%/month TO taxpayer · Sec 437 from tax year 2026-27" sub="Simple interest paid by the Department on a refund, at 0.5% for every month or part of a month up to the date the refund is granted. For TDS, TCS and advance tax it runs from 1 April after the tax year if the return was filed by the due date, otherwise from the date of filing. For self-assessment tax it runs from the date of filing or payment, whichever is later. In other cases it runs from the date the tax or penalty was paid in excess of the demand. No interest is paid on a TDS, advance tax or self-assessment refund below 10% of the tax determined. From tax year 2026-27 this is Sec 437 of the Income-tax Act 2025 (earlier Sec 244A)." meta={`Sec 437 (earlier 244A) · 0.5% p.m.<br/>6% p.a. on refund`}/>
           <div className="grid-2col">
             <div>
               <NumInput label="Refund principal" value={refundDue} setValue={setRefundDue}/>
-              <NumInput label="Months delayed (from start)" value={monthsDelayed} setValue={setMonthsDelayed} suffix="" max={120}/>
+              <NumInput label="Months from the start date to the refund" value={monthsDelayed} setValue={setMonthsDelayed} suffix="" max={120} hint="Count a part of a month as a full month"/>
+              {refundType !== "other" && <NumInput label="Tax determined on intimation or assessment" value={taxDetermined} setValue={setTaxDetermined} hint="No interest if the refund is below 10% of this"/>}
               <div className="field">
                 <label>Source of refund</label>
                 <select value={refundType} onChange={e=>setRefundType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
-                  <option value="tdsadvance">TDS / Advance-tax excess</option>
-                  <option value="self">Self-assessment / regular-assessment</option>
+                  <option value="tdsadvance">TDS / TCS / advance tax</option>
+                  <option value="self">Self-assessment tax</option>
+                  <option value="other">Other cases (tax paid on a demand)</option>
                 </select>
               </div>
-              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Start date difference:</b> TDS / advance-tax refunds clock from 1-April of AY (even if return filed later). Self-assessment refunds clock from date of payment. Worth knowing — the difference can be 6-12 months of interest.</div></div>
+              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Interest starts from:</b> {result.startDate}. A return filed after the due date loses the months from 1 April to the date of filing.</div></div>
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.55 0.15 150 / 0.1)",border:"1px solid var(--ok,#16a34a)",marginBottom:"12px"}}>
                 <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Sec 244A receivable</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.total)}</div>
-                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>Principal ₹{fmt(refundDue)} + interest ₹{fmt(result.interest)} (0.5%/m × {monthsDelayed}m)</div>
+                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.below10 ? "No interest: the refund is below 10% of the tax determined" : <>Principal ₹{fmt(refundDue)} + interest ₹{fmt(result.interest)} (0.5%/m × {Math.ceil(Number(monthsDelayed)||0)}m)</>}</div>
               </div>
-              <div className="verdict warn"><div className="ic">⚠</div><div><b>Taxable receipt:</b> Sec 244A interest is taxable as "Income from Other Sources" in the year of receipt — slab rate. Net post-tax effective rate is ~4-5% — not a great risk-free return, but better than no interest.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Withholding pause:</b> Sec 244A interest is NOT paid if the delay is attributable to the assessee (late filing, incomplete documents) — proviso to Sec 244A(2). Quick filing maximises interest.</div></div>
+              <div className="verdict warn"><div className="ic">⚠</div><div><b>Taxable receipt:</b> interest on a refund is taxable as income from other sources at the normal rate.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Delay by the taxpayer:</b> any period of delay in the proceedings attributable to the assessee is excluded from the interest period (Sec 437(7), earlier Sec 244A(2)).</div></div>
             </div>
           </div>
         </div>
@@ -14915,7 +14953,7 @@
       homeloan:     { label:"Home Loan · Sec 24",    comp: HomeLoanTool },
       chvia:        { label:"Chapter VI-A · 80C/D",  comp: ChapterVIATool },
       esop:         { label:"ESOP / RSU Tax",        comp: ESOPTool },
-      buyback:      { label:"Sec 115QA Buyback",        comp: BuybackTaxTool },
+      buyback:      { label:"Sec 69 / 115QA Buyback",   comp: BuybackTaxTool },
       dividend:     { label:"Dividend · Sec 194 · Sec 80M", comp: DividendTool },
       cgreinvest:   { label:"54 / 54F / 54EC",       comp: CGReinvestTool },
       sec54ec:      { label:"Sec 85 / 54EC Bonds",      comp: Sec54ECTool },
