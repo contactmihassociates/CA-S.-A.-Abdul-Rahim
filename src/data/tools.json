@@ -1,5 +1,5 @@
 {
- "app": "/toolkit/app.2caa9d8cdff0.js",
+ "app": "/toolkit/app.c6426be11f3c.js",
  "css": "/toolkit/toolkit.78efe9c2bf23.css",
  "categories": [
   {
@@ -317,7 +317,7 @@
    "catLabel": "Direct Tax",
    "title": "Buyback Tax",
    "em": "",
-   "sub": "Buyback taxation has moved three times. Until 30-Sep-2024 the company paid 23.296% under Sec 115QA on distributed income. From 1-Oct-2024 the FA 2024 taxed the entire consideration as deemed dividend in the shareholder's hands, with acquisition cost becoming a deemed capital loss. From 1-Apr-2026 the Finance Act 2026 moves it back into capital gains — tax on the net gain only, at 12.5% long-term / 20% short-term, with a higher effective rate for promoters."
+   "sub": "Buyback taxation has moved three times. Until 30-Sep-2024 the company paid 23.296% under Sec 115QA on distributed income. From 1-Oct-2024 the entire consideration was taxed as deemed dividend in the shareholder's hands, with the cost of the shares allowed as a capital loss. From 1-Apr-2026 the Finance Act 2026 taxes it as capital gains under Sec 69 of the Income-tax Act 2025: tax on the net gain only, at 12.5% long-term and 20% short-term for listed shares, or the normal rate for short-term gains on unlisted shares. A promoter pays additional tax, taking the effective rate to 22% for a domestic company promoter and 30% for others."
   },
   {
    "key": "dividend",
@@ -685,8 +685,8 @@
    "cat": "tax",
    "catLabel": "Direct Tax",
    "title": "Sec 72A · Amalgamation Loss Inherit",
-   "em": "Loss + dep transfers if conditions met",
-   "sub": "Accumulated business loss & unabsorbed depreciation of the amalgamating company transfer to the amalgamated company under Sec 72A — provided 5-year holding by amalgamated entity, business continuity for 5 years, & specified conditions. Demerger and conversion of firm/LLP to company also covered. NCLT approval required."
+   "em": "Loss + dep transfers if conditions met · 8-year limit from the original year",
+   "sub": "Under Sec 72A of the Income-tax Act 1961, the accumulated loss and unabsorbed depreciation of a company owning an industrial undertaking, a ship or a hotel, or of other specified entities, pass to the amalgamated company if the conditions are met. Sub-section (4) covers demergers and sub-section (6) a firm or proprietary concern succeeded by a company. For an amalgamation or business reorganisation effected on or after 1-Apr-2025, the Finance Act 2025 limits the inherited loss to what is left of the eight years counted from the year in which the original predecessor first computed it. Unabsorbed depreciation has no time limit. For tax year 2026-27 apply the corresponding provision of the Income-tax Act 2025."
   },
   {
    "key": "huf",
@@ -721,8 +721,8 @@
    "cat": "tax",
    "catLabel": "Direct Tax",
    "title": "Stamp Duty & Registration",
-   "em": "state-wise property cost",
-   "sub": "Stamp duty and registration are state levies, varying from 4.9% (Gujarat) to 8% (Kerala). Many states offer rebates for female and joint owners — often saving Rs 1-3L on a typical urban purchase. Registration is generally 1% (capped in some states)."
+   "em": "Tamil Nadu · sale, gift, settlement, mortgage",
+   "sub": "Stamp duty and registration fee for documents registered in Tamil Nadu, from the Duty and Fees table of the Tamil Nadu Registration Department. A sale or gift attracts 7% stamp duty and 2% registration fee on the market value. A settlement in favour of a family member attracts 1% stamp duty up to Rs 40,000 and 1% registration fee up to Rs 10,000. A document must be presented for registration within four months of execution."
   },
   {
    "key": "sec194q",
@@ -740,7 +740,7 @@
    "catLabel": "Direct Tax",
    "title": "Loss Setoff & Carry Forward",
    "em": "cross-head + multi-year planner",
-   "sub": "Indian tax law has strict rules on which losses can offset which incomes (intra-head Sec 70, inter-head Sec 71) and which can be carried forward how long (Sec 71B, Sec 72, Sec 73, Sec 74). This tool runs the cascade for FY {currentFY()}, capping HP loss at Rs 2L vs other heads and ring-fencing speculative/capital losses."
+   "sub": "Indian tax law has strict rules on which losses can offset which incomes (intra-head Sec 70, inter-head Sec 71) and which can be carried forward how long (Sec 71B, Sec 72, Sec 73, Sec 74). This tool runs the cascade for the current financial year, capping HP loss at Rs 2L vs other heads and ring-fencing speculative/capital losses."
   },
   {
    "key": "lrs",
@@ -982,8 +982,8 @@
    "cat": "compliance",
    "catLabel": "Compliance",
    "title": "ESI · Employees State Insurance",
-   "em": "Employer 3.25% + Employee 0.75%",
-   "sub": "ESI Act 1948 covers employees in factories & establishments earning ≤ Rs 21,000 per month (Rs 25,000 for disability). Employer contributes 3.25% of gross wages, employee 0.75%. Provides medical care, sickness benefit, disability benefit, maternity, dependants' benefit. Contributions remitted by 15th of the next month via ESIC portal."
+   "em": "Employer 3.25% + Employee 0.75% · Code on Social Security 2020",
+   "sub": "From 21-Nov-2025 employees' state insurance is governed by Chapter IV of the Code on Social Security 2020, which repealed the ESI Act 1948. Under Rule 19(1) of the Social Security (Central) Rules 2026 the employer pays 3.25% and the employee 0.75% of wages, each rounded up to the next rupee. The wage ceiling for coverage is Rs 21,000 a month. Wages follow Sec 2(88) of the Code: basic pay, DA and retaining allowance, with excluded items such as HRA, overtime and commission added back to the extent they exceed half of total pay. ESIC shows a Rs 25,000 ceiling for persons with disability and the Rs 176 daily wage exemption from the earlier regulations."
   },
   {
    "key": "epfdmg",
@@ -1261,8 +1261,8 @@
    "cat": "tds",
    "catLabel": "TDS / TCS",
    "title": "Sec 194C · Contractor / Sub-contractor",
-   "em": "1% / 2% · Rs 30K single · Rs 1L aggregate",
-   "sub": "Any sum paid for carrying out any work (including supply of labour) in pursuance of a contract. 1% if payee is individual / HUF, 2% otherwise. Threshold: Rs 30,000 per single payment OR Rs 1,00,000 aggregate in a FY — either trigger means TDS. Transporter ≤10 vehicles with declaration is exempt."
+   "em": "1% / 2% · Rs 30K single · Rs 1L aggregate · Sec 393(1) from tax year 2026-27",
+   "sub": "A designated person paying any sum for carrying out any work, including supply of labour, under a contract deducts 1% where the contractor is an individual or HUF and 2% otherwise. From tax year 2026-27 this is Sec 393(1), Table serial number 6(i), of the Income-tax Act 2025 (earlier Sec 194C). Tax is deducted on a single sum above Rs 30,000, and on every sum once the total for the year exceeds Rs 1,00,000. No tax is deducted for a goods carriage contractor owning ten or fewer carriages who gives a declaration with PAN, or on sums paid by an individual or HUF only for personal purposes (Sec 393(4), Table serial number 8). Without PAN the rate is 20% under Sec 397(2) (earlier Sec 206AA)."
   },
   {
    "key": "sec194i",
@@ -1270,8 +1270,8 @@
    "cat": "tds",
    "catLabel": "TDS / TCS",
    "title": "Sec 194I · Rent (Audit-side)",
-   "em": "10% land/bldg · 2% P&M · Rs 50K/month (FA 2025)",
-   "sub": "TDS by businesses subject to tax audit on rent paid for land, building (incl. factory), furniture/fittings (10%), and plant/machinery/equipment (2%). FA 2025 amended the threshold from Rs 2,40,000 p.a. to Rs 50,000 per month w.e.f. 1-Apr-2025 — applies prospectively. Individual tenants below audit use Sec 194IB (separate tool)."
+   "em": "10% land/bldg · 2% P&M · Rs 50K a month · Sec 393(1) from tax year 2026-27",
+   "sub": "A specified person, that is any payer other than an individual or HUF, and an individual or HUF whose business turnover exceeded Rs 1 crore (Rs 50 lakh for a profession) in the preceding year, deducts TDS on rent: 10% for land, building (including factory building), furniture or fittings, and 2% for machinery, plant or equipment. The limit is Rs 50,000 for a month or part of a month from 1-Apr-2025 (earlier Rs 2,40,000 a year). From tax year 2026-27 this is Sec 393(1), Table serial number 2(ii), of the Income-tax Act 2025 (earlier Sec 194I). Other tenants deduct 2% under serial number 2(i) (earlier Sec 194-IB), a separate tool."
   },
   {
    "key": "sec194j",
@@ -1657,8 +1657,8 @@
    "cat": "nri",
    "catLabel": "NRI / Cross-border",
    "title": "Sec 195 · NR Payment TDS",
-   "em": "Act vs DTAA · Sec 397(2) fallback",
-   "sub": "TDS on any sum chargeable in India paid to a non-resident. The rate is the lower of the Act rate and the DTAA rate (if TRC + Form 10F held). Without PAN, Sec 397(2) (earlier 206AA) floors the rate at 20%; Sec 397(2)(c) excludes a non-resident other than a company from this for interest on specified long-term bonds and for payments prescribed by the rules. Surcharge and cess apply only when the IT Act rate is used. Net-of-tax (grossing-up) arrangements increase the TDS by the factor 1/(1−r)."
+   "em": "Act vs DTAA · Sec 397(2) fallback · Sec 393(2) from tax year 2026-27",
+   "sub": "TDS on any interest or other sum chargeable in India, other than salary, paid to a non-resident, at the rates in force: from tax year 2026-27 under Sec 393(2), Table serial number 17, of the Income-tax Act 2025 (earlier Sec 195). The lower treaty rate applies where the payee gives a tax residency certificate and Form 41 (earlier Form 10F). Without PAN, Sec 397(2) (earlier 206AA) sets a floor of 20%; Sec 397(2)(c) excludes a non-resident other than a company from this for interest on specified long-term bonds and payments prescribed by the rules. Surcharge, by payee type and amount under Part II of the First Schedule to the Finance Act 2026, and 4% cess apply when the rate under the Act is used. Where the payer bears the tax, the income is grossed up under Sec 393(10)."
   },
   {
    "key": "form10f",

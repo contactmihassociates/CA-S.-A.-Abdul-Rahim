@@ -138,7 +138,7 @@
     "summary": "This tool estimates the tax on a share buyback under the three rule sets that have applied over time, based on the buyback date. It is used by shareholders who tender shares in a buyback and companies planning one. You need to enter the buyback date, the consideration received, the cost of the shares and the holding period, and the result shows the taxable amount and the tax under the rules for the chosen date.",
     "steps": [
       "Enter the buyback date, the consideration received, the cost of the shares and the holding period.",
-      "Choose the shareholder category and the buyback date to match your situation.",
+      "Choose the buyback date, the shareholder category, listed or unlisted shares and promoter status to match your situation.",
       "Read the taxable amount and the tax under the rules for the chosen date in the result."
     ],
     "note": "The rules changed more than once; confirm the date of the buyback and the treatment in your own return."
@@ -627,11 +627,11 @@
     "h1": "Loss carry forward on amalgamation",
     "title": "Loss carry forward on amalgamation",
     "description": "Estimate the business loss and unabsorbed depreciation that pass to the amalgamated company if the conditions are met.",
-    "summary": "This tool estimates the business loss and unabsorbed depreciation that pass to the amalgamated company when the conditions are met. It is used by companies and advisers working on a merger. You need to enter the accumulated business loss, the unabsorbed depreciation and the conditions of the amalgamation, and the result shows the loss and depreciation that can be carried to the new company.",
+    "summary": "This tool estimates the business loss and unabsorbed depreciation that pass to the amalgamated company when the conditions are met. It is used by companies and advisers working on a merger. You need to enter the accumulated business loss, the unabsorbed depreciation, the date of the amalgamation and the years already run since the oldest loss, and the result shows the loss and depreciation that can be carried to the new company and the years left to set off the loss.",
     "steps": [
-      "Enter the accumulated business loss, the unabsorbed depreciation and the conditions of the amalgamation.",
-      "Choose the type of business to match your situation.",
-      "Read the loss and depreciation that can be carried to the new company in the result."
+      "Enter the accumulated business loss, the unabsorbed depreciation and the years already run since the oldest loss.",
+      "Choose the type of scheme, the date of the amalgamation and whether the conditions are met to match your situation.",
+      "Read the loss and depreciation carried to the new company and the years left to set off the loss in the result."
     ],
     "note": "Loss is allowed only if the stated conditions are met for the prescribed period."
   },
@@ -674,14 +674,14 @@
   "stampduty": {
     "h1": "Stamp duty and registration calculator",
     "title": "Stamp duty and registration calculator",
-    "description": "Estimate stamp duty and registration charges on a property purchase by state and the value of the transaction.",
-    "summary": "This tool estimates the stamp duty and registration charges on a property transaction for the chosen state. It is used by home buyers, sellers and property investors. You need to enter the value of the property, the state and the buyer category, and the result shows the stamp duty, the registration charge and the total cost.",
+    "description": "Estimate stamp duty and registration fee in Tamil Nadu on a sale, gift, settlement, mortgage or construction agreement.",
+    "summary": "This tool estimates the stamp duty and registration fee for a document registered in Tamil Nadu, using the rates published by the Tamil Nadu Registration Department. It is used by home buyers, sellers, families making settlements and borrowers. You need to enter the type of document and the market value or loan amount, and the result shows the stamp duty, the registration fee and the total cost.",
     "steps": [
-      "Enter the value of the property, the state and the buyer category.",
-      "Choose the state and any concessions you qualify for to match your situation.",
-      "Read the stamp duty, the registration charge and the total cost in the result."
+      "Enter the market value of the property, or the loan amount for a mortgage.",
+      "Choose the type of document, such as sale, gift, settlement or mortgage, to match your situation.",
+      "Read the stamp duty, the registration fee and the total cost in the result."
     ],
-    "note": "These levies are set by each state and change; confirm the current rate with the sub-registrar's office."
+    "note": "Covers Tamil Nadu only; rates are revised from time to time, so confirm them with the sub-registrar's office before registration."
   },
   "sec194q": {
     "h1": "TDS on purchase of goods, Section 194Q",
@@ -882,7 +882,7 @@
     "summary": "This tool checks whether an e-way bill is needed for a movement of goods by testing the value of the consignment and the type of movement. It is used by suppliers, transporters and recipients of goods. You need to enter the value of the goods, the distance, the type of movement and the goods transported, and the result shows whether an e-way bill is required and the validity period.",
     "steps": [
       "Enter the value of the goods, the distance, the type of movement and the goods transported.",
-      "Choose whether the movement is within or outside the state, and normal or over-dimensional cargo, to match your situation.",
+      "Choose whether the movement is within or outside the state, the value limit for movement within the state, and normal or over-dimensional cargo, to match your situation.",
       "Read whether an e-way bill is required and the validity period in the result."
     ],
     "note": "Exemptions and state limits apply; check the rules for the goods and states concerned."
@@ -1022,11 +1022,11 @@
   "esi": {
     "h1": "ESI contribution calculator",
     "title": "ESI contribution calculator",
-    "description": "Compute employer and employee contributions under the Employees' State Insurance Act on monthly wages. Uses the figures you enter.",
-    "summary": "This tool computes the employer and employee contributions under the Employees' State Insurance Act on the monthly wages. It is used by employers and payroll teams. You need to enter the monthly wages and the number of employees, and the result shows the employee share, the employer share and the total contribution.",
+    "description": "Compute employer and employee ESI contributions on monthly wages under the Code on Social Security. Uses the figures you enter.",
+    "summary": "This tool computes the employer and employee ESI contributions on the monthly wages under the Code on Social Security, 2020, which replaced the Employees' State Insurance Act. It is used by employers and payroll teams. You need to enter the monthly wages of the employee, and the result shows the employee share, the employer share and the total contribution, each rounded up to the next rupee.",
     "steps": [
-      "Enter the monthly wages and the number of employees.",
-      "Choose the month and the wage ceiling to match your situation.",
+      "Enter the monthly wages of the employee as defined for social security.",
+      "Choose whether the employee has a disability or a low daily wage to match your situation.",
       "Read the employee share, the employer share and the total contribution in the result."
     ],
     "note": "Coverage depends on the wage ceiling and the establishment; confirm current rates with the corporation."
@@ -1397,8 +1397,8 @@
     "description": "Calculate TDS on payments to contractors and sub-contractors, with single payment and annual limits. Uses the figures you enter.",
     "summary": "This tool calculates the tax deducted on payments to contractors and sub-contractors, with the single payment and annual limit tests. It is used by businesses and individuals who pay contractors. You need to enter the payment, the total in the year and the type of payee, and the result shows whether the limits are crossed, the rate and the TDS.",
     "steps": [
-      "Enter the payment, the total in the year and the type of payee.",
-      "Choose the type of payee to match your situation.",
+      "Enter the largest single payment, the total in the year and the type of payee.",
+      "Choose the type of payee, the PAN status and any transporter or personal payment exception to match your situation.",
       "Read whether the limits are crossed, the rate and the TDS in the result."
     ],
     "note": "The rate depends on the type of payee; transporters with PAN may have an exemption."
@@ -1409,8 +1409,8 @@
     "description": "Calculate TDS on rent for land, building, plant and machinery paid by businesses under audit. Uses the figures you enter.",
     "summary": "This tool calculates the tax deducted on rent paid by businesses for land, buildings, plant, machinery and equipment, with the limit. It is used by businesses, firms and companies that pay rent. You need to enter the rent paid in the year or month and the type of asset, and the result shows the rate, whether the limit is crossed, and the TDS.",
     "steps": [
-      "Enter the rent paid in the year or month and the type of asset.",
-      "Choose the type of asset to match your situation.",
+      "Enter the monthly rent, the months rented and the type of asset.",
+      "Choose the type of asset, the payment period and whether GST is shown separately to match your situation.",
       "Read the rate, whether the limit is crossed, and the TDS in the result."
     ],
     "note": "The limit applies on rent paid in the year; confirm the threshold for your payment date."
@@ -1923,13 +1923,13 @@
     "h1": "TDS on payments to non-residents, Section 195",
     "title": "Section 195 TDS on non-residents",
     "description": "Estimate TDS on payments to non-residents under the Act or a treaty, with the higher rate where no PAN is given.",
-    "summary": "This tool estimates the tax to be deducted on payments to non-residents under the domestic law or under a treaty, with the higher rate when no PAN is given. It is used by businesses that make payments abroad and their accountants. You need to enter the amount paid, the nature of the payment, the country and the treaty documents, and the result shows the rate applied, the tax to deduct and the grossed up amount.",
+    "summary": "This tool estimates the tax to be deducted on payments to non-residents under the domestic law or under a treaty, with the higher rate when no PAN is given. It is used by businesses that make payments abroad and their accountants. You need to enter the amount paid, the nature of the payment, the type of payee, the rate under the Act and the treaty rate, and the result shows the rate applied, the surcharge and cess, the tax to deduct and the grossed up amount.",
     "steps": [
-      "Enter the amount paid, the nature of the payment, the country and the treaty documents.",
-      "Choose the country and whether you apply the treaty to match your situation.",
+      "Enter the amount paid, the rate under the Act and the treaty rate.",
+      "Choose the nature of the payment, the type of payee, the treaty documents, PAN and gross-up to match your situation.",
       "Read the rate applied, the tax to deduct and the grossed up amount in the result."
     ],
-    "note": "Forms 15CA and 15CB may be needed; check the taxability of the payment before deducting."
+    "note": "Forms 145 and 146 (earlier 15CA and 15CB) may be needed; check the taxability of the payment before deducting."
   },
   "form10f": {
     "h1": "Form 10F declaration guide",

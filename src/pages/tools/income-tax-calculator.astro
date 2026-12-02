@@ -63,7 +63,8 @@ const sections = [
     field('d80G', '80G donations, qualifying amount (old regime)'),
     field('d80E', '80E education loan interest (old regime)'),
     field('dOther', 'Other deductions (old regime)'),
-    field('d80CCD2', '80CCD(2) employer NPS contribution (both regimes)'),
+    field('d80CCD2', '80CCD(2) employer NPS contribution (both regimes)', 'Section 124 from tax year 2026-27. Allowed up to 14% of basic pay plus DA in the new regime, and 10% in the old regime (14% for a Government employer)'),
+    field('basicDA', 'Basic pay plus DA for the year (for the employer NPS limit)', 'Include DA only where the terms of employment count it. Left blank, gross salary is used'),
   ] },
   { id: 'paid', title: 'Taxes already paid', fields: [
     field('tds', 'TDS and TCS'),
@@ -98,6 +99,9 @@ const sections = [
           </label>
           <label>Residential status
             <select data-k="residency"><option value="resident">Resident</option><option value="nonresident">Non-resident</option></select>
+          </label>
+          <label>Employer (for employer NPS)
+            <select data-k="employer"><option value="other">Other employer</option><option value="govt">Central or State Government</option></select>
           </label>
         </div>
       </section>

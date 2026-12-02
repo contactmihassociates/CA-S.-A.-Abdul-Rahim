@@ -74,7 +74,11 @@
       add('80E education loan interest', n(p.d80E));
       add('Other Chapter VI-A deductions', n(p.dOther));
     }
-    add('80CCD(2) employer NPS contribution', n(p.d80CCD2));
+    // Employer NPS: 14% of basic pay plus DA in the new regime; in the old regime 10%, or 14% for a Central or State
+    // Government employer (Sec 124 of the 2025 Act, earlier 80CCD(2)). Without a basic plus DA figure, gross salary is used.
+    var npsCapRate = regime === 'new' || p.employer === 'govt' ? 0.14 : 0.10;
+    var npsBase = n(p.basicDA) > 0 ? n(p.basicDA) : n(p.salary);
+    add('Employer NPS contribution, 80CCD(2) / Sec 124', Math.min(n(p.d80CCD2), npsBase * npsCapRate));
     return d;
   }
 
