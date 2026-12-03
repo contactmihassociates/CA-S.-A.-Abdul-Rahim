@@ -330,7 +330,7 @@
     "summary": "This tool calculates the fee for filing a return after the due date and the interest for delay on the tax that remained unpaid. It is used by taxpayers who missed the due date for filing their return. You need to enter the total income, the tax payable, the due date and the actual or expected filing date, and the result shows the fee, the months of interest, the interest and the total extra cost.",
     "steps": [
       "Enter the total income, the tax payable, the due date and the actual or expected filing date.",
-      "Choose the filing stage to match your situation.",
+      "Choose the filing stage, belated, revised or updated, to match your situation.",
       "Read the fee, the months counted, the interest and the total extra cost in the result."
     ],
     "note": "Interest runs for every month or part of a month from the day after the due date; also check the last date allowed for a belated return."
@@ -522,7 +522,7 @@
     "summary": "This tool compares normal tax with the minimum alternate tax on book profit for companies, or with the alternate minimum tax on adjusted income for other taxpayers. It is used by companies, LLPs and other non-company assessees with tax holidays or deductions. You need to enter the book profit or adjusted total income and the normal tax after deductions, and the result shows the minimum tax, the tax payable and any credit that arises.",
     "steps": [
       "Enter the book profit or adjusted total income and the normal tax after deductions.",
-      "Choose the entity type and the tax year to match your situation.",
+      "Choose the entity type, whether a profit-linked deduction is claimed for a non-company taxpayer, and the year to match your situation.",
       "Read the minimum tax, the tax payable and any credit that arises in the result."
     ],
     "note": "Credit carry-forward and set-off limits depend on the tax year; confirm them before use."
@@ -663,13 +663,13 @@
     "h1": "Reverse tax calculator for target take-home",
     "title": "Reverse tax calculator for target take-home",
     "description": "Find the gross salary required to reach a target take-home amount after tax, by working backwards from the net figure.",
-    "summary": "This tool works backwards from a target take-home amount to the gross salary needed, after tax and statutory deductions. It is used by employees negotiating pay and employers planning offers. You need to enter the target net pay and the deductions or exemptions you expect, and the result shows the estimated gross salary and the tax at that level.",
+    "summary": "This tool works backwards from a target take-home amount to the gross salary needed after income tax, under the new or old regime. It is used by employees negotiating pay and employers planning offers. You need to enter the target annual take-home, the regime, your age and, under the old regime, your investments for the deduction, and the result shows the gross salary needed, the tax at that level and an indicative cost to the employer.",
     "steps": [
-      "Enter the target net pay and the deductions or exemptions you expect.",
-      "Choose the regime and the period of the target to match your situation.",
-      "Read the estimated gross salary and the tax at that level in the result."
+      "Enter the target annual take-home and, under the old regime, your investments for the deduction.",
+      "Choose the regime, your age group and the year to match your situation.",
+      "Read the gross salary needed, the tax at that level and the indicative cost to the employer in the result."
     ],
-    "note": "This is an iterative estimate; actual take-home depends on the structure of pay and employer policy."
+    "note": "Take-home here is gross salary less income tax only; provident fund, professional tax and other deductions from pay lower it further."
   },
   "stampduty": {
     "h1": "Stamp duty and registration calculator",
@@ -819,13 +819,13 @@
     "h1": "Political donation deduction, Section 80GGB and 80GGC",
     "title": "Political donation deduction calculator",
     "description": "Check the deduction for donations to registered political parties and electoral trusts, with the conditions. Uses the figures you enter.",
-    "summary": "This tool checks the deduction for donations made to registered political parties and electoral trusts, subject to conditions. It is used by individuals, companies and others who donate to political parties. You need to enter the amount donated, the recipient and the mode of payment, and the result shows the deduction allowed and any amount that does not qualify.",
+    "summary": "This tool checks the deduction for contributions to registered political parties and electoral trusts, subject to conditions. It is used by individuals, firms, companies and others who contribute to political parties. You need to enter the contribution, the donor type, the regime for an individual, the mode of payment, whether the party is registered and your tax rate, and the result shows whether the deduction is allowed and the estimated tax saving.",
     "steps": [
-      "Enter the amount donated, the recipient and the mode of payment.",
-      "Choose the donor type to match your situation.",
-      "Read the deduction allowed and any amount that does not qualify in the result."
+      "Enter the contribution and your tax rate for the saving estimate.",
+      "Choose the donor type, the regime for an individual, the mode of payment and whether the party is registered to match your situation.",
+      "Read whether the deduction is allowed and the estimated tax saving in the result."
     ],
-    "note": "Cash donations do not qualify; the party must be registered and the claim is made under the old regime."
+    "note": "Cash contributions do not qualify, and an individual or HUF can claim the deduction only under the old regime."
   },
   "sec50c": {
     "h1": "Section 50C stamp duty value calculator",
@@ -1455,10 +1455,10 @@
     "h1": "Rent TDS for individuals, Section 194IB",
     "title": "Rent TDS for individuals, Section 194IB",
     "description": "Calculate TDS by an individual or HUF tenant on monthly rent above the limit, without a TAN. Uses the figures you enter.",
-    "summary": "This tool calculates the tax deducted by an individual or HUF tenant on rent above Rs 50,000 for a month, without the need for a TAN. It is used by tenants who are individuals or HUFs and not required to deduct under the rule for businesses. You need to enter the monthly rent, the number of months and the PAN status, and the result shows whether the limit is crossed, the rate and the TDS.",
+    "summary": "This tool calculates the tax deducted by an individual or HUF tenant on rent above Rs 50,000 for a month, without the need for a TAN. It is used by tenants who are individuals or HUFs and not required to deduct under the rule for businesses. You need to enter the monthly rent, the months rented in the year, whether you are vacating early, the rent period and whether the landlord gave a PAN, and the result shows whether the limit is crossed, the rate and the TDS.",
     "steps": [
-      "Enter the monthly rent, the number of months and the PAN status.",
-      "Choose the months of rent to match your situation.",
+      "Enter the monthly rent and the months rented in the year.",
+      "Choose whether you are vacating before March, the rent period and whether the landlord gave a PAN to match your situation.",
       "Read whether the limit is crossed, the rate and the TDS in the result."
     ],
     "note": "The tax is deducted once, for the last month of the year or of the tenancy, and paid through Form 141, earlier Form 26QC."
@@ -1509,19 +1509,19 @@
       "Choose the type of assessee and the scheme opted to match your situation.",
       "Read whether an audit applies, the fee or penalty for a late report and the due date in the result."
     ],
-    "note": "The limit depends on the cash share; confirm the facts with the audit provisions."
+    "note": "The limit depends on the cash share and on whether profit is declared under the presumptive scheme; confirm the facts with the audit provisions."
   },
   "presumptive": {
     "h1": "Presumptive taxation calculator, 44AD, 44ADA, 44AE",
     "title": "Presumptive taxation calculator",
     "description": "Check eligibility for presumptive taxation and compare deemed profit with normal computation for business and professions.",
-    "summary": "This tool checks eligibility for presumptive taxation of businesses, professions and goods carriages and compares the deemed profit with the actual profit. It is used by small businesses, professionals and transporters. You need to enter the turnover or receipts, the actual profit, the vehicle details if any, and the result shows the deemed profit, the actual profit and the scheme limits.",
+    "summary": "This tool checks eligibility for presumptive taxation of businesses, professions and goods carriages and works out the deemed profit. It is used by small businesses, professionals and transporters. You need to enter the turnover or receipts, the share received in cash, the actual profit for comparison and, for goods carriages, the type, weight and months owned for each vehicle, and the result shows the deemed profit, the limit, the tax comparison and the five-year bar.",
     "steps": [
-      "Enter the turnover or receipts, the actual profit, the vehicle details if any.",
-      "Choose the scheme that applies to you to match your situation.",
-      "Read the deemed profit, the actual profit and the scheme limits in the result."
+      "Enter the turnover or receipts, the share received in cash and the actual profit, or the type, weight and months owned for each goods carriage.",
+      "Choose the scheme and the year, and tick the five-year bar if you declared a lower profit earlier, to match your situation.",
+      "Read the deemed profit, the limit, the tax comparison and any bar on the scheme in the result."
     ],
-    "note": "Opting out may attract a tax audit and bar you from the scheme for some years; read the conditions."
+    "note": "Declaring profit below the presumptive rate can require books, an audit and a five-year bar on the business scheme; read the conditions."
   },
   "depreciation": {
     "h1": "Depreciation calculator under the Income-tax Act",
@@ -1671,13 +1671,13 @@
     "h1": "Trust income application calculator",
     "title": "Trust income application calculator",
     "description": "Check whether a registered trust has applied the required share of income and see the amount that can be accumulated.",
-    "summary": "This tool checks whether a registered trust has applied the required share of its income for its objects and shows the amount that may be accumulated. It is used by trustees and accountants preparing the return of a trust. You need to enter the income of the year, the amount applied, the capital expenditure and the amounts set aside, and the result shows the required application, the shortfall and the accumulated income.",
+    "summary": "This tool checks whether a registered trust has applied at least 85 percent of its income to its objects, and shows the shortfall, the tax on it and the tax on anonymous donations. It is used by trustees and accountants preparing the return of a trust. You need to enter the total receipts, the voluntary, corpus and anonymous donations, the income applied and the income accumulated for a stated purpose, and the result shows the required application, the shortfall and the tax.",
     "steps": [
-      "Enter the income of the year, the amount applied, the capital expenditure and the amounts set aside.",
-      "Choose the type of application to match your situation.",
-      "Read the required application, the shortfall and the accumulated income in the result."
+      "Enter the total receipts, the voluntary, corpus and anonymous donations, the income applied and the income accumulated for a stated purpose.",
+      "Choose the year and, for the tax year 2026-27, enter the rate that applies to the trust to match your situation.",
+      "Read the required application, the shortfall and the tax in the result."
     ],
-    "note": "Accumulation needs a notice in the prescribed form; check the investment rules for accumulated funds."
+    "note": "Accumulation and deemed application need a statement or option filed by the return due date; check the investment modes allowed for accumulated funds."
   },
   "emi": {
     "h1": "EMI and loan amortisation calculator",
@@ -1875,13 +1875,13 @@
     "h1": "NRI residential status checker",
     "title": "NRI residential status checker",
     "description": "Estimate the residential status of an individual based on days of stay in India during the year and earlier years.",
-    "summary": "This tool estimates the residential status of an individual from the number of days spent in India in the year and in earlier years. It is used by individuals who live or work abroad and visit India. You need to enter the dates of each stay in India, your citizenship and the income from India, and the result shows the likely residential status and the day-count test that applied.",
+    "summary": "This tool estimates the residential status of an individual for the selected year from the days spent in India in the year and in earlier years. It is used by individuals who live or work abroad and visit India. You need to enter your citizenship or origin, the purpose of your stay, the days in India in the year and in the preceding four years, your Indian income and, for the RNOR test, your earlier history, and the result shows the likely status and the day-count test that applied.",
     "steps": [
-      "Enter the dates of each stay in India, your citizenship and the income from India.",
-      "Choose your citizenship and India-sourced income to match your situation.",
+      "Enter the days in India in the year and in the preceding four years, using the day counter for your trips if needed, and your income other than foreign income.",
+      "Choose your citizenship or origin, the purpose of your stay and whether you are liable to tax in another country, and fill in the RNOR history to match your situation.",
       "Read the likely residential status and the day-count test that applied in the result."
     ],
-    "note": "Confirm the status and the treaty position with your records; the status is decided for each year."
+    "note": "The status is decided for each year on its own facts; treaty residence and ship-crew voyage days need a separate check."
   },
   "nrirepat": {
     "h1": "NRO and NRE repatriation guide",

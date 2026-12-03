@@ -1,5 +1,5 @@
 {
- "app": "/toolkit/app.06b4f67ac8c9.js",
+ "app": "/toolkit/app.6e648b0f3624.js",
  "css": "/toolkit/toolkit.78efe9c2bf23.css",
  "categories": [
   {
@@ -245,7 +245,7 @@
    "catLabel": "Direct Tax",
    "title": "HRA Exemption",
    "em": "year-specific rules",
-   "sub": ""
+   "sub": "Work out the exempt part of house rent allowance as the least of the allowance received, rent paid less 10% of salary and the city-based share of salary, with the rest taxable."
   },
   {
    "key": "advtax",
@@ -254,7 +254,7 @@
    "catLabel": "Direct Tax",
    "title": "Advance Tax + 234A/B/C",
    "em": "interest",
-   "sub": ""
+   "sub": "Quarterly advance-tax schedule and interest for late filing, for a shortfall in advance tax and for deferment of instalments, for the year selected."
   },
   {
    "key": "ctc",
@@ -460,8 +460,8 @@
    "cat": "compliance",
    "catLabel": "Compliance",
    "title": "Sec 234F · Belated Filing Fee",
-   "em": "Rs 1,000 / Rs 5,000 · plus Sec 234A",
-   "sub": "Late-filing fee under Sec 234F (Sec 428 of the Income-tax Act 2025 from tax year 2026-27): Rs 5,000 if the return is filed after the due date (Rs 1,000 if total income does not exceed Rs 5 lakh). Plus Sec 234A (Sec 423) simple interest at 1% for every month or part of a month on the tax unpaid, counted from the day after the due date to the date of filing. Refund returns escape the interest but the fee still applies."
+   "em": "Rs 1,000 / Rs 5,000 · Sec 428 / 423 (earlier 234F / 234A)",
+   "sub": "Late filing fee of Rs 5,000, or Rs 1,000 where total income does not exceed Rs 5 lakh, for a return filed after the due date, plus simple interest of 1% for every month or part of a month on the tax unpaid from the day after the due date to the date of filing."
   },
   {
    "key": "sec234d",
@@ -605,7 +605,7 @@
    "catLabel": "Direct Tax",
    "title": "MAT / AMT",
    "em": "minimum tax",
-   "sub": "Companies pay minimum alternate tax on book profit where normal tax is lower, and LLPs and firms pay alternate minimum tax at 18.5%. The rate and the treatment of the tax credit depend on the year selected."
+   "sub": "Companies pay minimum alternate tax on book profit where normal tax is lower. Alternate minimum tax applies to LLPs, firms and other non-company taxpayers only where they claim certain profit-linked deductions. The rate and the treatment of the tax credit depend on the year selected."
   },
   {
    "key": "vda",
@@ -659,7 +659,7 @@
    "catLabel": "Direct Tax",
    "title": "Corporate Tax Regime Decider",
    "em": "normal vs Sec 200 / 201 (earlier 115BAA / 115BAB)",
-   "sub": ""
+   "sub": "Compare the normal tax of a domestic company with the concessional flat-rate regimes, which give up most deductions and incentives in return for a lower rate and no minimum alternate tax."
   },
   {
    "key": "coop115",
@@ -695,7 +695,7 @@
    "catLabel": "Direct Tax",
    "title": "HUF Tax Planner",
    "em": "split family income across two PANs",
-   "sub": ""
+   "sub": "A Hindu Undivided Family is a separate taxpayer with its own PAN and basic exemption. See how income that belongs to the HUF is taxed in its hands rather than in the hands of a member, under the regime and year selected."
   },
   {
    "key": "sec80g",
@@ -713,7 +713,7 @@
    "catLabel": "Direct Tax",
    "title": "Reverse Tax",
    "em": "target take-home → required gross",
-   "sub": "Back-solves the gross salary needed to land a specific in-hand figure after income tax. Useful when negotiating offers, structuring an LOI, or quoting a client a net contractor rate. Uses binary search against the full Sec 115BAC/Sec 115BAB tax engine — accurate to Rs 100."
+   "sub": "Works back from the salary you want in hand after income tax to the gross salary needed, under the new or old regime, with an indicative cost to the employer."
   },
   {
    "key": "stampduty",
@@ -830,7 +830,7 @@
    "catLabel": "Direct Tax",
    "title": "Political Donations · Sec 80GGB / Sec 80GGC",
    "em": "100% deduction, conditions apply",
-   "sub": "Donations to political parties (registered u/s 29A of RP Act) and electoral trusts are 100% deductible u/s Sec 80GGB (companies) or Sec 80GGC (individuals/HUF/firms). Strict rules: no cash, party must be registered, deduction capped at taxable income. Old regime only."
+   "sub": "Contributions to a registered political party or an electoral trust are fully deductible for an Indian company and for most other taxpayers, if not paid in cash. Individuals and HUFs can claim it only under the old regime."
   },
   {
    "key": "sec50c",
@@ -1343,7 +1343,7 @@
    "catLabel": "Compliance",
    "title": "Tax Audit · 44AB",
    "em": "applicability",
-   "sub": ""
+   "sub": "Check whether a tax audit applies on turnover or gross receipts, cash share and presumptive scheme, whether books of account are needed, the fee or penalty for a late audit report and the days left to the due date."
   },
   {
    "key": "presumptive",
@@ -1352,7 +1352,7 @@
    "catLabel": "Compliance",
    "title": "Presumptive Taxation",
    "em": "44AD · 44ADA · 44AE",
-   "sub": "Eligibility, deemed-profit vs normal-computation comparison, and per-vehicle 44AE breakdown."
+   "sub": "Eligibility, deemed profit against actual profit, and the goods carriage income for each vehicle under the presumptive schemes for small businesses, professionals and transporters."
   },
   {
    "key": "depreciation",
@@ -1469,7 +1469,7 @@
    "catLabel": "Compliance",
    "title": "Sec 11 · Trust Application of Income",
    "em": "85% application · 15% retention",
-   "sub": "A Sec 12AB-registered trust must apply at least 85% of its income towards charitable/religious objects during the year. Up to 15% may be retained automatically. Larger accumulation requires Form 10 (specific purpose, 5-year window). Shortfall is taxed at 30% under Sec 115BBI (FA 2022)."
+   "sub": "A registered charitable or religious trust must apply at least 85% of its income to its objects in the year, or accumulate it for a stated purpose for up to five years. Up to 15% may be kept without conditions. See the required application, the shortfall and the tax on it, and the tax on anonymous donations."
   },
   {
    "key": "emi",
@@ -1613,7 +1613,7 @@
    "catLabel": "Money & Loans",
    "title": "SCSS · Senior Citizens Savings",
    "em": "5+3 yrs · Rs 30L cap",
-   "sub": ""
+   "sub": "Interest, maturity value and tax on a Senior Citizens Savings Scheme deposit, with the age conditions, the deposit cap, the old-regime deduction for the deposit and TDS on the interest."
   },
   {
    "key": "nri",
