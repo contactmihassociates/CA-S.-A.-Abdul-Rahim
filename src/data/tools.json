@@ -1,5 +1,5 @@
 {
- "app": "/toolkit/app.6e648b0f3624.js",
+ "app": "/toolkit/app.8fde5fda964b.js",
  "css": "/toolkit/toolkit.78efe9c2bf23.css",
  "categories": [
   {
@@ -811,8 +811,8 @@
    "cat": "indirect",
    "catLabel": "GST",
    "title": "GST Composition Scheme",
-   "em": "eligibility + 1/5/6% decider",
-   "sub": "The Composition Scheme (Sec 10) lets small taxpayers pay GST as a flat % of turnover with quarterly returns (CMP-08) and an annual return (GSTR-4) instead of monthly GSTR-1/3B. No ITC. No interstate sales. Cap: Rs 1.5 Cr for goods/restaurants, Rs 50L for services."
+   "em": "eligibility and tax",
+   "sub": "Check whether a small business can pay GST as a flat percentage of turnover instead of the regular scheme, and compare the tax paid under each, for manufacturers, traders, restaurants and service providers."
   },
   {
    "key": "cii",
@@ -846,9 +846,9 @@
    "label": "ITR-U · Updated Return",
    "cat": "compliance",
    "catLabel": "Compliance",
-   "title": "ITR-U · Updated Return + Sec 234F",
-   "em": "late / belated / revised filing cost",
-   "sub": "From FA 2022, you can file an Updated Return u/s Sec 139(8A) up to 24 months after the relevant AY ends, with an additional 25% or 50% tax. Belated returns u/s Sec 139(4) attract Sec 234F fee (Rs 1K if income ≤Rs 5L, else Rs 5K) + Sec 234A interest. Revised returns u/s Sec 139(5) have no fee but must be before assessment."
+   "title": "Updated Return · ITR-U",
+   "em": "additional tax and total payable",
+   "sub": "Work out the additional tax for an updated return, which can be filed within 48 months to declare income left out, as 25%, 50%, 60% or 70% of the tax and interest payable, depending on when it is filed, with the late filing fee where no return was filed earlier."
   },
   {
    "key": "hp",
@@ -927,9 +927,9 @@
    "label": "Sec 80GGA Research",
    "cat": "tax",
    "catLabel": "Direct Tax",
-   "title": "Sec 80GGA · Research / Rural Donations",
-   "em": "100% deduction (non-business)",
-   "sub": "Available to taxpayers WITHOUT business income — gives 100% deduction (no qualifying limit) for donations to approved scientific research associations, statistical research, rural development, agricultural extension projects. Business income taxpayers claim under Sec 35 directly. Old regime only."
+   "title": "Sec 80GGA · Research and Rural Donations",
+   "em": "100% deduction without business income",
+   "sub": "Check the deduction for a donation to an approved research association, university or institution, or, for years under the earlier law, to a rural development programme or fund, by a person who has no business or professional income."
   },
   {
    "key": "sec80ee",
@@ -1019,7 +1019,7 @@
    "catLabel": "GST",
    "title": "GST Tax Invoice",
    "em": "generator",
-   "sub": "Section 31-compliant invoice with auto-numbering, place-of-supply from GSTIN, per-row discount/cess, and demo QR."
+   "sub": "Prepare a tax invoice with the particulars required by Rule 46, numbered for the financial year of the invoice date, with the place of supply and the CGST and SGST or IGST split taken from the GSTINs."
   },
   {
    "key": "hsn",
@@ -1107,9 +1107,9 @@
    "label": "GST CN/DN Time Limits",
    "cat": "indirect",
    "catLabel": "GST",
-   "title": "GST CN / DN · Sec 34 Time Limits",
-   "em": "CN by 30-Nov next FY · DN open",
-   "sub": "Credit Note (CN) under Sec 34(1)/(2): issuable by supplier when taxable value/tax of an earlier supply needs adjustment downward. Time limit: 30-November of the FY following the original supply year, OR before annual return filing — whichever earlier. Debit Note (DN) under Sec 34(3)/(4): no time limit. ITC reversal by recipient required against CN."
+   "title": "GST Credit and Debit Notes",
+   "em": "time limits under Sec 34",
+   "sub": "Check the last date to declare a credit note that reduces the tax on an earlier supply, and the last date for the buyer to take credit on a debit note, with the annual return cut-off and the credit reversal condition."
   },
   {
    "key": "gta",
@@ -1361,7 +1361,7 @@
    "catLabel": "Compliance",
    "title": "Depreciation",
    "em": "multi-block",
-   "sub": "IT Act Sec 32 WDV for up to 10 asset blocks, including Sec 32(1)(iia) additional 20% for new P&M, alongside Schedule II SLM."
+   "sub": "Income-tax depreciation on the written down value of up to 10 blocks of assets, with half the rate for assets used for less than 180 days, additional depreciation on new plant and machinery, sales, and the straight-line figure under Schedule II of the Companies Act for comparison."
   },
   {
    "key": "udyam",
@@ -1449,9 +1449,9 @@
    "label": "Transfer Pricing 3CEB",
    "cat": "compliance",
    "catLabel": "Compliance",
-   "title": "Transfer Pricing 3CEB",
+   "title": "Transfer Pricing Report · 3CEB",
    "em": "applicability",
-   "sub": "3CEB filing required for international transactions with AEs (any amount) or SDTs > Rs 20 Cr. Due 31 October."
+   "sub": "Check whether the accountant's report on international transactions with associated enterprises, or on specified domestic transactions above Rs 20 crore, is required, its due date and the cost of a late report."
   },
   {
    "key": "trustreg",
@@ -1532,7 +1532,7 @@
    "catLabel": "Money & Loans",
    "title": "SIP / Lumpsum",
    "em": "vs ELSS",
-   "sub": "Future value, LTCG @ 12.5% (post-Budget-2024), and tax saved by routing investment through ELSS (80C, old regime)."
+   "sub": "Future value of a monthly SIP or a lump sum in an equity fund, the tax on long-term gains when the units are sold, and the tax saved each year if the same money goes into an ELSS fund under the old regime."
   },
   {
    "key": "sgb",

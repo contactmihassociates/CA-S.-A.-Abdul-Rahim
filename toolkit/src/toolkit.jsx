@@ -356,7 +356,7 @@
 
     // Same opt-out list as PanelHead's noYear: these compute nothing tax-year
     // dependent, so the report must not claim a statutory basis it doesn't have.
-    const RPT_NO_YEAR = new Set(["emi", "hsn", "validator"]);
+    const RPT_NO_YEAR = new Set(["emi", "hsn", "validator", "invoice"]);
     // buildShareableURL snapshots every tool the user has ever touched, so it grows
     // without bound (26KB is easy to reach) — far past what a QR can encode. The
     // report only needs the tool it documents, plus the selected year.
@@ -1786,22 +1786,25 @@
     // GST_STATE_MAP: first 2 digits of GSTIN → state name (used for place-of-supply auto-derive)
     const GST_STATE_MAP = {"01":"J&K","02":"H.P.","03":"Punjab","04":"Chandigarh","05":"Uttarakhand","06":"Haryana","07":"Delhi","08":"Rajasthan","09":"U.P.","10":"Bihar","11":"Sikkim","12":"Arunachal","13":"Nagaland","14":"Manipur","15":"Mizoram","16":"Tripura","17":"Meghalaya","18":"Assam","19":"W.Bengal","20":"Jharkhand","21":"Odisha","22":"C.G.","23":"M.P.","24":"Gujarat","27":"Maharashtra","29":"Karnataka","30":"Goa","32":"Kerala","33":"Tamil Nadu","34":"Puducherry","36":"Telangana","37":"A.P."};
     const InvoiceTool = () => {
-      const DEF_SELLER = {name:"Sample Traders",gstin:"33ABCDE1234F1Z5",addr:"Chennai, Tamil Nadu - 600001"};
+      const DEF_SELLER = {name:"Sample Infotech",gstin:"33ABCDE1234F1Z5",addr:"Chennai, Tamil Nadu - 600001"};
       const DEF_BUYER  = {name:"Acme Pvt Ltd",gstin:"29AAACA1234A1Z2",addr:"Bengaluru, Karnataka - 560001"};
       const [seller, setSeller] = useToolState("inv.seller", DEF_SELLER);
       const [buyer, setBuyer]   = useToolState("inv.buyer",  DEF_BUYER);
       const [savedSellers, setSavedSellers] = useToolState("inv.sellers", []);
       const [savedBuyers,  setSavedBuyers]  = useToolState("inv.buyers",  []);
       const [items, setItems]   = useToolState("inv.items", [
-        {desc:"Tax audit fees",hsn:"998222",qty:1,rate:50000,gst:18,disc:0,cess:0},
-        {desc:"GST advisory retainer",hsn:"998231",qty:1,rate:25000,gst:18,disc:0,cess:0},
+        {desc:"Software development service",hsn:"998314",qty:1,rate:40000,gst:18,disc:0,cess:0},
+        {desc:"Computer maintenance and repair",hsn:"998713",qty:2,rate:5000,gst:18,disc:0,cess:0},
       ]);
       const [invSeq, setInvSeq] = useToolState("inv.seq", 1);
-      const [invDate, setInvDate] = useToolState("inv.date","2026-04-18");
-      const invNo = `FIN/2026-27/${String(invSeq).padStart(4,"0")}`;
+      const [invDate, setInvDate] = useToolState("inv.date","2026-11-20");
+      // Rule 46(b): consecutive serial number of up to 16 characters, unique for the financial year of the invoice date
+      const invFY = (() => { const m = /^(\d{4})-(\d{2})/.exec(invDate || ""); if (!m) return "2026-27"; const st = +m[2] >= 4 ? +m[1] : +m[1] - 1; return `${st}-${String((st+1)%100).padStart(2,"0")}`; })();
+      const invNo = `FIN/${invFY}/${String(invSeq).padStart(4,"0")}`;
       const qrRef = useRef(null);
       const isInter = seller.gstin.slice(0,2) !== buyer.gstin.slice(0,2);
       const buyerState = GST_STATE_MAP[buyer.gstin.slice(0,2)] || buyer.addr.split(",").slice(-2,-1)[0] || "—";
+      const buyerCode = /^\d{2}/.test(buyer.gstin) ? buyer.gstin.slice(0,2) : "";
       const totals = useMemo(()=>{
         let taxable=0, gst=0, cess=0;
         items.forEach(it=>{
@@ -1821,8 +1824,10 @@
         if (!invDate) errs.push("Invoice date missing");
         if (items.some(it=>!it.hsn.trim())) errs.push("HSN/SAC missing on one or more items");
         if (items.some(it=>!it.desc.trim())) errs.push("Description missing on one or more items");
+        if (invNo.length > 16) errs.push("Invoice number longer than 16 characters");
+        if (!buyer.addr.trim()) errs.push("Recipient address missing");
         return errs;
-      },[seller, buyer, invDate, items]);
+      },[seller, buyer, invDate, items, invNo]);
       const setItem = (i, k, v) => setItems(items.map((x,j)=>j===i?{...x,[k]:v}:x));
       // QR generation via qrcode.js CDN (only new CDN allowed)
       useEffect(()=>{
@@ -1838,7 +1843,8 @@
       const btnS = {padding:"5px 10px",borderRadius:"100px",fontSize:"10px",border:"1px solid var(--line)",background:"transparent",color:"var(--fg-dim)",fontFamily:"var(--mono)",letterSpacing:"0.06em",textTransform:"uppercase",cursor:"pointer"};
       return (
         <div className="panel">
-          <PanelHead title="GST Tax Invoice" em="— generator" sub="Section 31-compliant invoice with auto-numbering, place-of-supply from GSTIN, per-row discount/cess, and demo QR." meta="Sec 31 · Rule 46<br/>E-invoice if T/O > ₹5 Cr"/>
+          <PanelHead noYear title="GST Tax Invoice" em="— generator" sub="Prepare a tax invoice with the particulars required by Rule 46, numbered for the financial year of the invoice date, with the place of supply and the CGST and SGST or IGST split taken from the GSTINs." meta="Sec 31 CGST · Rule 46<br/>E-invoice above ₹5 crore"/>
+          <YearNote>Rule 46 requires, among other things, a serial number of up to 16 characters unique for the financial year, the GSTINs, HSN or SAC codes, taxable value, rate and amount of tax, the place of supply with the State name for an inter-State supply, whether tax is payable on reverse charge, and a signature. A business whose aggregate turnover exceeded ₹5 crore in any year from 2017-18 must report B2B invoices on the e-invoice portal and print the QR code it returns.</YearNote>
           {sec31Errors.length>0 && <div className="verdict warn" style={{marginBottom:"14px"}}><div className="ic">!</div><div><b>Sec 31 check:</b> {sec31Errors.join(" · ")}</div></div>}
           <div className="grid-2">
             <div className="form-group">
@@ -1902,8 +1908,9 @@
                 <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"14px",fontSize:"13px",margin:"10px 0"}}>
                   <div><strong>Bill to:</strong><br/>{buyer.name}<br/>{buyer.addr}<br/><span style={{fontFamily:"monospace"}}>GSTIN: {buyer.gstin}</span></div>
                   <div style={{textAlign:"right"}}>
-                    <strong>Place of supply:</strong> {buyerState}<br/>
-                    <strong>Type:</strong> {isInter?"Inter-state (IGST)":"Intra-state (CGST+SGST)"}
+                    <strong>Place of supply:</strong> {buyerState}{buyerCode ? ` (${buyerCode})` : ""}<br/>
+                    <strong>Type:</strong> {isInter?"Inter-state (IGST)":"Intra-state (CGST+SGST)"}<br/>
+                    <strong>Tax payable on reverse charge:</strong> No
                   </div>
                 </div>
                 <table>
@@ -1921,7 +1928,7 @@
                 </table>
                 <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-end",marginTop:"16px"}}>
                   <div style={{fontSize:"11px",color:"#666"}}>
-                    <div>Demo QR — generate real IRN via NIC portal for T/O &gt; ₹5 Cr</div>
+                    <div>Sample QR only; where e-invoicing applies, print the QR code from the e-invoice portal</div>
                     <div ref={qrRef} style={{marginTop:"6px"}}/>
                   </div>
                   <div style={{textAlign:"right",fontSize:"12px"}}>
@@ -1929,7 +1936,7 @@
                     <div style={{borderTop:"1px solid #999",paddingTop:"4px"}}>{seller.name}</div>
                   </div>
                 </div>
-                <div style={{marginTop:"10px",fontSize:"11px",color:"#666"}}>This is a computer-generated invoice. Subject to {buyerState} jurisdiction. Sec 31 CGST Act 2017.</div>
+                <div style={{marginTop:"10px",fontSize:"11px",color:"#666"}}>This is a computer-generated invoice. Subject to {GST_STATE_MAP[seller.gstin.slice(0,2)] || "the supplier's State"} jurisdiction. Sec 31 CGST Act 2017.</div>
               </div>
             </div>
           </div>
@@ -2551,62 +2558,82 @@
     };
 
     // ==================== DEPRECIATION ====================
-    // IT Act Sec 32 block rates — FA2025
+    // Written down value rates from the table of depreciation rates (Appendix I under Rule 5 of the Income-tax Rules 1962;
+    // the Income-tax Rules 2026 prescribe the rates for Sec 33(3) of the Income-tax Act 2025).
     const IT_BLOCKS = [
       {k:"bldg-resi",  label:"Buildings · Residential",             rate:0.05, slmLife:60, addlDepEligible:false},
       {k:"bldg-other", label:"Buildings · Non-residential",         rate:0.10, slmLife:30, addlDepEligible:false},
       {k:"furniture",  label:"Furniture & fittings",                rate:0.10, slmLife:10, addlDepEligible:false},
       {k:"plant-general",label:"Plant & machinery (general)",       rate:0.15, slmLife:15, addlDepEligible:true},
-      {k:"motor-car",  label:"Motor cars (post 23-Aug-2019)",       rate:0.30, slmLife:8,  addlDepEligible:false},
-      {k:"motor-commercial",label:"Commercial vehicles",            rate:0.30, slmLife:8,  addlDepEligible:true},
+      {k:"motor-car",  label:"Motor cars, not used for hire",       rate:0.15, slmLife:8,  addlDepEligible:false},
+      {k:"motor-commercial",label:"Buses, lorries, taxis used for hire",rate:0.30, slmLife:8, addlDepEligible:false},
       {k:"computer",   label:"Computers & software",                rate:0.40, slmLife:3,  addlDepEligible:false},
       {k:"books",      label:"Books (annual publications)",         rate:0.40, slmLife:5,  addlDepEligible:false},
       {k:"renewable",  label:"Renewable energy devices",            rate:0.40, slmLife:15, addlDepEligible:true},
-      {k:"intangibles",label:"Intangibles (know-how, patents)",     rate:0.25, slmLife:10, addlDepEligible:false},
+      {k:"intangibles",label:"Intangibles (know-how, patents; not goodwill)", rate:0.25, slmLife:10, addlDepEligible:false},
       {k:"ships",      label:"Ships",                               rate:0.20, slmLife:25, addlDepEligible:false},
       {k:"aircraft",   label:"Aeroplanes / aeroengines",            rate:0.40, slmLife:20, addlDepEligible:false},
     ];
     const DepreciationTool = () => {
+      const { y } = useYear();
+      const isTY = y.kind === "TY";
       // Multi-block table: up to 10 blocks
       const [blocks, setBlocks] = useToolState("dep.blocks",[
-        {blockKey:"plant-general",openWdv:500000,addCost:1000000,purchaseDate:"2025-12-15",addlDep:false},
+        {blockKey:"plant-general",openWdv:500000,addCost:1000000,sale:0,purchaseDate:"2026-12-15",addlDep:true},
       ]);
       const setBlockField = (i,k,v) => setBlocks(blocks.map((x,j)=>j===i?{...x,[k]:v}:x));
-      const addBlock = () => setBlocks([...blocks.slice(0,9),{blockKey:"plant-general",openWdv:0,addCost:0,purchaseDate:"2026-01-01",addlDep:false}]);
-      const fyStart = fyStartDate();
-      const fyEnd   = fyEndDate();
-      const cutoff180 = fyHalfCutoff(); // 180-day asset-use cutoff for current FY
+      const s = parseInt(String(y.fy).slice(0,4),10);
+      const fyFrom = `${s}-04-01`, fyTo = `${s+1}-03-31`;
+      const addBlock = () => setBlocks([...blocks.slice(0,9),{blockKey:"plant-general",openWdv:0,addCost:0,sale:0,purchaseDate:`${s}-10-01`,addlDep:false}]);
+      const S = isTY
+        ? { dep:"Sec 33(3)", half:"Sec 33(4)", addl:"Sec 33(8) and 33(9)", nr:"Sec 202(2)(a)(vi)" }
+        : { dep:"Sec 32(1)(ii)", half:"second proviso to Sec 32(1)", addl:"Sec 32(1)(iia)", nr:"Sec 115BAC(2)" };
 
       const computed = useMemo(()=>blocks.map(b=>{
         const def = IT_BLOCKS.find(x=>x.k===b.blockKey)||IT_BLOCKS[3];
-        const purchased = new Date(b.purchaseDate);
-        const halfRule = purchased>=fyStart && purchased>cutoff180 && purchased<=fyEnd;
+        const iso = /^\d{4}-\d{2}-\d{2}$/.test(b.purchaseDate||"") ? b.purchaseDate : "";
+        const add = Math.max(0, Number(b.addCost)||0), open = Math.max(0, Number(b.openWdv)||0), sale = Math.max(0, Number(b.sale)||0);
+        const inYear = !!iso && iso >= fyFrom && iso <= fyTo;
+        // Days of use in the year, counting the date put to use and 31 March
+        const days = inYear ? Math.round((Date.UTC(s+1,2,31) - Date.UTC(+iso.slice(0,4), +iso.slice(5,7)-1, +iso.slice(8,10))) / 86400000) + 1 : 365;
+        const halfRule = add > 0 && inYear && days < 180;
         const depRate = def.rate;
-        const onOpening = b.openWdv * depRate;
-        const baseAddl   = halfRule ? b.addCost*depRate*0.5 : b.addCost*depRate;
-        // Sec 32(1)(iia) additional 20% on new P&M for manufacturing — FA2025 Sec 32(1)(iia)
-        // 10% if used < 180 days
-        const addlDep32iia = (b.addlDep && def.addlDepEligible)
-          ? b.addCost * (halfRule ? 0.10 : 0.20)
-          : 0;
-        const totalDep = onOpening + baseAddl + addlDep32iia;
-        const closingWdv = Math.max(0, b.openWdv + b.addCost - totalDep);
-        const slmAnnual  = b.addCost / (def.slmLife||10);
-        return {def, halfRule, onOpening, baseAddl, addlDep32iia, totalDep, closingWdv, slmAnnual, slmLife:def.slmLife};
-      }),[blocks]);
+        // Sale proceeds reduce the full-rate pool first, then the addition used for less than 180 days
+        let fullPool = open + (halfRule ? 0 : add), halfPool = halfRule ? add : 0;
+        const fromFull = Math.min(sale, fullPool); fullPool -= fromFull;
+        const fromHalf = Math.min(sale - fromFull, halfPool); halfPool -= fromHalf;
+        const gain = Math.max(0, sale - fromFull - fromHalf);
+        const normalDep = Math.round(fullPool * depRate + halfPool * depRate * 0.5);
+        // Additional depreciation on the actual cost of new plant and machinery: 20%, or 10% if used for less than 180 days,
+        // with the other 10% in the next year
+        const addlOn = !!(b.addlDep && def.addlDepEligible && add > 0 && inYear);
+        const addlDep = addlOn ? Math.round(add * (halfRule ? 0.10 : 0.20)) : 0;
+        const addlNext = addlOn && halfRule ? Math.round(add * 0.10) : 0;
+        const totalDep = Math.min(fullPool + halfPool, normalDep + addlDep);
+        const closingWdv = Math.max(0, fullPool + halfPool - totalDep);
+        const slmAnnual  = add / (def.slmLife||10);
+        return {def, inYear, days, halfRule, normalDep, addlDep, addlNext, totalDep, closingWdv, slmAnnual, gain, hasDate: !!iso};
+      }),[blocks, fyFrom, fyTo, s]);
 
       const grandTotal = computed.reduce((a,c)=>a+c.totalDep,0);
       const grandClosing = computed.reduce((a,c)=>a+c.closingWdv,0);
+      const grandNext = computed.reduce((a,c)=>a+c.addlNext,0);
+      const outside = blocks.map((b,i)=>({b,c:computed[i],i})).filter(x=>x.c && Number(x.b.addCost)>0 && !x.c.inYear);
+      const gains = computed.filter(c=>c.gain>0);
+      const cell = {width:"90px",padding:"4px 6px",fontSize:"12px",borderRadius:"6px",background:"oklch(0.18 0.02 250 / 0.7)",border:"1px solid var(--line-soft)",color:"var(--fg)",textAlign:"right",fontFamily:"var(--mono)"};
 
       return (
         <div className="panel">
-          <PanelHead title="Depreciation" em="— multi-block" sub="IT Act Sec 32 WDV for up to 10 asset blocks, including Sec 32(1)(iia) additional 20% for new P&amp;M, alongside Schedule II SLM." meta="IT Act · Sec 32<br/>Cos Act · Schedule II<br/>FA2025"/>
+          <PanelHead title="Depreciation" em="— multi-block" sub="Income-tax depreciation on the written down value of up to 10 blocks of assets, with half the rate for assets used for less than 180 days, additional depreciation on new plant and machinery, sales, and the straight-line figure under Schedule II of the Companies Act for comparison." meta={isTY ? "Sec 33 (earlier 32)<br/>Cos Act Schedule II" : "Sec 32 · Rule 5<br/>Cos Act Schedule II"}/>
+          <YearNote>{isTY
+            ? `For ${y.label} (1 Apr ${s} to 31 Mar ${s+1}): depreciation under Sec 33(3) of the Income-tax Act 2025 (earlier Sec 32) at the rates in the Income-tax Rules 2026, half the rate under Sec 33(4) for an asset acquired in the year and used for less than 180 days, and additional depreciation under Sec 33(8) and 33(9).`
+            : `For ${y.label} (1 Apr ${s} to 31 Mar ${s+1}): depreciation under Sec 32(1)(ii) of the Income-tax Act 1961 at the Appendix I rates, half the rate for an asset used for less than 180 days, and additional depreciation under Sec 32(1)(iia).`}</YearNote>
           <div style={{overflowX:"auto"}}>
-            <table className="tbl" style={{marginTop:"0",minWidth:"900px"}}>
+            <table className="tbl" style={{marginTop:"0",minWidth:"980px"}}>
               <thead><tr>
-                <th>Block</th><th className="r">Opening WDV</th><th className="r">Addition</th><th>Date</th>
-                <th title="Sec 32(1)(iia) additional depreciation for manufacturing P&M">Addl 32(iia)</th>
-                <th className="r">Dep (IT)</th><th className="r">Addl 20%</th><th className="r">Total Dep</th>
+                <th>Block</th><th className="r">Opening WDV</th><th className="r">Addition</th><th>Date put to use</th><th className="r">Sale</th>
+                <th title="Additional depreciation on new plant and machinery used in manufacture or power">Additional</th>
+                <th className="r">Normal dep</th><th className="r">Additional dep</th><th className="r">Total dep</th>
                 <th className="r">Closing WDV</th><th className="r">SLM/yr</th><th></th>
               </tr></thead>
               <tbody>
@@ -2617,12 +2644,13 @@
                     <td><select value={b.blockKey} onChange={e=>setBlockField(i,"blockKey",e.target.value)} style={{fontSize:"11px",padding:"4px",background:"oklch(0.18 0.02 250)",border:"1px solid var(--line-soft)",color:"var(--fg)",borderRadius:"6px",minWidth:"150px"}}>
                       {IT_BLOCKS.map(bl=><option key={bl.k} value={bl.k}>{bl.label} ({(bl.rate*100).toFixed(0)}%)</option>)}
                     </select></td>
-                    <td className="r"><input type="number" value={b.openWdv} onChange={e=>setBlockField(i,"openWdv",parseFloat(e.target.value)||0)} style={{width:"90px",padding:"4px 6px",fontSize:"12px",borderRadius:"6px",background:"oklch(0.18 0.02 250 / 0.7)",border:"1px solid var(--line-soft)",color:"var(--fg)",textAlign:"right",fontFamily:"var(--mono)"}}/></td>
-                    <td className="r"><input type="number" value={b.addCost} onChange={e=>setBlockField(i,"addCost",parseFloat(e.target.value)||0)} style={{width:"90px",padding:"4px 6px",fontSize:"12px",borderRadius:"6px",background:"oklch(0.18 0.02 250 / 0.7)",border:"1px solid var(--line-soft)",color:"var(--fg)",textAlign:"right",fontFamily:"var(--mono)"}}/></td>
-                    <td><input type="date" value={b.purchaseDate} onChange={e=>setBlockField(i,"purchaseDate",e.target.value)} style={{fontSize:"11px",padding:"4px",background:"oklch(0.18 0.02 250)",border:"1px solid var(--line-soft)",color:"var(--fg)",borderRadius:"6px"}}/></td>
-                    <td style={{textAlign:"center"}}>{c.def.addlDepEligible?<input type="checkbox" checked={b.addlDep||false} onChange={e=>setBlockField(i,"addlDep",e.target.checked)} title="Sec 32(1)(iia) — manufacturing P&M only"/>:<span style={{color:"var(--fg-soft)",fontSize:"10px"}}>N/A</span>}</td>
-                    <td className="r" style={{fontFamily:"var(--mono)",fontSize:"12px"}}>₹{fmt(c.onOpening+c.baseAddl)}</td>
-                    <td className="r" style={{fontFamily:"var(--mono)",fontSize:"12px",color:"var(--accent-2)"}}>{c.addlDep32iia>0?`₹${fmt(c.addlDep32iia)}`:""}</td>
+                    <td className="r"><input type="number" value={b.openWdv} onChange={e=>setBlockField(i,"openWdv",parseFloat(e.target.value)||0)} style={cell}/></td>
+                    <td className="r"><input type="number" value={b.addCost} onChange={e=>setBlockField(i,"addCost",parseFloat(e.target.value)||0)} style={cell}/></td>
+                    <td><input type="date" value={b.purchaseDate} onChange={e=>setBlockField(i,"purchaseDate",e.target.value)} style={{fontSize:"11px",padding:"4px",background:"oklch(0.18 0.02 250)",border:"1px solid var(--line-soft)",color:"var(--fg)",borderRadius:"6px"}}/>{c.halfRule && <div style={{fontSize:"10px",color:"var(--warn)"}}>{c.days} days: half rate</div>}</td>
+                    <td className="r"><input type="number" value={b.sale||0} onChange={e=>setBlockField(i,"sale",parseFloat(e.target.value)||0)} style={cell}/></td>
+                    <td style={{textAlign:"center"}}>{c.def.addlDepEligible?<input type="checkbox" checked={b.addlDep||false} onChange={e=>setBlockField(i,"addlDep",e.target.checked)} title="New plant and machinery used in manufacture or power"/>:<span style={{color:"var(--fg-soft)",fontSize:"10px"}}>N/A</span>}</td>
+                    <td className="r" style={{fontFamily:"var(--mono)",fontSize:"12px"}}>₹{fmt(c.normalDep)}</td>
+                    <td className="r" style={{fontFamily:"var(--mono)",fontSize:"12px",color:"var(--accent-2)"}}>{c.addlDep>0?`₹${fmt(c.addlDep)}`:""}</td>
                     <td className="r" style={{fontFamily:"var(--mono)",fontSize:"12px",color:"var(--accent)",fontWeight:600}}>₹{fmt(c.totalDep)}</td>
                     <td className="r" style={{fontFamily:"var(--mono)",fontSize:"12px"}}>₹{fmt(c.closingWdv)}</td>
                     <td className="r" style={{fontFamily:"var(--mono)",fontSize:"12px",color:"var(--fg-dim)"}}>₹{fmt(c.slmAnnual)}</td>
@@ -2630,7 +2658,7 @@
                   </tr>);
                 })}
                 <tr style={{background:"oklch(0.25 0.04 250 / 0.3)"}}>
-                  <td colSpan={7} style={{fontFamily:"var(--serif)",fontSize:"15px",paddingTop:"10px"}}><b>Grand total</b></td>
+                  <td colSpan={8} style={{fontFamily:"var(--serif)",fontSize:"15px",paddingTop:"10px"}}><b>Grand total</b></td>
                   <td className="r" style={{fontFamily:"var(--serif)",fontSize:"16px",color:"var(--accent)",fontWeight:700}}>₹{fmt(grandTotal)}</td>
                   <td className="r" style={{fontFamily:"var(--mono)",fontSize:"13px"}}>₹{fmt(grandClosing)}</td>
                   <td colSpan={2}/>
@@ -2638,9 +2666,11 @@
               </tbody>
             </table>
           </div>
+          {outside.length > 0 && <div className="verdict warn" style={{marginTop:"10px"}}><div className="ic">!</div><div>The date for {outside.map(x=>`block ${x.i+1}`).join(", ")} is not within {y.label} (1 Apr {s} to 31 Mar {s+1}). The addition is taken at the full rate with no additional depreciation; check the date or the year selected.</div></div>}
+          {gains.length > 0 && <div className="verdict warn" style={{marginTop:"10px"}}><div className="ic">!</div><div>Sale proceeds exceed the opening value and additions of a block by ₹{fmt(gains.reduce((a,c)=>a+c.gain,0))}. That excess is a short-term capital gain (earlier Sec 50), and no depreciation is allowed on that block.</div></div>}
           <div style={{display:"flex",gap:"10px",marginTop:"14px",flexWrap:"wrap",alignItems:"center"}}>
             <button className="btn btn-ghost" onClick={addBlock} style={{fontSize:"12px"}}>+ Add block</button>
-            <div className="verdict" style={{flex:1,margin:0}}><div className="ic">◆</div><div><b>Sec 32(1)(iia) — FA2025:</b> Additional 20% on new P&M acquired for manufacturing/power. Reduced to 10% if used &lt; 180 days. Cannot create/enhance loss. Check the "Addl 32(iia)" box per block. SLM life from Schedule II, Companies Act 2013.</div></div>
+            <div className="verdict" style={{flex:1,margin:0}}><div className="ic">◆</div><div><b>Additional depreciation ({S.addl}):</b> 20% of the cost of new plant and machinery acquired and installed by a business of manufacture or production, or of generation, transmission or distribution of power. It is 10% if the asset is used for less than 180 days in the year, and the other 10% is allowed in the next year{grandNext > 0 ? ` (₹${fmt(grandNext)} here)` : ""}. Ships, aircraft, road transport vehicles, office appliances, used machinery and assets in an office or residence do not qualify. It is not allowed under the new regime ({S.nr}). The straight-line figure uses the useful life in Schedule II of the Companies Act 2013.</div></div>
           </div>
           <YearStamp mt="10px"/>
         </div>
@@ -3567,13 +3597,18 @@
     };
 
     // ==================== 4. SIP / LUMPSUM vs ELSS COMPARATOR ====================
+    // Long-term gains on equity fund units: 12.5% above ₹1.25 lakh a year (Sec 198 of the Income-tax Act 2025, earlier
+    // Sec 112A), plus 4% cess; surcharge is ignored. ELSS: deduction within ₹1.5 lakh a year under Sec 123 with Schedule XV
+    // (earlier Sec 80C), old regime only.
     const SIPELSSTool = () => {
+      const { y } = useYear();
+      const isTY = y.kind === "TY";
       const [mode, setMode] = useToolState("sip.m","sip");
       const [amount, setAmount] = useToolState("sip.a",10000);
       const [years, setYears] = useToolState("sip.y",10);
       const [returnPct, setReturnPct] = useToolState("sip.r",12);
       const [taxSlab, setTaxSlab] = useToolState("sip.t",30);
-      const isELSS = useToolState("sip.elss",true)[0];
+      const S = isTY ? { cg:"Sec 198, earlier 112A", ded:"Sec 123, earlier 80C", nr:"Sec 202" } : { cg:"Sec 112A", ded:"Sec 80C", nr:"Sec 115BAC" };
       const r = useMemo(()=>{
         const n = years*12;
         const i = returnPct/100/12;
@@ -3583,18 +3618,23 @@
           ? (i>0 ? amount * ((Math.pow(1+i, n)-1)/i) * (1+i) : amount*n)
           : amount * Math.pow(1+returnPct/100, years);
         const gain = fv - invested;
-        // LTCG on equity MF: 12.5% over ₹1.25L exempt — Sec 112A (post Budget 2024)
+        // Whole gain taken as long-term and realised in one year: ₹1.25 lakh exempt, 12.5% on the rest, plus 4% cess
         const ltcgExempt = 125000;
         const taxableGain = Math.max(0, gain - ltcgExempt);
-        const ltcg = taxableGain * 0.125;
+        const ltcg = Math.round(taxableGain * 0.125 * 1.04);
         const postTax = fv - ltcg;
-        // Tax saved via 80C on ELSS (only old regime, only up to ₹1.5L cap aggregate)
-        const elssSaving = Math.min(invested, 150000) * (taxSlab/100);
-        return {invested,fv,gain,ltcg,postTax,elssSaving};
+        // ELSS deduction: up to ₹1.5 lakh a year, for each year of investment
+        const yearlyInvest = isSIP ? amount*12 : amount;
+        const annualSaving = Math.round(Math.min(yearlyInvest, 150000) * (taxSlab/100));
+        const totalSaving = isSIP ? annualSaving*years : annualSaving;
+        return {invested,fv,gain,ltcg,postTax,annualSaving,totalSaving,yearlyInvest};
       },[mode,amount,years,returnPct,taxSlab]);
       return (
         <div className="panel">
-          <PanelHead title="SIP / Lumpsum" em="vs ELSS" sub="Future value, LTCG @ 12.5% (post-Budget-2024), and tax saved by routing investment through ELSS (80C, old regime)." meta={`Sec 112A · Sec 80C<br/>FY ${currentFY()}`}/>
+          <PanelHead title="SIP / Lumpsum" em="vs ELSS" sub="Future value of a monthly SIP or a lump sum in an equity fund, the tax on long-term gains when the units are sold, and the tax saved each year if the same money goes into an ELSS fund under the old regime." meta={isTY ? "Sec 198 · Sec 123<br/>earlier 112A · 80C" : "Sec 112A · Sec 80C<br/>Income-tax Act 1961"}/>
+          <YearNote>{isTY
+            ? `For ${y.label}: long-term gains on equity fund units are taxed at 12.5% above ₹1.25 lakh a year under Sec 198 of the Income-tax Act 2025 (earlier 112A). ELSS units count towards the ₹1.5 lakh deduction under Sec 123 read with Schedule XV (earlier 80C), which is not allowed under the new regime of Sec 202.`
+            : `For ${y.label}: long-term gains on equity fund units are taxed at 12.5% above ₹1.25 lakh a year under Sec 112A, and ELSS units count towards the ₹1.5 lakh deduction under Sec 80C, which is not allowed under the new regime of Sec 115BAC.`}</YearNote>
           <div className="grid-2">
             <div className="form-group">
               <div className="field"><label>Mode</label><div className="seg-control">
@@ -3604,20 +3644,22 @@
               <NumInput label={mode==="sip"?"Monthly SIP amount":"Lumpsum invested"} value={amount} setValue={setAmount}/>
               <div className="field"><label>Investment horizon · {years} years</label><div className="range-row"><input type="range" min="1" max="30" value={years} onChange={e=>setYears(parseInt(e.target.value))}/><span className="range-val">{years} yr</span></div></div>
               <div className="field"><label>Expected return · {returnPct}% p.a.</label><div className="range-row"><input type="range" min="4" max="20" step="0.5" value={returnPct} onChange={e=>setReturnPct(parseFloat(e.target.value))}/><span className="range-val">{returnPct.toFixed(1)}%</span></div></div>
-              <div className="field"><label>Your tax slab (for ELSS 80C saving) · {taxSlab}%</label><div className="range-row"><input type="range" min="0" max="42.74" step="0.01" value={taxSlab} onChange={e=>setTaxSlab(parseFloat(e.target.value))}/><span className="range-val">{taxSlab.toFixed(2)}%</span></div></div>
+              <div className="field"><label>Your tax rate under the old regime (for the ELSS saving) · {taxSlab}%</label><div className="range-row"><input type="range" min="0" max="42.74" step="0.01" value={taxSlab} onChange={e=>setTaxSlab(parseFloat(e.target.value))}/><span className="range-val">{taxSlab.toFixed(2)}%</span></div></div>
             </div>
             <div>
               <div className="result">
-                <div className="label">Future value (pre-tax)</div>
+                <div className="label">Future value (before tax)</div>
                 <div className="big"><span className="cur">₹</span>{fmt(r.fv)}</div>
                 <div className="sub">{`Invested ₹${fmt(r.invested)} · Gain ₹${fmt(r.gain)}`}</div>
                 <div className="breakdown">
-                  <div className="bd-row"><span className="k">LTCG above ₹1.25L exempt @ 12.5%</span><span className="v">₹{fmt(r.ltcg)}</span></div>
-                  <div className="bd-row total"><span className="k">Post-tax value</span><span className="v">₹{fmt(r.postTax)}</span></div>
-                  <div className="bd-row"><span className="k">If routed via ELSS · 80C tax saving</span><span className="v">₹{fmt(r.elssSaving)}</span></div>
+                  <div className="bd-row"><span className="k">Tax on long-term gain ({S.cg}): 12.5% above ₹1.25 lakh, with 4% cess</span><span className="v">₹{fmt(r.ltcg)}</span></div>
+                  <div className="bd-row total"><span className="k">Value after tax</span><span className="v">₹{fmt(r.postTax)}</span></div>
+                  <div className="bd-row"><span className="k">ELSS tax saving each year ({S.ded}), on ₹{fmt(Math.min(r.yearlyInvest,150000))}</span><span className="v">₹{fmt(r.annualSaving)}</span></div>
+                  {mode==="sip" && <div className="bd-row"><span className="k">ELSS tax saving over {years} years</span><span className="v">₹{fmt(r.totalSaving)}</span></div>}
                 </div>
               </div>
-              <div className="verdict"><div className="ic">i</div><div>ELSS has a 3-year lock-in but qualifies for ₹1.5L 80C deduction in the <b>old regime</b>. Effective return is higher when you factor the tax saving.</div></div>
+              <div className="verdict"><div className="ic">i</div><div>The tax figure assumes the whole gain is long-term and the units are sold in one year; spreading sales across years uses the ₹1.25 lakh exemption each year. Each ELSS instalment is locked in for three years. The ₹1.5 lakh limit is shared with provident fund, life insurance and other items, and the saving is available only under the old regime ({S.nr} bars it under the new regime). Returns are assumed, not assured.</div></div>
+              <YearStamp mt="10px"/>
             </div>
           </div>
         </div>
@@ -4574,44 +4616,66 @@
       );
     };
 
-    // ==================== 8. TRANSFER PRICING 3CEB APPLICABILITY ====================
+    // ==================== 8. TRANSFER PRICING REPORT (FORM 48, EARLIER FORM 3CEB) ====================
+    // Tax year 2026-27 onward: report from an accountant under Sec 172 of the Income-tax Act 2025 in Form 48 of the
+    // Income-tax Rules 2026 (earlier Sec 92E, Form 3CEB), due one month before the Sec 263(1) return due date of 30 November.
+    // Specified domestic transactions count only where their aggregate exceeds ₹20 crore (Sec 164, earlier Sec 92BA).
+    // Late report: fee under Sec 428(d), ₹50,000 for a delay up to one month and ₹1,00,000 after that (earlier Sec 271BA penalty
+    // of ₹1,00,000). Documentation failures: 2% of the transaction value under Sec 442(1) and Sec 457 (earlier 271AA and 271G).
     const TPTool = () => {
       const { y } = useYear();
+      const isTY = y.kind === "TY";
       const [intlTxns, setIntlTxns] = useToolState("tp.intl", true);
       const [intlTxnValue, setIntlTxnValue] = useToolState("tp.iv", 50000000);
       const [sdtTxns, setSdtTxns] = useToolState("tp.sdt", false);
       const [sdtTxnValue, setSdtTxnValue] = useToolState("tp.sv", 0);
+      const [daysLate, setDaysLate] = useToolState("tp.late", 0);
+      const S = isTY
+        ? { rep:"Sec 172", form:"Form 48 (earlier Form 3CEB)", ae:"Sec 162", it:"Sec 163", sdt:"Sec 164", late:"Sec 428(d) fee", doc:"Sec 442(1)", info:"Sec 457", due:"31 Oct 2027", ret:"30 Nov 2027" }
+        : { rep:"Sec 92E", form:"Form 3CEB", ae:"Sec 92A", it:"Sec 92B", sdt:"Sec 92BA", late:"Sec 271BA penalty", doc:"Sec 271AA", info:"Sec 271G", due:"31 Oct 2026", ret:"30 Nov 2026" };
       const r = useMemo(() => {
-        const sdtThreshold = 200000000; // ₹20 Cr for SDT
-        const requires3CEB = intlTxns || (sdtTxns && sdtTxnValue > sdtThreshold);
+        const sdtThreshold = 200000000;
+        const sdtCounts = sdtTxns && sdtTxnValue > sdtThreshold;
+        const required = intlTxns || sdtCounts;
         const reasons = [];
-        if (intlTxns) reasons.push(`International transactions with AE (₹${fmt(intlTxnValue)})`);
-        if (sdtTxns && sdtTxnValue > sdtThreshold) reasons.push(`Specified Domestic Transactions > ₹20 Cr (₹${fmt(sdtTxnValue)})`);
-        if (sdtTxns && sdtTxnValue <= sdtThreshold) reasons.push(`SDT below ₹20 Cr threshold — no 3CEB required`);
-        return { requires3CEB, reasons, sdtThreshold };
-      }, [intlTxns, intlTxnValue, sdtTxns, sdtTxnValue]);
+        if (intlTxns) reasons.push(`International transactions with associated enterprises: ₹${fmt(intlTxnValue)}`);
+        if (sdtCounts) reasons.push(`Specified domestic transactions above ₹20 crore: ₹${fmt(sdtTxnValue)}`);
+        if (sdtTxns && !sdtCounts) reasons.push("Specified domestic transactions within ₹20 crore: not counted");
+        const late = Math.max(0, Number(daysLate) || 0);
+        const lateCost = !required || late === 0 ? 0 : isTY ? (late <= 30 ? 50000 : 100000) : 100000;
+        const covered = (intlTxns ? Number(intlTxnValue) || 0 : 0) + (sdtCounts ? Number(sdtTxnValue) || 0 : 0);
+        const docExposure = Math.round(covered * 0.02);
+        return { required, reasons, late, lateCost, docExposure, covered };
+      }, [intlTxns, intlTxnValue, sdtTxns, sdtTxnValue, daysLate, isTY]);
       return (
         <div className="panel">
-          <PanelHead title="Transfer Pricing 3CEB" em="— applicability" sub="3CEB filing required for international transactions with AEs (any amount) or SDTs > ₹20 Cr. Due 31 October." meta="Sec 92E · Form 3CEB"/>
+          <PanelHead title="Transfer Pricing Report · 3CEB" em="— applicability" sub="Check whether the accountant's report on international transactions with associated enterprises, or on specified domestic transactions above ₹20 crore, is required, its due date and the cost of a late report." meta={isTY ? "Sec 172 · Form 48<br/>earlier 92E · Form 3CEB" : "Sec 92E · Form 3CEB<br/>Income-tax Act 1961"}/>
+          <YearNote>{isTY
+            ? `For ${y.label}: report under Sec 172 of the Income-tax Act 2025 (earlier Sec 92E) in Form 48 of the Income-tax Rules 2026 (earlier Form 3CEB), due one month before the return due date of ${S.ret}, so by ${S.due}. A late report attracts a fee under Sec 428(d) of ₹50,000 for a delay up to one month and ₹1,00,000 after that.`
+            : `For ${y.label}: report under Sec 92E of the Income-tax Act 1961 in Form 3CEB, due one month before the return due date of ${S.ret}, so by ${S.due}, unless the CBDT extends it. Failure to furnish the report can attract a penalty of ₹1,00,000 under Sec 271BA.`}</YearNote>
           <div className="grid-2">
             <div className="form-group">
-              <label style={{display:"flex",alignItems:"center",gap:"10px",fontSize:"14px"}}><input type="checkbox" checked={intlTxns} onChange={e=>setIntlTxns(e.target.checked)}/>International transactions with Associated Enterprises (AE)</label>
-              {intlTxns && <NumInput label="Aggregate international transaction value" value={intlTxnValue} setValue={setIntlTxnValue}/>}
-              <label style={{display:"flex",alignItems:"center",gap:"10px",fontSize:"14px",marginTop:"10px"}}><input type="checkbox" checked={sdtTxns} onChange={e=>setSdtTxns(e.target.checked)}/>Specified Domestic Transactions (with related parties)</label>
-              {sdtTxns && <NumInput label="Aggregate SDT value" value={sdtTxnValue} setValue={setSdtTxnValue}/>}
-              <div className="verdict warn"><div className="ic">!</div><div><b>Penalty for non-filing:</b> 2% of transaction value u/s 271BA. Plus ₹1L u/s 271AA for failure to maintain documentation.</div></div>
+              <label style={{display:"flex",alignItems:"center",gap:"10px",fontSize:"14px"}}><input type="checkbox" checked={intlTxns} onChange={e=>setIntlTxns(e.target.checked)}/>International transactions with associated enterprises ({S.ae}, {S.it})</label>
+              {intlTxns && <NumInput label="Aggregate value of international transactions" value={intlTxnValue} setValue={setIntlTxnValue}/>}
+              <label style={{display:"flex",alignItems:"center",gap:"10px",fontSize:"14px",marginTop:"10px"}}><input type="checkbox" checked={sdtTxns} onChange={e=>setSdtTxns(e.target.checked)}/>Specified domestic transactions ({S.sdt})</label>
+              {sdtTxns && <NumInput label="Aggregate value of specified domestic transactions" value={sdtTxnValue} setValue={setSdtTxnValue}/>}
+              <NumInput label="Days of delay in furnishing the report (0 if on time)" value={daysLate} setValue={setDaysLate} suffix="" max={3650} hint={isTY ? "Sec 428(d): ₹50,000 up to one month (taken here as 30 days), ₹1,00,000 after that" : "Sec 271BA: penalty of ₹1,00,000 for failure to furnish the report"}/>
             </div>
             <div>
               <div className="result">
-                <div className="label">Form 3CEB</div>
-                <div className="big" style={{fontSize:"38px",color:r.requires3CEB?"var(--gold)":"var(--ok)"}}>{r.requires3CEB?"Required":"Not required"}</div>
-                <div className="sub">{r.requires3CEB?"File by 31 October":`No filing needed for FY ${y.fy}`}</div>
+                <div className="label">Accountant's report · {S.form}</div>
+                <div className="big" style={{fontSize:"38px",color:r.required?"var(--gold)":"var(--ok)"}}>{r.required?"Required":"Not required"}</div>
+                <div className="sub">{r.required ? `Furnish by ${S.due} under ${S.rep}` : `No report needed for ${y.label} on these facts`}</div>
                 <div className="breakdown">
                   {r.reasons.map((reason,i)=>(<div key={i} className="bd-row"><span className="k">{reason}</span><span className="v">{i+1}</span></div>))}
-                  <div className="bd-row total"><span className="k">Due date</span><span className="v">{r.requires3CEB?"31 Oct 2026":"—"}</span></div>
+                  <div className="bd-row"><span className="k">Due date of the report</span><span className="v">{r.required ? S.due : "—"}</span></div>
+                  {r.required && r.late > 0 && <div className="bd-row" style={{color:"var(--danger)"}}><span className="k">{isTY ? `${S.late} for ${r.late} days of delay` : `${S.late} that may be levied`}</span><span className="v">₹{fmt(r.lateCost)}</span></div>}
+                  <div className="bd-row total"><span className="k">Return due date</span><span className="v">{r.required ? S.ret : "—"}</span></div>
                 </div>
               </div>
-              <div className="verdict"><div className="ic">i</div><div><b>Documentation thresholds (Rule 10D):</b> Maintain TP documentation if intl transactions &gt; ₹1 Cr or SDT &gt; ₹20 Cr. Local file, master file, and CbC report may apply for large MNEs.</div></div>
+              <div className="verdict warn"><div className="ic">!</div><div><b>Records:</b> failing to keep the prescribed information and documents, or to report a transaction, can attract 2% of the value of each transaction under {S.doc}; on the values entered that is up to ₹{fmt(r.docExposure)}. Not furnishing them when asked can attract another 2% under {S.info}.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Documentation:</b> under the earlier Rule 10D, detailed documentation was not needed where international transactions in the year did not exceed ₹1 crore, but the report is needed for any amount. Master file and country-by-country reports apply to large multinational groups.</div></div>
+              <YearStamp mt="10px"/>
             </div>
           </div>
         </div>
@@ -4949,74 +5013,111 @@
     };
 
     // ==================== MULTI-SCENARIO COMPARATOR ====================
-    // Sec 80GGA — 100% deduction for donations to scientific research / rural dev.
+    // Donations for scientific research or rural development by a person without business income. Tax year 2026-27 onward:
+    // Sec 135 of the Income-tax Act 2025, limited to research associations, universities, colleges and institutions approved
+    // under Sec 45(3)(a)(i) (scientific research) or 45(3)(a)(ii) (social science or statistical research). Earlier Sec 80GGA
+    // also covered rural development programmes and funds under Sec 35CCA. Cash above ₹2,000 is not allowed in either. Not
+    // allowed under the new regime (Sec 202(2)(a)(xii), earlier Sec 115BAC(2)).
     const Sec80GGATool = () => {
+      const { y } = useYear();
+      const isTY = y.kind === "TY";
       const [hasBusinessIncome, setHasBusinessIncome] = useToolState("80gga.biz", false);
       const [doneeCategory, setDoneeCategory] = useToolState("80gga.cat", "scientific");
       const [amount, setAmount] = useToolState("80gga.amount", 100000);
       const [mode, setMode] = useToolState("80gga.mode", "digital");
+      const [regime, setRegime] = useToolState("80gga.regime", "old");
+      const [taxRate, setTaxRate] = useToolState("80gga.rate", 30);
+      const CATS = isTY
+        ? [
+            { k:"scientific", label:"Research association, university, college or institution for scientific research, Sec 45(3)(a)(i)", ok:true },
+            { k:"stat-research", label:"Research association, university, college or institution for social science or statistical research, Sec 45(3)(a)(ii)", ok:true },
+            { k:"rural", label:"Rural development programme (earlier Sec 35CCA)", ok:false },
+            { k:"rural-fund", label:"National rural development fund or urban poverty eradication fund (earlier Sec 35CCA)", ok:false },
+          ]
+        : [
+            { k:"scientific", label:"Research association, university, college or institution for scientific research, Sec 35(1)(ii)", ok:true },
+            { k:"stat-research", label:"Research association, university, college or institution for social science or statistical research, Sec 35(1)(iii)", ok:true },
+            { k:"rural", label:"Association or institution for an approved rural development programme, Sec 35CCA", ok:true },
+            { k:"rural-fund", label:"Rural development fund or National Urban Poverty Eradication Fund, Sec 35CCA(1)(c) and (d)", ok:true },
+          ];
+      const cat = CATS.find(c => c.k === doneeCategory) || CATS[0];
+      const sec = isTY ? "Sec 135" : "Sec 80GGA";
 
       const result = useMemo(() => {
         let eligible = true; let reason = ""; let ded = 0;
+        const amt = Math.max(0, Number(amount) || 0);
         if (hasBusinessIncome) {
           eligible = false;
-          reason = "Sec 80GGA is unavailable to taxpayers with PGBP income — claim instead under Sec 35 (scientific research) directly against business income.";
-        } else if (mode === "cash" && amount > 2000) {
+          reason = `${sec} is not available where gross total income includes business or professional income; a business claims scientific research payments under ${isTY ? "Sec 45" : "Sec 35"} instead.`;
+        } else if (regime === "new") {
           eligible = false;
-          reason = "Cash donations &gt;₹2,000 are disallowed u/s Sec 80GGA (Finance Act 2017). Use cheque/UPI/bank channel.";
+          reason = `Not allowed under the new regime (${isTY ? "Sec 202(2)(a)(xii)" : "Sec 115BAC(2)"}). Choose the old regime to claim it.`;
+        } else if (!cat.ok) {
+          eligible = false;
+          reason = `${sec} of the Income-tax Act 2025 covers only donations for scientific research and for social science or statistical research. Rural development donations, allowed earlier under Sec 80GGA, are not deductible under it.`;
+        } else if (mode === "cash" && amt > 2000) {
+          eligible = false;
+          reason = `A donation of more than ₹2,000 in cash gets no deduction (${isTY ? "Sec 135(2)(b)" : "Sec 80GGA(2A)"}). Pay by bank transfer, UPI, cheque or card.`;
         } else {
-          ded = amount;
-          reason = `100% deductible — ${doneeCategory === "scientific" ? "scientific research association approved u/s 35(1)(ii)" : doneeCategory === "rural" ? "rural development project u/s 35CCA" : doneeCategory === "stat-research" ? "statistical research u/s 35(1)(iii)" : "agricultural extension u/s 35CCC"}.`;
+          ded = amt;
+          reason = `The full amount is deductible, with no upper limit, under ${sec}.`;
         }
-        const taxSaved = Math.round(ded * 0.30);
+        const taxSaved = Math.round(ded * (Math.max(0, Number(taxRate) || 0) / 100));
         return { eligible, reason, ded, taxSaved };
-      }, [hasBusinessIncome, doneeCategory, amount, mode]);
+      }, [hasBusinessIncome, amount, mode, regime, taxRate, cat, sec, isTY]);
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 80GGA · Research / Rural Donations" em="— 100% deduction (non-business)" sub="Available to taxpayers WITHOUT business income — gives 100% deduction (no qualifying limit) for donations to approved scientific research associations, statistical research, rural development, agricultural extension projects. Business income taxpayers claim under Sec 35 directly. Old regime only." meta={`Sec 80GGA<br/>non-business only`}/>
+          <PanelHead title="Sec 80GGA · Research and Rural Donations" em="— 100% deduction without business income" sub="Check the deduction for a donation to an approved research association, university or institution, or, for years under the earlier law, to a rural development programme or fund, by a person who has no business or professional income." meta={isTY ? "Sec 135 (earlier 80GGA)<br/>Sec 45(3)(a)" : "Sec 80GGA<br/>Sec 35 · Sec 35CCA"}/>
+          <YearNote>{isTY
+            ? `For ${y.label}: Sec 135 of the Income-tax Act 2025 (earlier 80GGA) allows the full amount paid to a research association, university, college or other institution approved under Sec 45(3)(a)(i) for scientific research or Sec 45(3)(a)(ii) for social science or statistical research. Rural development donations are not covered. The claim is matched with the statement the donee files.`
+            : `For ${y.label}: Sec 80GGA of the Income-tax Act 1961 allows the full amount paid to an approved research association or institution under Sec 35(1)(ii) or (iii), or for an approved rural development programme or fund under Sec 35CCA. The claim is matched with the statement the donee files.`}</YearNote>
           <div className="grid-2col">
             <div>
               <div className="field">
-                <label>Do you have business/profession income?</label>
+                <label>Business or professional income in the year?</label>
                 <div className="seg-control">
-                  <button className={!hasBusinessIncome?"active":""} onClick={()=>setHasBusinessIncome(false)}>No (salaried/pensioner)</button>
+                  <button className={!hasBusinessIncome?"active":""} onClick={()=>setHasBusinessIncome(false)}>No</button>
                   <button className={hasBusinessIncome?"active":""} onClick={()=>setHasBusinessIncome(true)}>Yes</button>
                 </div>
               </div>
               <div className="field">
-                <label>Donee category</label>
-                <select value={doneeCategory} onChange={e=>setDoneeCategory(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
-                  <option value="scientific">Scientific research association Sec 35(1)(ii)</option>
-                  <option value="stat-research">Statistical research Sec 35(1)(iii)</option>
-                  <option value="rural">Rural development project Sec 35CCA</option>
-                  <option value="agri-extension">Agricultural extension Sec 35CCC</option>
+                <label>Tax regime</label>
+                <div className="seg-control">
+                  <button className={regime==="old"?"active":""} onClick={()=>setRegime("old")}>Old regime</button>
+                  <button className={regime==="new"?"active":""} onClick={()=>setRegime("new")}>New regime</button>
+                </div>
+              </div>
+              <div className="field">
+                <label>Donee</label>
+                <select value={cat.k} onChange={e=>setDoneeCategory(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                  {CATS.map(c => <option key={c.k} value={c.k}>{c.label}</option>)}
                 </select>
               </div>
               <NumInput label="Donation amount" value={amount} setValue={setAmount}/>
               <div className="field">
-                <label>Mode</label>
+                <label>Mode of payment</label>
                 <div className="seg-control">
-                  <button className={mode==="digital"?"active":""} onClick={()=>setMode("digital")}>Cheque / UPI</button>
+                  <button className={mode==="digital"?"active":""} onClick={()=>setMode("digital")}>Bank, UPI, cheque or card</button>
                   <button className={mode==="cash"?"active":""} onClick={()=>setMode("cash")}>Cash</button>
                 </div>
               </div>
+              <NumInput label="Your tax rate (%) for the saving estimate" value={taxRate} setValue={setTaxRate} suffix="%" max={45} hint="Slab rate under the old regime, in whole numbers; cess is not included"/>
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:result.eligible?"oklch(0.55 0.15 150 / 0.1)":"oklch(0.72 0.18 25 / 0.1)",border:`1px solid ${result.eligible?"var(--ok,#16a34a)":"var(--danger,#C0392B)"}`,marginBottom:"12px"}}>
                 <div style={{fontSize:"15px",fontWeight:700,color:result.eligible?"var(--ok,#16a34a)":"var(--danger,#C0392B)",marginBottom:"6px"}}>
-                  {result.eligible ? "✓ Fully deductible u/s Sec 80GGA" : "✗ Disqualified"}
+                  {result.eligible ? `✓ Deductible under ${sec}` : "✗ No deduction"}
                 </div>
-                <div style={{fontSize:"12px",color:"var(--fg-dim)",lineHeight:1.55}} dangerouslySetInnerHTML={{__html: result.reason}}/>
+                <div style={{fontSize:"12px",color:"var(--fg-dim)",lineHeight:1.55}}>{result.reason}</div>
               </div>
-              {result.eligible && (
-                <div style={{padding:"14px",borderRadius:"10px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
-                  <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Deduction</span><b>₹{fmt(result.ded)}</b></div>
-                  <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"10px",display:"flex",justifyContent:"space-between",fontSize:"15px"}}><span style={{fontWeight:700}}>Tax saved @ 30%</span><b style={{fontFamily:"var(--mono)",color:"var(--gold,#FFB400)"}}>₹{fmt(result.taxSaved)}</b></div>
-                </div>
-              )}
-              <div className="verdict ok"><div className="ic">✓</div><div><b>Approval matters:</b> donee must hold a valid Sec 35 approval from CBDT at the time of donation. Verify via the IT department's approved list before writing the cheque.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Pure science vs applied:</b> Sec 35(1)(ii) at 100% deduction even covers companies engaged in scientific research at IISc, IIT, TIFR, CSIR labs. Sec 35(1)(iii) statistical research has its own list.</div></div>
+              <div style={{padding:"14px",borderRadius:"10px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+                <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Deduction</span><b>₹{fmt(result.ded)}</b></div>
+                <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"10px",display:"flex",justifyContent:"space-between",fontSize:"15px"}}><span style={{fontWeight:700}}>Tax saved at {Number(taxRate)||0}%</span><b style={{fontFamily:"var(--mono)",color:"var(--gold,#FFB400)"}}>₹{fmt(result.taxSaved)}</b></div>
+              </div>
+              <div className="verdict"><div className="ic">i</div><div><b>Approval and statement:</b> the donee must hold the approval on the date of payment; a later withdrawal of approval does not take away the deduction. The deduction is allowed on the basis of the statement of donations the donee files, so check that the donee's certificate shows your PAN and the amount.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>One claim only:</b> an amount allowed under {sec} cannot be claimed again under any other section, such as the deduction for donations to charitable institutions.</div></div>
+              <YearStamp mt="10px"/>
             </div>
           </div>
         </div>
@@ -5894,65 +5995,103 @@
       );
     };
 
-    // Sec 139(4) Belated + Sec 139(5) Revised + Sec 139(8A) ITR-U Updated Return.
+    // Updated return: Sec 263(6) with additional income-tax under Sec 267(5) of the Income-tax Act 2025 for tax year 2026-27
+    // onward; Sec 139(8A) with Sec 140B(3) of the Income-tax Act 1961 for earlier years. Window: 48 months from the end of the
+    // financial year after the year of income (the end of the assessment year under the 1961 Act). Additional tax: 25%, 50%,
+    // 60% or 70% of the tax and interest payable, by the band of 12 months in which the return is filed. Where no earlier
+    // return was filed, the late filing fee (Sec 428(a), earlier 234F) is also paid with the updated return.
+    const ITRU_YEARS = ["2022-23","2023-24","2024-25","2025-26","2026-27"];
     const ITRUTool = () => {
-      const [filingStatus, setFilingStatus] = useToolState("itru.status", "missed");
-      const [taxableIncome, setTaxableIncome] = useToolState("itru.income", 800000);
-      const [originalTaxDue, setOriginalTaxDue] = useToolState("itru.tax", 75000);
-      const [taxAlreadyPaid, setTaxAlreadyPaid] = useToolState("itru.paid", 30000);
-      const [monthsLate, setMonthsLate] = useToolState("itru.months", 14);
-
-      const result = useMemo(() => {
-        const balance = Math.max(0, originalTaxDue - taxAlreadyPaid);
-        // Sec 234F late filing fee
-        const lateFee234F = taxableIncome <= 500000 ? 1000 : 5000;
-        // Sec 234A interest 1%/month on unpaid tax from due date
-        const interest234A = Math.round(balance * 0.01 * Math.max(0, monthsLate));
-        // ITR-U additional tax: 25% if filed within 12 months of AY end, 50% if 12-24 months
-        let itruAddPct = 0; let route, deadline;
-        if (filingStatus === "itr-u-25") { itruAddPct = 0.25; route = "ITR-U · 25% surcharge"; deadline = "within 12 months of AY end"; }
-        else if (filingStatus === "itr-u-50") { itruAddPct = 0.50; route = "ITR-U · 50% surcharge"; deadline = "within 24 months of AY end"; }
-        else if (filingStatus === "belated") { route = "Sec 139(4) belated"; deadline = "by 31-Dec of AY"; }
-        else if (filingStatus === "revised") { route = "Sec 139(5) revised"; deadline = "by 31-Dec of AY"; }
-        else { route = "Sec 139(1) regular"; deadline = "by 31-July (or 31-Oct if audit)"; }
-        const itruExtra = Math.round((balance + interest234A) * itruAddPct);
-        const totalPayable = balance + interest234A + (filingStatus === "missed" || filingStatus === "belated" ? lateFee234F : 0) + itruExtra;
-        return { balance, lateFee234F, interest234A, itruExtra, totalPayable, route, deadline, itruAddPct };
-      }, [filingStatus, taxableIncome, originalTaxDue, taxAlreadyPaid, monthsLate]);
-
+      const { y } = useYear();
+      const [incomeFY, setIncomeFY] = useToolState("itru.fy", "2023-24");
+      const [earlier, setEarlier] = useToolState("itru.earlier", "filed");
+      const [totalIncome, setTotalIncome] = useToolState("itru.income", 1200000);
+      const [taxDue, setTaxDue] = useToolState("itru.taxdue", 100000);
+      const [interest, setInterest] = useToolState("itru.interest", 20000);
+      const [fileDate, setFileDate] = useToolState("itru.date", "2026-12-15");
+      const [notice280, setNotice280] = useToolState("itru.n280", false);
+      // The year box at the top sets the year of income when it is changed
+      const [seenYear, setSeenYear] = useToolState("itru.seen", "TY2026-27");
+      useEffect(() => {
+        if (seenYear !== y.key) { setSeenYear(y.key); setIncomeFY(y.kind === "TY" ? "2026-27" : "2025-26"); }
+      }, [y.key]);
+      const start = parseInt(String(incomeFY).slice(0, 4), 10) || 2025;
+      const newAct = start >= 2026;
+      const S = newAct
+        ? { upd:"Sec 263(6)", addl:"Sec 267(5)", fee:"Sec 428(a)", int:"Sec 423 to 425", bel:"Sec 263(4)", rev:"Sec 263(5)", yr:"tax year", act:"Income-tax Act 2025" }
+        : { upd:"Sec 139(8A)", addl:"Sec 140B(3)", fee:"Sec 234F", int:"Sec 234A, 234B and 234C", bel:"Sec 139(4)", rev:"Sec 139(5)", yr:"assessment year", act:"Income-tax Act 1961" };
+      const fyLabel = `${newAct ? "Tax year" : "FY"} ${incomeFY}${newAct ? "" : ` (AY ${start+1}-${String((start+2)%100).padStart(2,"0")})`}`;
+      const r = useMemo(() => {
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(fileDate || "");
+        const iso = m ? fileDate : "";
+        const belatedEnd = `${start+1}-12-31`;
+        const ends = [1,2,3,4].map(k => `${start+2+k}-03-31`);
+        const pcts = [0.25, 0.50, 0.60, 0.70];
+        let band = -1, stage = "";
+        if (!iso) stage = "nodate";
+        else if (iso <= belatedEnd) stage = "early";
+        else if (iso > ends[3]) stage = "late";
+        else { band = ends.findIndex(e => iso <= e); stage = "ok"; }
+        // Sec 267(5)(ii): 10% more where the updated return is filed within the time allowed by a notice under Sec 280
+        const pct = band >= 0 ? pcts[band] + (newAct && notice280 ? 0.10 : 0) : 0;
+        const tax = Math.max(0, Number(taxDue) || 0), int = Math.max(0, Number(interest) || 0);
+        const additional = Math.round((tax + int) * pct);
+        const fee = earlier === "none" && stage === "ok" ? ((Number(totalIncome) || 0) <= 500000 ? 1000 : 5000) : 0;
+        const total = stage === "ok" ? tax + int + fee + additional : 0;
+        return { belatedEnd, ends, band, pct, stage, additional, fee, total, tax, int };
+      }, [fileDate, start, taxDue, interest, earlier, totalIncome, newAct, notice280]);
+      const d = (s) => { const [yy, mm, dd] = s.split("-"); return `${parseInt(dd,10)} ${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][parseInt(mm,10)-1]} ${yy}`; };
+      const row = (k, v, strong) => <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>{k}</span>{strong ? <b>{v}</b> : <span>{v}</span>}</div>;
       return (
         <div className="panel">
-          <PanelHead title="ITR-U · Updated Return + Sec 234F" em="— late / belated / revised filing cost" sub="From FA 2022, you can file an Updated Return u/s Sec 139(8A) up to 24 months after the relevant AY ends, with an additional 25% or 50% tax. Belated returns u/s Sec 139(4) attract Sec 234F fee (₹1K if income ≤₹5L, else ₹5K) + Sec 234A interest. Revised returns u/s Sec 139(5) have no fee but must be before assessment." meta={`FY ${currentFY()}<br/>Sec 139(4) · Sec 139(8A)`}/>
+          <PanelHead title="Updated Return · ITR-U" em="— additional tax and total payable" sub="Work out the additional tax for an updated return, which can be filed within 48 months to declare income left out, as 25%, 50%, 60% or 70% of the tax and interest payable, depending on when it is filed, with the late filing fee where no return was filed earlier." meta={newAct ? "Sec 263(6) · Sec 267<br/>earlier 139(8A) · 140B" : "Sec 139(8A) · Sec 140B<br/>Income-tax Act 1961"}/>
+          <YearNote>{newAct
+            ? `For ${fyLabel} the updated return is filed under Sec 263(6) of the Income-tax Act 2025 (earlier Sec 139(8A)), within 48 months from the end of the financial year after the tax year, and the additional tax is worked out under Sec 267(5) (earlier Sec 140B(3)).`
+            : `For ${fyLabel} the updated return is filed under Sec 139(8A) of the Income-tax Act 1961, within 48 months from the end of the assessment year, and the additional tax is worked out under Sec 140B(3).`}</YearNote>
           <div className="grid-2col">
             <div>
               <div className="field">
-                <label>Filing status / route</label>
-                <select value={filingStatus} onChange={e=>setFilingStatus(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
-                  <option value="missed">Never filed → Sec 139(4) belated</option>
-                  <option value="belated">Sec 139(4) belated (by 31-Dec)</option>
-                  <option value="revised">Sec 139(5) revised (no fee)</option>
-                  <option value="itr-u-25">ITR-U Sec 139(8A) — within 12 mo of AY end</option>
-                  <option value="itr-u-50">ITR-U Sec 139(8A) — 12-24 mo of AY end</option>
+                <label>Year of the income</label>
+                <select value={incomeFY} onChange={e=>setIncomeFY(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                  {ITRU_YEARS.map(f => { const s = parseInt(f.slice(0,4),10); return <option key={f} value={f}>{s >= 2026 ? `Tax year ${f}` : `FY ${f} (AY ${s+1}-${String((s+2)%100).padStart(2,"0")})`}</option>; })}
                 </select>
               </div>
-              <NumInput label="Total taxable income" value={taxableIncome} setValue={setTaxableIncome}/>
-              <NumInput label="Original tax due" value={originalTaxDue} setValue={setOriginalTaxDue}/>
-              <NumInput label="Tax already paid (TDS + advance)" value={taxAlreadyPaid} setValue={setTaxAlreadyPaid}/>
-              <NumInput label="Months past due date" value={monthsLate} setValue={setMonthsLate} suffix=""/>
+              <div className="field"><label>Return filed earlier for this year?</label><div className="seg-control">
+                <button className={earlier==="filed"?"active":""} onClick={()=>setEarlier("filed")}>Yes, original, belated or revised</button>
+                <button className={earlier==="none"?"active":""} onClick={()=>setEarlier("none")}>No return filed</button>
+              </div></div>
+              <NumInput label="Tax payable on the updated return" value={taxDue} setValue={setTaxDue} hint="Tax with surcharge and cess on the updated income, less TDS, TCS, advance tax and tax already paid with the earlier return"/>
+              <NumInput label="Interest payable" value={interest} setValue={setInterest} hint={`Interest under ${S.int} on that tax, less interest already paid with the earlier return`}/>
+              {earlier === "none" && <NumInput label="Total income (for the late filing fee)" value={totalIncome} setValue={setTotalIncome} hint={`${S.fee}: ₹1,000 if it does not exceed ₹5 lakh, else ₹5,000`}/>}
+              <div className="field"><label>Date of filing the updated return</label><input type="date" value={fileDate} onChange={e=>setFileDate(e.target.value)}/></div>
+              {newAct && <label style={{display:"flex",alignItems:"center",gap:"10px",fontSize:"13px"}}><input type="checkbox" checked={notice280} onChange={e=>setNotice280(e.target.checked)}/>Filed within the time allowed by a reassessment notice under Sec 280 (10% more, Sec 267(5)(ii))</label>}
             </div>
             <div>
               <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"8px"}}>◆ {result.route}</div>
-                <div style={{fontSize:"11.5px",color:"var(--fg-dim)",marginBottom:"10px"}}>Deadline: {result.deadline}</div>
-                <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Balance tax</span><b>₹{fmt(result.balance)}</b></div>
-                {result.interest234A > 0 && <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>+ Sec 234A interest (1%/mo × {monthsLate})</span><b>₹{fmt(result.interest234A)}</b></div>}
-                {(filingStatus === "missed" || filingStatus === "belated") && <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>+ Sec 234F late fee</span><b>₹{fmt(result.lateFee234F)}</b></div>}
-                {result.itruAddPct > 0 && <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>+ ITR-U surcharge ({(result.itruAddPct*100)}%)</span><b>₹{fmt(result.itruExtra)}</b></div>}
-                <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"10px",display:"flex",justifyContent:"space-between",fontSize:"16px"}}><span style={{fontWeight:700}}>Total payable</span><b style={{fontFamily:"var(--mono)",color:"var(--gold,#FFB400)"}}>₹{fmt(result.totalPayable)}</b></div>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"8px"}}>◆ {S.upd} · {fyLabel}</div>
+                {r.stage === "ok" && <>
+                  <div style={{fontSize:"11.5px",color:"var(--fg-dim)",marginBottom:"10px"}}>Filed in the band ending {d(r.ends[r.band])}: additional tax at {Math.round(r.pct*100)}% of tax and interest ({S.addl})</div>
+                  {row("Tax payable", `₹${fmt(r.tax)}`, true)}
+                  {row("Interest payable", `₹${fmt(r.int)}`, true)}
+                  {row(`Additional tax at ${Math.round(r.pct*100)}%`, `₹${fmt(r.additional)}`, true)}
+                  {earlier === "none" && row(`Late filing fee (${S.fee})`, `₹${fmt(r.fee)}`, true)}
+                  <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"10px",display:"flex",justifyContent:"space-between",fontSize:"16px"}}><span style={{fontWeight:700}}>Total to pay before filing</span><b style={{fontFamily:"var(--mono)",color:"var(--gold,#FFB400)"}}>₹{fmt(r.total)}</b></div>
+                </>}
+                {r.stage === "early" && <div style={{fontSize:"13px",color:"var(--fg-dim)",lineHeight:1.55}}>On this date a belated return ({S.bel}) or a revised return ({S.rev}) can still be filed, up to {d(r.belatedEnd)}. The additional tax applies only to an updated return filed after that date.</div>}
+                {r.stage === "late" && <div style={{fontSize:"13px",color:"var(--danger,#C0392B)",lineHeight:1.55}}>The 48 months ended on {d(r.ends[3])}. An updated return can no longer be filed for {fyLabel}.</div>}
+                {r.stage === "nodate" && <div style={{fontSize:"13px",color:"var(--fg-dim)"}}>Enter the date of filing.</div>}
               </div>
-              <div className="verdict ok"><div className="ic">✓</div><div><b>ITR-U cannot:</b> claim a refund, reduce tax already paid, or show a loss. Used only to disclose additional income or correct an under-reported figure.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Belated return loses carry-forward</b> of business losses, capital losses and speculative losses. House property loss is the only exception (Sec 71B continues). File on-time u/s Sec 139(1) to preserve.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Refund of TDS still claimable</b> through belated return — but loses interest on refund for the late period. ITR-U is NOT a refund channel.</div></div>
+              <div style={{padding:"12px",borderRadius:"10px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px",fontSize:"12px",lineHeight:1.6,color:"var(--fg-dim)"}}>
+                <div style={{fontWeight:700,color:"var(--fg)",marginBottom:"6px"}}>Additional tax bands for {fyLabel}</div>
+                <div>25%: {d(`${start+2}-01-01`)} to {d(r.ends[0])}</div>
+                <div>50%: up to {d(r.ends[1])}</div>
+                <div>60%: up to {d(r.ends[2])}</div>
+                <div>70%: up to {d(r.ends[3])}</div>
+              </div>
+              <div className="verdict warn"><div className="ic">!</div><div><b>Not allowed:</b> an updated return cannot lower the tax on an earlier return or create or raise a refund, and only one can be filed for a year. {newAct
+                ? "A return of loss is allowed only to reduce a loss shown in a return filed by the due date. None can be filed while an assessment, reassessment or revision for the year is pending or completed, except one filed within the time allowed by a notice under Sec 280, or after a search or survey covering the year."
+                : "It cannot show a loss, and none can be filed while an assessment, reassessment or revision for the year is pending or completed, or after a search or survey covering the year."}</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Pay first:</b> the tax, interest, fee and additional tax are paid before filing, and proof of payment goes with the return. Tax here includes surcharge and cess.</div></div>
             </div>
           </div>
         </div>
@@ -6251,90 +6390,94 @@
       );
     };
 
-    // GST Composition Scheme Decider — 1% goods / 5% restaurant / 6% services.
+    // GST composition scheme: Sec 10(1) and 10(2) of the CGST Act (manufacturers and traders 1%, restaurants 5%, combined CGST
+    // and SGST under Rule 7) up to ₹1.5 crore of aggregate turnover in the preceding year (Notification 14/2019-CT), and
+    // Sec 10(2A) for other suppliers of services at 6% up to ₹50 lakh. Goods may be supplied within the State through an
+    // e-commerce operator from 1-Oct-2023; services through an operator that collects tax under Sec 52 are not allowed.
     const GSTCompositionTool = () => {
       const [busType, setBusType] = useToolState("comp.type", "goods");
       const [turnover, setTurnover] = useToolState("comp.turnover", 8000000);
       const [hasInterstateOutward, setHasInterstateOutward] = useToolState("comp.interstate", false);
       const [hasEcomSale, setHasEcomSale] = useToolState("comp.ecom", false);
       const [purchaseGSTPaid, setPurchaseGSTPaid] = useToolState("comp.purchase", 200000);
-      const [marginPct, setMarginPct] = useToolState("comp.margin", 20);
+      const [regRate, setRegRate] = useToolState("comp.regrate", 18);
 
       const result = useMemo(() => {
         let limit, rate, scheme;
-        if (busType === "goods") { limit = 15000000; rate = 0.01; scheme = "Composition · Sec 10(1) goods"; }
-        else if (busType === "restaurant") { limit = 15000000; rate = 0.05; scheme = "Composition · Sec 10(1) restaurant"; }
-        else { limit = 5000000; rate = 0.06; scheme = "Composition · Sec 10(2A) services"; }
-        // Reg eligibility
+        if (busType === "goods") { limit = 15000000; rate = 0.01; scheme = "Sec 10(1), manufacturer or trader"; }
+        else if (busType === "restaurant") { limit = 15000000; rate = 0.05; scheme = "Sec 10(1), restaurant"; }
+        else { limit = 5000000; rate = 0.06; scheme = "Sec 10(2A), services"; }
         const withinLimit = turnover <= limit;
         const noInterstate = !hasInterstateOutward;
         const noEcom = !hasEcomSale;
         const eligible = withinLimit && noInterstate && noEcom;
         const compositionTax = Math.round(turnover * rate);
-        // Regular regime: assume output GST at 18%, then ITC = purchaseGSTPaid
-        const outwardGstRate = 0.18;
-        const grossSales = turnover; // assume same
-        const outputGST = Math.round(grossSales * outwardGstRate);
+        // Regular scheme: output tax at the chosen rate on the turnover, less input tax credit
+        const outputGST = Math.round(turnover * regRate / 100);
         const regularNet = Math.max(0, outputGST - purchaseGSTPaid);
-        // For composition: no ITC, output GST cannot be charged to customer
-        // For regular: customer pays GST on top, no impact on profit
-        // Practical: composition reduces compliance and cost only if customers are B2C
-        const savings = regularNet - compositionTax;
-        return { eligible, limit, rate, scheme, compositionTax, regularNet, outputGST, savings, withinLimit, noInterstate, noEcom };
-      }, [busType, turnover, hasInterstateOutward, hasEcomSale, purchaseGSTPaid, marginPct]);
+        const diff = regularNet - compositionTax;
+        return { eligible, limit, rate, scheme, compositionTax, regularNet, outputGST, diff, withinLimit, noInterstate, noEcom };
+      }, [busType, turnover, hasInterstateOutward, hasEcomSale, purchaseGSTPaid, regRate]);
 
       return (
         <div className="panel">
-          <PanelHead title="GST Composition Scheme" em="— eligibility + 1/5/6% decider" sub="The Composition Scheme (Sec 10) lets small taxpayers pay GST as a flat % of turnover with quarterly returns (CMP-08) and an annual return (GSTR-4) instead of monthly GSTR-1/3B. No ITC. No interstate sales. Cap: ₹1.5 Cr for goods/restaurants, ₹50L for services." meta={`Sec 10 CGST Act<br/>CMP-08 · GSTR-4`}/>
+          <PanelHead title="GST Composition Scheme" em="— eligibility and tax" sub="Check whether a small business can pay GST as a flat percentage of turnover instead of the regular scheme, and compare the tax paid under each, for manufacturers, traders, restaurants and service providers." meta={`Sec 10 CGST Act · Rule 7<br/>CMP-08 · GSTR-4`}/>
+          <YearNote>Composition tax is 1% of turnover for manufacturers and traders and 5% for restaurants, where aggregate turnover in the preceding financial year did not exceed ₹1.5 crore (a lower limit applies in some special category States), and 6% for other service providers up to ₹50 lakh under Sec 10(2A). Tax is paid quarterly in CMP-08 by the 18th of the month after the quarter, and the annual return GSTR-4 is due by 30 June after the year.</YearNote>
           <div className="grid-2col">
             <div>
               <div className="field">
                 <label>Business type</label>
                 <div className="seg-control">
-                  <button className={busType==="goods"?"active":""} onClick={()=>setBusType("goods")}>Goods · 1%</button>
+                  <button className={busType==="goods"?"active":""} onClick={()=>setBusType("goods")}>Manufacturer or trader · 1%</button>
                   <button className={busType==="restaurant"?"active":""} onClick={()=>setBusType("restaurant")}>Restaurant · 5%</button>
-                  <button className={busType==="service"?"active":""} onClick={()=>setBusType("service")}>Service · 6%</button>
+                  <button className={busType==="service"?"active":""} onClick={()=>setBusType("service")}>Services · 6%</button>
                 </div>
               </div>
-              <NumInput label="Annual turnover" value={turnover} setValue={setTurnover}/>
-              <NumInput label="Margin (% of sales)" value={marginPct} setValue={setMarginPct} suffix="%"/>
-              <NumInput label="GST paid on inward purchases (ITC if regular)" value={purchaseGSTPaid} setValue={setPurchaseGSTPaid}/>
+              <NumInput label="Annual turnover" value={turnover} setValue={setTurnover} hint="Used both for the limit (aggregate turnover of all registrations on the same PAN in the preceding year) and for the tax estimate"/>
+              <NumInput label="GST paid on purchases (input tax credit under the regular scheme)" value={purchaseGSTPaid} setValue={setPurchaseGSTPaid}/>
               <div className="field">
-                <label>Make any interstate outward sales?</label>
+                <label>GST rate on your supplies under the regular scheme</label>
+                <div className="seg-control">
+                  {[5,18,40].map(v => <button key={v} className={regRate===v?"active":""} onClick={()=>setRegRate(v)}>{v}%</button>)}
+                </div>
+              </div>
+              <div className="field">
+                <label>Make any inter-State outward supplies?</label>
                 <div className="seg-control">
                   <button className={!hasInterstateOutward?"active":""} onClick={()=>setHasInterstateOutward(false)}>No</button>
                   <button className={hasInterstateOutward?"active":""} onClick={()=>setHasInterstateOutward(true)}>Yes</button>
                 </div>
               </div>
               <div className="field">
-                <label>Sell via e-commerce operator (Amazon, Flipkart)?</label>
+                <label>Supply services through an e-commerce operator that collects tax at source?</label>
                 <div className="seg-control">
                   <button className={!hasEcomSale?"active":""} onClick={()=>setHasEcomSale(false)}>No</button>
                   <button className={hasEcomSale?"active":""} onClick={()=>setHasEcomSale(true)}>Yes</button>
                 </div>
+                <div className="hint">From 1 October 2023, goods may be sold within the State through an e-commerce operator under the composition scheme.</div>
               </div>
             </div>
             <div>
               <div style={{padding:"16px",borderRadius:"12px",background:result.eligible?"oklch(0.55 0.15 150 / 0.1)":"oklch(0.72 0.18 25 / 0.1)",border:`1px solid ${result.eligible?"var(--ok,#16a34a)":"var(--danger,#C0392B)"}`,marginBottom:"10px"}}>
                 <div style={{fontSize:"15px",fontWeight:700,color:result.eligible?"var(--ok,#16a34a)":"var(--danger,#C0392B)",marginBottom:"6px"}}>
-                  {result.eligible ? `✓ Eligible — ${result.scheme}` : "✗ Ineligible"}
+                  {result.eligible ? `✓ Eligible: ${result.scheme}` : "✗ Not eligible"}
                 </div>
                 <div style={{fontSize:"11.5px",color:"var(--fg-dim)",lineHeight:1.55}}>
-                  {!result.withinLimit && <div>• Turnover ₹{fmt(turnover)} exceeds ₹{fmt(result.limit/100000)}L cap.</div>}
-                  {!result.noInterstate && <div>• Composition prohibits interstate outward supplies.</div>}
-                  {!result.noEcom && <div>• Cannot sell via e-commerce operators (Amazon/Flipkart).</div>}
-                  {result.eligible && <div>All conditions met. File CMP-02 by 31-March to opt in for next FY.</div>}
+                  {!result.withinLimit && <div>• Turnover of ₹{fmt(turnover)} is above the limit of ₹{fmt(result.limit)}.</div>}
+                  {!result.noInterstate && <div>• A composition taxpayer cannot make inter-State outward supplies.</div>}
+                  {!result.noEcom && <div>• A composition taxpayer cannot supply services through an e-commerce operator that collects tax at source under Sec 52.</div>}
+                  {result.eligible && <div>To opt in from the next financial year, file CMP-02 before it begins.</div>}
                 </div>
               </div>
               <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>◆ Composition vs Regular</div>
-                <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Composition @ {(result.rate*100)}%</span><b>₹{fmt(result.compositionTax)}</b></div>
-                <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Regular (Output 18% − ITC)</span><b>₹{fmt(result.regularNet)}</b></div>
-                <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"10px",display:"flex",justifyContent:"space-between",fontSize:"14px"}}><span style={{fontWeight:700,color:result.savings>0?"var(--ok,#16a34a)":"var(--danger,#C0392B)"}}>{result.savings>=0?"Composition saves":"Regular saves"}</span><b style={{fontFamily:"var(--mono)",color:result.savings>0?"var(--ok,#16a34a)":"var(--danger,#C0392B)"}}>₹{fmt(Math.abs(result.savings))}</b></div>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>◆ GST paid to the Government</div>
+                <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Composition at {Math.round(result.rate*100)}% of turnover</span><b>₹{fmt(result.compositionTax)}</b></div>
+                <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Regular: output tax at {regRate}% ₹{fmt(result.outputGST)} less credit</span><b>₹{fmt(result.regularNet)}</b></div>
+                <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"10px",display:"flex",justifyContent:"space-between",fontSize:"14px"}}><span style={{fontWeight:700}}>{result.diff>=0?"Composition pays less by":"Regular pays less by"}</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(Math.abs(result.diff))}</b></div>
               </div>
-              <div className="verdict ok"><div className="ic">✓</div><div><b>Best for B2C:</b> retail shops, restaurants, salons, small services. No GST shown on bill — customer pays your sticker price.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>Bad for B2B</b> — your customer cannot claim ITC on your invoice. They'll pressure you to switch to regular or absorb the price hit.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Compliance load is much lower:</b> one CMP-08 per quarter + GSTR-4 annually. No invoice-wise reporting. Issue "Bill of Supply" (not Tax Invoice). Print "composition taxable person, not eligible to collect tax on supplies" on bills.</div></div>
+              <div className="verdict"><div className="ic">i</div><div><b>Who bears the tax:</b> under the regular scheme the GST is charged on the invoice and recovered from the buyer. A composition taxpayer cannot collect tax from the buyer or claim input tax credit (Sec 10(4)), so the composition tax and the GST on purchases are costs of the business.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Business buyers:</b> a buyer gets no input tax credit on a purchase from a composition taxpayer, which matters where most sales are to registered businesses.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Other conditions:</b> a manufacturer or trader may also supply services of up to 10% of the preceding year's turnover in the State or ₹5 lakh, whichever is higher. Casual and non-resident taxable persons and makers of notified goods cannot opt. A bill of supply is issued instead of a tax invoice.</div></div>
             </div>
           </div>
         </div>
@@ -13454,78 +13597,63 @@
       );
     };
 
-    // GST Credit / Debit Note — Sec 34 time limits, ITC reversal, e-invoice extension.
+    // GST credit and debit notes. Sec 34(2) CGST: a credit note is declared in a return not later than 30 November after the end
+    // of the financial year of the supply, or the date of the annual return for that year, whichever is earlier; from 1-Oct-2025
+    // the supplier's tax is reduced only if the registered recipient has reversed the credit. Sec 34(3)/(4): a debit note has
+    // no time limit for the supplier; the recipient's credit on it is subject to Sec 16(4), 30 November after the end of the
+    // financial year of the debit note or the annual return, whichever is earlier.
     const GSTCNDNTool = () => {
       const [docType, setDocType] = useToolState("cndn.type", "credit");
-      const [invoiceFY, setInvoiceFY] = useToolState("cndn.fy", "fy24");
-      const [issueDate, setIssueDate] = useToolState("cndn.issue", "");
-      const [originalInvoiceDate, setOriginalInvoiceDate] = useToolState("cndn.orig", "");
-      const [hasEInvoice, setHasEInvoice] = useToolState("cndn.einv", true);
+      const [issueDate, setIssueDate] = useToolState("cndn.issue", "2026-11-30");
+      const [originalInvoiceDate, setOriginalInvoiceDate] = useToolState("cndn.orig", "2025-08-15");
+      const [annualDate, setAnnualDate] = useToolState("cndn.annual", "");
 
       const result = useMemo(() => {
-        // Sec 34(2) CGST: Credit Note must be issued by 30-November of the FY following the FY of supply, OR before filing Annual Return, whichever earlier.
-        // Debit Note has no such time limit.
-        const parse = (s) => { try { const d = new Date(s); return isNaN(d) ? null : d; } catch { return null; } };
-        const orig = parse(originalInvoiceDate), issued = parse(issueDate);
-        let allowed = true, deadline = "", reason = "";
-        if (docType === "credit" && orig) {
-          // FY of supply: April-March around orig date
-          const supplyYear = orig.getMonth() >= 3 ? orig.getFullYear() : orig.getFullYear() - 1;
-          const deadlineDate = new Date(supplyYear + 1, 10, 30); // 30-Nov of next FY (month 10 = November)
-          deadline = `30-Nov-${supplyYear + 1}`;
-          allowed = !issued || issued <= deadlineDate;
-          reason = allowed ? `Within Sec 34(2) window — deadline ${deadline}` : `Past deadline ${deadline}; CN cannot be reported, ITC remains unreversed.`;
-        } else if (docType === "debit") {
-          allowed = true;
-          deadline = "No time limit";
-          reason = "Debit Notes can be raised at any time — supplier increases tax liability.";
-        }
-        return { allowed, deadline, reason };
-      }, [docType, invoiceFY, issueDate, originalInvoiceDate, hasEInvoice]);
+        const ok = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v || "");
+        const fyOf = (v) => { const yy = +v.slice(0,4), mm = +v.slice(5,7); return mm >= 4 ? yy : yy - 1; };
+        const show = (v) => { const [yy, mm, dd] = v.split("-"); return `${parseInt(dd,10)} ${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][parseInt(mm,10)-1]} ${yy}`; };
+        const fyText = (s) => `FY ${s}-${String((s+1)%100).padStart(2,"0")}`;
+        // The year whose 30 November and annual return govern: the year of supply for a credit note, the year of the debit note
+        const base = docType === "credit" ? originalInvoiceDate : issueDate;
+        if (!ok(base)) return { ready:false };
+        const fy = fyOf(base);
+        const nov30 = `${fy+1}-11-30`;
+        const annualUsed = ok(annualDate) && annualDate < nov30;
+        const deadline = annualUsed ? annualDate : nov30;
+        const issued = ok(issueDate) ? issueDate : "";
+        const allowed = !issued || issued <= deadline;
+        return { ready:true, fy, fyLabel: fyText(fy), deadline, deadlineText: show(deadline), annualUsed, allowed, issued, issuedText: issued ? show(issued) : "" };
+      }, [docType, issueDate, originalInvoiceDate, annualDate]);
+      const isCN = docType === "credit";
 
       return (
         <div className="panel">
-          <PanelHead title="GST CN / DN · Sec 34 Time Limits" em="— CN by 30-Nov next FY · DN open" sub="Credit Note (CN) under Sec 34(1)/(2): issuable by supplier when taxable value/tax of an earlier supply needs adjustment downward. Time limit: 30-November of the FY following the original supply year, OR before annual return filing — whichever earlier. Debit Note (DN) under Sec 34(3)/(4): no time limit. ITC reversal by recipient required against CN." meta={`Sec 34 CGST · Sec 15<br/>e-invoice IRN cancel ≤ 24h`}/>
+          <PanelHead title="GST Credit and Debit Notes" em="— time limits under Sec 34" sub="Check the last date to declare a credit note that reduces the tax on an earlier supply, and the last date for the buyer to take credit on a debit note, with the annual return cut-off and the credit reversal condition." meta={`Sec 34 · Sec 16(4) CGST<br/>Sec 15(3)(b)`}/>
+          <YearNote>A credit note must be declared in a return by 30 November after the end of the financial year of the supply, or by the date the annual return for that year is filed, whichever is earlier (Sec 34(2)). A debit note has no such limit for the supplier, but the buyer can take credit on it only by 30 November after the end of the financial year of the debit note, or the annual return date if earlier (Sec 16(4)).</YearNote>
           <div className="grid-2col">
             <div>
               <div className="field">
                 <label>Document type</label>
                 <div className="seg-control">
-                  <button className={docType==="credit"?"active":""} onClick={()=>setDocType("credit")}>Credit Note · CN</button>
-                  <button className={docType==="debit"?"active":""} onClick={()=>setDocType("debit")}>Debit Note · DN</button>
+                  <button className={isCN?"active":""} onClick={()=>setDocType("credit")}>Credit note</button>
+                  <button className={!isCN?"active":""} onClick={()=>setDocType("debit")}>Debit note</button>
                 </div>
               </div>
-              <div className="field">
-                <label>Original invoice date</label>
-                <input type="text" value={originalInvoiceDate} onChange={e=>setOriginalInvoiceDate(e.target.value)} placeholder="2024-08-15" style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}/>
-              </div>
-              <div className="field">
-                <label>CN / DN issue date</label>
-                <input type="text" value={issueDate} onChange={e=>setIssueDate(e.target.value)} placeholder="2025-10-01" style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}/>
-              </div>
-              <div className="field">
-                <label>e-Invoice IRN generated for original?</label>
-                <div className="seg-control">
-                  <button className={hasEInvoice?"active":""} onClick={()=>setHasEInvoice(true)}>Yes</button>
-                  <button className={!hasEInvoice?"active":""} onClick={()=>setHasEInvoice(false)}>No</button>
-                </div>
-              </div>
-              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>When to issue CN/DN:</b> CN — supply cancelled, goods returned, services deficient, taxable value/tax reduced. DN — supply price increased, tax under-charged.</div></div>
+              {isCN && <div className="field"><label>Date of the original invoice (supply)</label><input type="date" value={originalInvoiceDate} onChange={e=>setOriginalInvoiceDate(e.target.value)}/></div>}
+              <div className="field"><label>{isCN ? "Date of the credit note, or of the return in which it is declared" : "Date of the debit note"}</label><input type="date" value={issueDate} onChange={e=>setIssueDate(e.target.value)}/></div>
+              <div className="field"><label>Annual return (GSTR-9) filed on, for {result.ready ? result.fyLabel : "that year"} (leave blank if not filed)</label><input type="date" value={annualDate} onChange={e=>setAnnualDate(e.target.value)}/></div>
+              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>When each is used:</b> a credit note where the value or tax charged was too high, goods are returned, the supply was deficient or a discount is given after the supply; a debit note, or supplementary invoice, where the value or tax charged was too low.</div></div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:result.allowed?"oklch(0.55 0.15 150 / 0.1)":"oklch(0.72 0.18 25 / 0.1)",border:`1px solid ${result.allowed?"var(--ok,#16a34a)":"var(--danger,#C0392B)"}`,marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>{result.allowed?"✓ Within time limit":"✗ Past deadline"}</div>
-                <div style={{fontSize:"24px",fontWeight:900,color:result.allowed?"var(--ok,#16a34a)":"var(--danger,#C0392B)",fontFamily:"var(--head,inherit)",lineHeight:1.1,marginBottom:"8px"}}>{result.deadline}</div>
-                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.reason}</div>
-              </div>
-              <div style={{padding:"12px",borderRadius:"10px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px",fontSize:"12px",lineHeight:1.6,color:"var(--fg-dim)"}}>
-                <div style={{fontWeight:700,color:"var(--fg)",marginBottom:"6px"}}>e-Invoice CN/DN — extra rules</div>
-                <div>• If original invoice has IRN, the CN/DN also requires IRN.</div>
-                <div>• CN/DN can be linked to multiple invoices (NIC accepts "unlinked" CN/DN too).</div>
-                <div>• IRN <em>cancellation</em> allowed only within 24 hours of generation. After that, only CN/DN.</div>
-              </div>
-              <div className="verdict warn"><div className="ic">⚠</div><div><b>ITC reversal:</b> when supplier issues CN, recipient must reverse the corresponding ITC in the next GSTR-3B. Failure → Sec 50(3) 24% interest. Reverse before AO assessment notice arrives.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Annual-Return cap:</b> even within 30-Nov, if you've already filed GSTR-9 for the relevant FY, CN cannot be raised. The "earlier of the two" rule in Sec 34(2) protects historical year-end positions.</div></div>
+              {result.ready ? <div style={{padding:"18px",borderRadius:"12px",background:result.allowed?"oklch(0.55 0.15 150 / 0.1)":"oklch(0.72 0.18 25 / 0.1)",border:`1px solid ${result.allowed?"var(--ok,#16a34a)":"var(--danger,#C0392B)"}`,marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>{isCN ? (result.allowed ? "✓ Within the time limit" : "✗ Past the time limit") : (result.allowed ? "✓ Buyer can take credit up to" : "✗ Buyer's credit time has passed")}</div>
+                <div style={{fontSize:"24px",fontWeight:900,color:result.allowed?"var(--ok,#16a34a)":"var(--danger,#C0392B)",fontFamily:"var(--head,inherit)",lineHeight:1.1,marginBottom:"8px"}}>{result.deadlineText}</div>
+                <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{isCN
+                  ? `Supply in ${result.fyLabel}: last date is ${result.annualUsed ? "the annual return date" : "30 November after the year"}, ${result.deadlineText}. ${result.issued ? (result.allowed ? `The note dated ${result.issuedText} is in time.` : `The note dated ${result.issuedText} is late, so the tax on the supply cannot be reduced.`) : ""}`
+                  : `Debit note in ${result.fyLabel}: the supplier declares it in the return for the month of issue, with no time limit. The buyer's last date for credit is ${result.annualUsed ? "the annual return date" : "30 November after the year"}, ${result.deadlineText}.`}</div>
+              </div> : <div className="verdict"><div className="ic">i</div><div>Enter the dates.</div></div>}
+              <div className="verdict warn"><div className="ic">!</div><div><b>Credit reversal (Sec 34(2) proviso, from 1 October 2025):</b> the supplier's tax is reduced only if a registered buyer has reversed the input tax credit on the credit note; for an unregistered buyer, only if the tax was not passed on to anyone else. A buyer who keeps credit wrongly availed and used pays interest under Sec 50(3).</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Discounts after the supply (Sec 15(3)(b), from 1 November 2026):</b> the discount is left out of the value if a credit note is issued and the buyer reverses the credit on it under Sec 34; a prior agreement linked to the invoices is no longer needed.</div></div>
             </div>
           </div>
         </div>

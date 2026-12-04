@@ -795,13 +795,13 @@
     "h1": "GST composition scheme eligibility checker",
     "title": "GST composition scheme eligibility checker",
     "description": "Check eligibility for the GST composition scheme and estimate the tax at the flat rate for your type of business.",
-    "summary": "This tool checks whether a small taxpayer can opt for the GST composition scheme and estimates the tax at the flat rate for the business type. It is used by small traders, manufacturers and restaurants. You need to enter the annual turnover, the type of business and the interstate supplies if any, and the result shows whether you are eligible and the flat rate of tax.",
+    "summary": "This tool checks whether a small taxpayer can opt for the GST composition scheme and compares the composition tax with the net GST under the regular scheme. It is used by small traders, manufacturers, restaurants and service providers. You need to enter the turnover, the type of business, the GST paid on purchases, the regular GST rate and whether you make inter-State supplies or sell services online, and the result shows eligibility and the tax under each scheme.",
     "steps": [
-      "Enter the annual turnover, the type of business and the interstate supplies if any.",
-      "Choose the type of business to match your situation.",
-      "Read whether you are eligible and the flat rate of tax in the result."
+      "Enter the annual turnover and the GST paid on purchases.",
+      "Choose the type of business, the regular GST rate and whether you make inter-State or online service supplies to match your situation.",
+      "Read whether you are eligible and the tax under each scheme in the result."
     ],
-    "note": "Composition taxpayers cannot claim input tax credit; confirm the conditions for your business type."
+    "note": "A composition taxpayer cannot collect tax from buyers or claim input tax credit, and its buyers get no credit either."
   },
   "cii": {
     "h1": "Cost inflation index calculator",
@@ -843,13 +843,13 @@
     "h1": "Updated return calculator, ITR-U",
     "title": "Updated return calculator, ITR-U",
     "description": "Estimate the additional tax and fee for filing an updated return under Section 139(8A) in the permitted period.",
-    "summary": "This tool estimates the additional tax payable for filing an updated return, based on the time that has passed since the end of the relevant year. It is used by taxpayers correcting or filing a return after the due date. You need to enter the tax due, the tax already paid, the original due date and the date of filing, and the result shows the additional tax, the fee and the total payable.",
+    "summary": "This tool works out the additional tax for an updated return, filed within 48 months to declare income left out, and the total to pay before filing. It is used by taxpayers who missed income in an earlier return or filed none. You need to enter the year of the income, whether a return was filed earlier, the tax and interest payable and the date of filing, and the result shows the additional tax at 25, 50, 60 or 70 percent, any late fee and the total.",
     "steps": [
-      "Enter the tax due, the tax already paid, the original due date and the date of filing.",
-      "Choose the filing period to match your situation.",
-      "Read the additional tax, the fee and the total payable in the result."
+      "Enter the tax and interest payable on the updated return, the date of filing and, if no return was filed, the total income.",
+      "Choose the year of the income and whether a return was filed earlier to match your situation.",
+      "Read the additional tax band, the late fee and the total to pay before filing in the result."
     ],
-    "note": "An updated return is allowed only in specified situations; check eligibility before you file."
+    "note": "An updated return cannot show a loss, lower the tax or raise a refund, and only one is allowed for a year."
   },
   "hp": {
     "h1": "House property income calculator",
@@ -951,13 +951,13 @@
     "h1": "Research and rural donation deduction, Section 80GGA",
     "title": "Section 80GGA donation deduction",
     "description": "Check the deduction for donations to scientific research and rural development for taxpayers without business income.",
-    "summary": "This tool checks the deduction for donations to scientific research and rural development, available to taxpayers who have no business income. It is used by individuals and others who donate to approved institutions. You need to enter the donation made, the recipient institution and the mode of payment, and the result shows the deduction allowed and the amount not eligible.",
+    "summary": "This tool checks the deduction for donations for scientific research and, for years under the earlier law, rural development, available to taxpayers who have no business income. It is used by individuals and others who donate to approved institutions. You need to enter the donation, the donee, the mode of payment, the regime and your tax rate, and the result shows whether the deduction is allowed, the amount and the tax saved.",
     "steps": [
-      "Enter the donation made, the recipient institution and the mode of payment.",
-      "Choose the institution type to match your situation.",
-      "Read the deduction allowed and the amount not eligible in the result."
+      "Enter the donation and your tax rate for the saving estimate.",
+      "Choose whether you have business income, the regime, the donee, the mode of payment and the year to match your situation.",
+      "Read whether the deduction is allowed, the amount and the tax saved in the result."
     ],
-    "note": "Cash donations above a stated limit are not allowed; confirm the approval of the recipient."
+    "note": "Cash above Rs 2,000 gets no deduction, and from the tax year 2026-27 rural development donations are not covered."
   },
   "sec80ee": {
     "h1": "First home interest deduction, Section 80EE",
@@ -1071,13 +1071,13 @@
     "h1": "GST tax invoice generator",
     "title": "GST tax invoice generator",
     "description": "Prepare a GST tax invoice with automatic numbering, tax split and details of the buyer and seller. Uses the figures you enter.",
-    "summary": "This tool prepares a GST tax invoice with automatic numbering, place of supply taken from the GSTIN and the tax split on each line. It is used by small businesses and professionals who register under GST. You need to enter the details of the seller and buyer, the items, quantities, rates and the tax rate, and the result shows a printable invoice with the tax split and totals.",
+    "summary": "This tool prepares a GST tax invoice with numbering for the financial year, the place of supply taken from the GSTIN and the CGST and SGST or IGST split on each line. It is used by small businesses registered under GST. You need to enter the details of the supplier and the buyer, the items, quantities, rates and tax rates, and the result shows a printable invoice with the tax split, totals and a check of the required details.",
     "steps": [
-      "Enter the details of the seller and buyer, the items, quantities, rates and the tax rate.",
+      "Enter the details of the supplier and the buyer, the invoice date and the items with quantities, rates and tax rates.",
       "Choose the items and the tax rates to match your situation.",
-      "Read a printable invoice with the tax split and totals in the result."
+      "Read the printable invoice with the tax split, totals and any missing details in the result."
     ],
-    "note": "This is a drafting aid; check the mandatory details and whether e-invoicing applies."
+    "note": "This is a drafting aid; a business above the e-invoice limit must use the invoice registered on the e-invoice portal."
   },
   "hsn": {
     "h1": "HSN and SAC code lookup",
@@ -1191,13 +1191,13 @@
     "h1": "GST credit note and debit note time limit",
     "title": "GST credit and debit note time limits",
     "description": "Check the last date to issue a credit note and the time to reflect a debit note under GST. Uses the figures you enter.",
-    "summary": "This tool checks the last date to issue a credit note and the timing for debit notes under the GST law. It is used by GST registered suppliers. You need to enter the date of the original invoice and the date of the note, and the result shows the last date allowed and the treatment of input tax credit.",
+    "summary": "This tool checks the last date to declare a credit note under GST and the last date for the buyer to take credit on a debit note. It is used by GST registered suppliers and buyers. You need to enter the type of note, the date of the original invoice, the date of the note and the date the annual return was filed, if any, and the result shows the last date and whether the note is in time.",
     "steps": [
-      "Enter the date of the original invoice and the date of the note.",
-      "Choose the type of note to match your situation.",
-      "Read the last date allowed and the treatment of input tax credit in the result."
+      "Enter the date of the original invoice, the date of the note and the date the annual return was filed, if any.",
+      "Choose a credit note or a debit note to match your situation.",
+      "Read the last date and whether the note is in time in the result."
     ],
-    "note": "The time limit depends on the financial year of supply; confirm it with the current provisions."
+    "note": "From 1 October 2025 the supplier can reduce tax on a credit note only if the registered buyer has reversed the credit."
   },
   "gta": {
     "h1": "GST on goods transport agency services",
@@ -1527,13 +1527,13 @@
     "h1": "Depreciation calculator under the Income-tax Act",
     "title": "Income-tax depreciation calculator",
     "description": "Compute depreciation on up to ten blocks of assets on the written down value method, including additional depreciation.",
-    "summary": "This tool computes depreciation on blocks of assets using the written down value method, with additional depreciation and the half-year rule where it applies. It is used by businesses and professionals with fixed assets. You need to enter the opening block value, the additions, the sales and the rate for each block, and the result shows the depreciation for each block and the closing written down value.",
+    "summary": "This tool computes income-tax depreciation on up to ten blocks of assets on the written down value method, with half the rate for assets used for less than 180 days and additional depreciation on new plant and machinery. It is used by businesses and professionals with fixed assets. You need to enter the opening value, the additions, the date put to use, the sales and the block for each row, and the result shows the depreciation and the closing written down value.",
     "steps": [
-      "Enter the opening block value, the additions, the sales and the rate for each block.",
-      "Choose the block of asset and the date of use to match your situation.",
-      "Read the depreciation for each block and the closing written down value in the result."
+      "Enter the opening written down value, the additions, the date put to use and any sale value for each block.",
+      "Choose the block of assets, whether additional depreciation applies and the year to match your situation.",
+      "Read the normal and additional depreciation and the closing written down value in the result."
     ],
-    "note": "Block rates and rules depend on the tax year; confirm the rate and class of each asset."
+    "note": "Additional depreciation is not allowed under the new regime, and an asset used for less than 180 days gets half the rate."
   },
   "udyam": {
     "h1": "MSME classification and payment check",
@@ -1647,13 +1647,13 @@
     "h1": "Form 3CEB applicability checker",
     "title": "Form 3CEB applicability checker",
     "description": "Check whether Form 3CEB, the report on international transactions with associated enterprises, is required for your transactions.",
-    "summary": "This tool checks whether Form 3CEB is needed for international transactions with associated enterprises and specified domestic transactions above the limit. It is used by companies and businesses with foreign related parties. You need to enter the value of international transactions and specified domestic transactions, and the result shows whether a report is required and the due date.",
+    "summary": "This tool checks whether the accountant's report on international transactions with associated enterprises, or on specified domestic transactions above Rs 20 crore, is needed, and shows its due date and the cost of filing late. It is used by companies and businesses with foreign or related parties. You need to enter the value of international and specified domestic transactions and any delay, and the result shows whether the report is required, the due date and the fee or penalty.",
     "steps": [
-      "Enter the value of international transactions and specified domestic transactions.",
-      "Choose whether associated enterprises are involved to match your situation.",
-      "Read whether a report is required and the due date in the result."
+      "Enter the value of international transactions, the value of specified domestic transactions and the days of delay, if any.",
+      "Choose the types of transaction and the year to match your situation.",
+      "Read whether the report is required, its due date and the fee or penalty for delay in the result."
     ],
-    "note": "Associated enterprise status depends on control and shareholding; confirm each relationship."
+    "note": "Associated enterprise status depends on control and shareholding; confirm each relationship before deciding."
   },
   "trustreg": {
     "h1": "Trust registration guide, Section 12AB and 80G",
@@ -1755,13 +1755,13 @@
     "h1": "SIP and ELSS comparison calculator",
     "title": "SIP and ELSS comparison calculator",
     "description": "Compare a SIP or lump sum with an ELSS investment, including long-term gains tax and the tax saved under the old regime.",
-    "summary": "This tool compares the future value of a SIP or lump sum with an ELSS investment, along with the long-term capital gains tax and the deduction under the old regime. It is used by investors who are choosing between funds and tax-saving options. You need to enter the amount invested, the period, the expected return and your slab rate, and the result shows the future value, the tax on gains and the tax saved by the deduction.",
+    "summary": "This tool compares the future value of a SIP or lump sum in an equity fund with the tax on long-term gains, and shows the tax saved each year if the money goes into ELSS under the old regime. It is used by investors choosing between funds and tax-saving options. You need to enter the amount, the period, the expected return and your tax rate, and the result shows the future value, the tax on gains, the value after tax and the yearly ELSS saving.",
     "steps": [
-      "Enter the amount invested, the period, the expected return and your slab rate.",
-      "Choose the investment mode and the regime to match your situation.",
-      "Read the future value, the tax on gains and the tax saved by the deduction in the result."
+      "Enter the monthly SIP or the lump sum, the period, the expected return and your tax rate under the old regime.",
+      "Choose SIP or lump sum and the year to match your situation.",
+      "Read the future value, the tax on gains, the value after tax and the ELSS saving in the result."
     ],
-    "note": "Mutual fund returns are not fixed, and ELSS has a lock-in; the deduction is available under the old regime."
+    "note": "Mutual fund returns are not fixed, each ELSS instalment is locked in for three years, and the deduction is available only under the old regime."
   },
   "sgb": {
     "h1": "Sovereign gold bond return calculator",
