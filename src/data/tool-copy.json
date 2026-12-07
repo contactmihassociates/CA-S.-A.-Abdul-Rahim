@@ -111,13 +111,13 @@
     "h1": "Chapter VI-A deductions calculator",
     "title": "Chapter VI-A deductions calculator",
     "description": "See how much of each Chapter VI-A deduction you have used and the headroom left under the old regime. Uses the figures you enter.",
-    "summary": "This tool tracks the amounts claimed under the main Chapter VI-A deductions and shows the headroom left against each limit. It is used by salaried individuals and professionals planning investments under the old regime. You need to enter the amounts invested or paid for each deduction and your age category, and the result shows the claimed amount, the unused limit and the estimated tax effect.",
+    "summary": "This tool tracks the amounts claimed under the main Chapter VI-A deductions and shows the room left against each limit. It is used by salaried individuals and professionals planning investments under the old regime. You need to enter the amounts for each deduction and your age category, and the result shows the amount used, the unused room and the share of the limits used.",
     "steps": [
-      "Enter the amounts invested or paid for each deduction and your age category.",
-      "Choose your age group and the deductions that apply to you to match your situation.",
-      "Read the claimed amount, the unused limit and the estimated tax effect in the result."
+      "Enter the amount for each deduction and your age category.",
+      "Choose whether your parents are senior citizens to match your situation.",
+      "Read the total used, the room left and the share of the limits used in the result."
     ],
-    "note": "Most Chapter VI-A deductions are available only under the old regime; check each limit and eligibility condition."
+    "note": "Most of these deductions are available only under the old regime; check each limit and condition."
   },
   "esop": {
     "h1": "ESOP and RSU tax calculator",
@@ -699,13 +699,13 @@
     "h1": "Loss set-off and carry forward planner",
     "title": "Loss set-off and carry forward planner",
     "description": "Plan the set-off of losses against income of the same and other heads, and the carry forward to later years. Uses the figures you enter.",
-    "summary": "This tool plans the set-off of losses against income under the same head and other heads, and the carry forward of the balance to later years. It is used by individuals, firms and companies with losses. You need to enter the income and loss under each head for the year and the losses brought forward, and the result shows the loss set off, the loss carried forward and the year in which it expires.",
+    "summary": "This tool sets off house property, business, speculation and capital losses against income of the same year and shows the loss carried forward. It is used by individuals with losses. You need to enter the income under salary and other sources and the amount of each type of loss, and the result shows the loss set off, the taxable income and the loss carried forward with its period.",
     "steps": [
-      "Enter the income and loss under each head for the year and the losses brought forward.",
-      "Choose the type of loss to match your situation.",
-      "Read the loss set off, the loss carried forward and the year in which it expires in the result."
+      "Enter the salary, the other income and each type of loss for the year.",
+      "Choose the tax year to match your situation.",
+      "Read the set-off, the taxable income and the loss carried forward in the result."
     ],
-    "note": "Return must be filed in time to carry forward most losses; check the time limit for each loss."
+    "note": "File the return by the due date to carry forward most losses; check the time limit for each loss."
   },
   "lrs": {
     "h1": "LRS and TCS on foreign remittance",
@@ -855,13 +855,13 @@
     "h1": "House property income calculator",
     "title": "House property income calculator",
     "description": "Compute income from house property: gross annual value, net annual value and the deductions under the Act. Uses the figures you enter.",
-    "summary": "This tool computes income from house property by taking the annual value, deducting municipal tax, and allowing the standard deduction and interest. It is used by owners of rented or self-occupied property. You need to enter the rent received, the municipal tax paid, the loan interest and the period of letting, and the result shows the net annual value, the deductions and the income or loss from house property.",
+    "summary": "This tool computes income from house property for a self-occupied, let-out or deemed let-out house. It is used by owners of residential property. You need to enter the rent received, the rent the house could fetch, the municipal value, municipal tax paid, vacancy and the loan interest, and the result shows the annual value, the deductions and the income or loss from house property.",
     "steps": [
-      "Enter the rent received, the municipal tax paid, the loan interest and the period of letting.",
-      "Choose the property use and the number of owners to match your situation.",
-      "Read the net annual value, the deductions and the income or loss from house property in the result."
+      "Enter the actual rent, the fair rent, the municipal value, the municipal tax paid and the loan interest.",
+      "Choose self-occupied, let-out or deemed let-out and the months of vacancy to match your situation.",
+      "Read the net annual value, the deductions and the income or loss in the result."
     ],
-    "note": "Unrealised rent and vacancy can alter the annual value; confirm the facts for each property."
+    "note": "Interest on a self-occupied house is capped at Rs 2,00,000 or Rs 30,000 and is not allowed under the new regime."
   },
   "rcm": {
     "h1": "GST reverse charge decider",
@@ -903,11 +903,11 @@
     "h1": "Tax saving optimizer",
     "title": "Tax saving optimizer",
     "description": "Plan how to use deductions across investments, insurance and home loan, and compare the old and new regimes. Uses the figures you enter.",
-    "summary": "This tool plans how to use the deduction limits across investments, insurance, pension and home loan, and compares the old and the new regime. It is used by salaried individuals planning their tax-saving investments. You need to enter the income, the deductions you can use, the investments planned and your risk profile, and the result shows a suggested spread of deductions and the regime that results in lower tax.",
+    "summary": "This tool spreads the deduction limits across investments, insurance, NPS and home loan interest and compares the tax under the old and the new regime. It is used by salaried individuals planning tax-saving investments. You need to enter the income, age, the age of your parents, risk appetite, home loan and NPS, and the result shows a suggested spread of deductions and the tax under each regime.",
     "steps": [
-      "Enter the income, the deductions you can use, the investments planned and your risk profile.",
-      "Choose your age and risk preference to match your situation.",
-      "Read a suggested spread of deductions and the regime that results in lower tax in the result."
+      "Enter the annual income and choose your age and your parents' age band.",
+      "Choose your risk appetite, home loan and NPS to match your situation.",
+      "Read the suggested deductions and the tax under each regime in the result."
     ],
     "note": "This is a planning aid and not advice on a product; check that each investment suits your finances."
   },
@@ -1215,13 +1215,13 @@
     "h1": "GST on import of services calculator",
     "title": "GST on import of services calculator",
     "description": "Calculate the integrated GST payable by the recipient on services received from outside India and the credit. Uses the figures you enter.",
-    "summary": "This tool calculates the integrated GST payable by the recipient on services imported from a supplier outside India, and the related input credit. It is used by businesses that pay foreign suppliers for services. You need to enter the value of the services, the rate of GST and the date of supply, and the result shows the tax payable under reverse charge and the credit available.",
+    "summary": "This tool works out the integrated GST on services received from a supplier outside India and shows whether the recipient or the supplier pays it and whether credit is available. It is used by businesses that pay foreign suppliers. You need to enter the value of the service, the type of recipient, the category of service, the use and the rate, and the result shows the IGST and the credit.",
     "steps": [
-      "Enter the value of the services, the rate of GST and the date of supply.",
-      "Choose the nature of the service to match your situation.",
-      "Read the tax payable under reverse charge and the credit available in the result."
+      "Enter the value of the service in rupees and the IGST rate.",
+      "Choose the recipient, the service category and the use to match your situation.",
+      "Read the IGST, who pays it and whether credit is available in the result."
     ],
-    "note": "Imports from related persons may be valued differently; check the rules for the transaction."
+    "note": "This tool covers services only; IGST on imported goods is charged by customs on the bill of entry."
   },
   "tds": {
     "h1": "TDS calculator and rate finder",
@@ -1659,13 +1659,13 @@
     "h1": "Trust registration guide, Section 12AB and 80G",
     "title": "Trust registration guide",
     "description": "Understand the registration cycle for charitable trusts, the forms used and the validity period of each registration.",
-    "summary": "This tool explains the registration of charitable and religious trusts, the forms used and the validity period of each registration. It is used by trustees and accountants of trusts and institutions. You need to enter the stage of the trust: new, existing or renewal, and the result shows the form to use, the validity period and the next date for action.",
+    "summary": "This tool shows the form to use, the validity and the timing for registering a charitable or religious trust, and for approval to give donors a deduction. It is used by trustees and accountants of trusts. You need to select the stage of the trust, such as new, existing, conversion, renewal or modification, and the result shows the form, the validity and the date for action.",
     "steps": [
-      "Enter the stage of the trust: new, existing or renewal.",
-      "Choose the stage of registration to match your situation.",
-      "Read the form to use, the validity period and the next date for action in the result."
+      "Select the stage of the trust and whether approval for donors is also sought.",
+      "Enter the registration date, if any, to match your situation.",
+      "Read the form, the validity and the date for action in the result."
     ],
-    "note": "Registration is granted by the Commissioner; check the current forms and due dates on the portal."
+    "note": "Registration is granted by the Commissioner; forms are renumbered under the Income-tax Rules, 2026, so check the portal."
   },
   "trustapp": {
     "h1": "Trust income application calculator",
@@ -1899,13 +1899,13 @@
     "h1": "DTAA withholding rate finder",
     "title": "DTAA withholding rate finder",
     "description": "Look up indicative withholding tax rates for payments to non-residents under India's tax treaties. Uses the figures you enter.",
-    "summary": "This tool looks up indicative withholding rates for payments to non-residents under India's tax treaties and compares them with the domestic rate. It is used by businesses that pay non-residents and non-resident recipients. You need to enter the country, the type of payment and the amount, and the result shows the treaty rate, the domestic rate and the lower rate.",
+    "summary": "This tool looks up indicative withholding rates for payments to non-residents under India's tax treaties and compares them with the domestic rate. It is used by businesses that pay non-residents. You need to select the country and the nature of the payment, and the result shows the treaty rate, the domestic rate and the lower rate that applies if the documents are held.",
     "steps": [
-      "Enter the country, the type of payment and the amount.",
-      "Choose the country and the type of income to match your situation.",
+      "Select the country of the payee.",
+      "Choose the nature of the income to match your situation.",
       "Read the treaty rate, the domestic rate and the lower rate in the result."
     ],
-    "note": "The rates are indicative; check the treaty text, the protocol and the documents needed to claim the rate."
+    "note": "The rates are indicative and before surcharge and cess; read the treaty text and keep the residency certificate and Form 41."
   },
   "ftc": {
     "h1": "Foreign tax credit calculator for Form 67",

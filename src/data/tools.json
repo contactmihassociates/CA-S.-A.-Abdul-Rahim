@@ -1,5 +1,5 @@
 {
- "app": "/toolkit/app.8fde5fda964b.js",
+ "app": "/toolkit/app.006ae323bcf5.js",
  "css": "/toolkit/toolkit.78efe9c2bf23.css",
  "categories": [
   {
@@ -299,7 +299,7 @@
    "catLabel": "Direct Tax",
    "title": "Chapter VI-A",
    "em": "deduction optimiser",
-   "sub": "80C, 80CCD(1B), 80D, 80E, 80G, 80TTA/TTB — see your shortfall to maximum and saving suggestions."
+   "sub": "Sec 123 (earlier 80C), Sec 124 (earlier 80CCD(1B)), Sec 126 (earlier 80D), Sec 129 (earlier 80E), Sec 133 (earlier 80G) and Sec 153 (earlier 80TTA and 80TTB) of the Income-tax Act, 2025. See how much of each limit you have used and how much room is left."
   },
   {
    "key": "esop",
@@ -740,7 +740,7 @@
    "catLabel": "Direct Tax",
    "title": "Loss Setoff & Carry Forward",
    "em": "cross-head + multi-year planner",
-   "sub": "Indian tax law has strict rules on which losses can offset which incomes (intra-head Sec 70, inter-head Sec 71) and which can be carried forward how long (Sec 71B, Sec 72, Sec 73, Sec 74). This tool runs the cascade for the current financial year, capping HP loss at Rs 2L vs other heads and ring-fencing speculative/capital losses."
+   "sub": "Losses are set off within the same head (Sec 108 of the Income-tax Act, 2025, earlier Sec 70) and then against other heads (Sec 109, earlier Sec 71), and the balance is carried forward under Sec 110 to Sec 113 (earlier Sec 71B to Sec 74). This tool runs the cascade for the year, capping the house property loss at Rs 2 lakh against other heads and keeping speculative and capital losses apart."
   },
   {
    "key": "lrs",
@@ -857,7 +857,7 @@
    "catLabel": "Direct Tax",
    "title": "Income from House Property",
    "em": "GAV → NAV → Sec 24 deductions",
-   "sub": "The full Sec 22-Sec 27 computation chain for rented or self-occupied property. Picks the higher of Municipal Value, Fair Rent and Actual Rent (capped at Standard Rent if rent-controlled), adjusts for vacancy and unrealised rent, then applies the 30% standard deduction and Sec 24(b) interest cap. New regime forfeits self-occupied interest but allows full let-out interest."
+   "sub": "The computation for rented or self-occupied property under Sec 20 to Sec 22 of the Income-tax Act, 2025, earlier Sec 22 to Sec 24. It takes the higher of the rent the property could fetch and the actual rent (capped at the standard rent if rent-controlled), adjusts for vacancy and unrealised rent, deducts municipal tax paid, and then allows 30% of the annual value and the loan interest. Interest on a self-occupied house is capped at Rs 2 lakh and is not allowed under the new regime; interest on a let-out house is allowed in full."
   },
   {
    "key": "rcm",
@@ -893,7 +893,7 @@
    "catLabel": "Direct Tax",
    "title": "Tax Saving Optimizer",
    "em": "suggests optimal deduction mix",
-   "sub": "A planning aide that allocates the standard Rs 1.5L Sec 80C across ELSS / PPF / insurance based on your risk appetite, layers Sec 80D health insurance for self + parents, adds Sec 80CCD(1B) NPS, Sec 24(b) home loan, and Sec 80TTA savings interest. Then computes whether your situation favours old or new regime."
+   "sub": "A planning aid that spreads the Rs 1.5 lakh limit of Sec 123 (earlier 80C) across ELSS, PPF and insurance by risk appetite, adds health insurance under Sec 126 (earlier 80D) for self and parents, NPS under Sec 124 (earlier 80CCD(1B)), home loan interest under Sec 22 (earlier 24(b)) and savings interest under Sec 153 (earlier 80TTA). It then compares the tax under the old and the new regime."
   },
   {
    "key": "sec80tta",
@@ -1126,8 +1126,8 @@
    "cat": "indirect",
    "catLabel": "GST",
    "title": "Import of Services · Sec 5(3) IGST RCM",
-   "em": "18% IGST · ITC recoverable",
-   "sub": "Import of services into India is a supply under IGST. Where recipient is registered, RCM applies — recipient self-invoices and pays 18% IGST. Where service is OIDAR (online information / database access / retrieval — Netflix, Spotify, Adobe etc.) and recipient is non-taxable, the overseas supplier registers under simplified scheme and charges IGST. ITC available to registered recipient if used for taxable supply."
+   "em": "IGST at your rate · ITC recoverable",
+   "sub": "Import of services into India is a supply under IGST. Where the recipient is registered, RCM applies and the recipient pays IGST, usually at 18%. Where service is OIDAR (online information / database access / retrieval — Netflix, Spotify, Adobe etc.) and recipient is non-taxable, the overseas supplier registers under simplified scheme and charges IGST. ITC available to registered recipient if used for taxable supply."
   },
   {
    "key": "tds",
@@ -1460,7 +1460,7 @@
    "catLabel": "Compliance",
    "title": "Sec 12AB · Sec 80G(5) Trust Registration",
    "em": "Form 10A / 10AB · 5-year cycle",
-   "sub": "From 1-Apr-2021 the regime moved to a 5-year cyclical model. Form 10A for new (provisional 3 yrs) or migrating trusts (final 5 yrs). Form 10AB for renewal, conversion of provisional → final, or after substantial modification. Sec 80G donor-side approval follows the same lifecycle."
+   "sub": "Since 1-Apr-2021 registration runs in cycles. A new trust applies on Form 10A for provisional registration of 3 years, and the final registration of 5 years is on Form 10AB, as is renewal. The registration section is now Sec 332 of the Income-tax Act, 2025, earlier Sec 12AB; forms are renumbered under the Income-tax Rules, 2026, so check the portal. Approval for donors under earlier Sec 80G(5) follows a similar cycle."
   },
   {
    "key": "trustapp",
@@ -1640,7 +1640,7 @@
    "catLabel": "NRI / Cross-border",
    "title": "DTAA Withholding Rate",
    "em": "treaty rate finder",
-   "sub": "Indicative withholding rates for payments to non-residents under India's DTAAs. Lower of treaty rate or domestic rate applies (subject to TRC + Form 10F)."
+   "sub": "Indicative withholding rates for payments to non-residents under India's treaties. The lower of the treaty rate and the domestic rate applies, if the payee gives a tax residency certificate and Form 41 (earlier Form 10F). Rates are before surcharge and cess. Treaty relief on salary and capital gains is not modelled, so the domestic rate is shown for them."
   },
   {
    "key": "ftc",

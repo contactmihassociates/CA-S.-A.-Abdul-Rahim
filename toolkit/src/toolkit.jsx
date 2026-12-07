@@ -3557,7 +3557,7 @@
       },[c80C,c80CCD1B,c80D_self,c80D_par,c80E,c80G,c80TTA_B,cap80D_self,cap80D_par,cap80TTA]);
       return (
         <div className="panel">
-          <PanelHead title="Chapter VI-A" em="— deduction optimiser" sub="80C, 80CCD(1B), 80D, 80E, 80G, 80TTA/TTB — see your shortfall to maximum and saving suggestions." meta={`Old regime only<br/>FY ${currentFY()}`}/>
+          <PanelHead title="Chapter VI-A" em="— deduction optimiser" sub="Sec 123 (earlier 80C), Sec 124 (earlier 80CCD(1B)), Sec 126 (earlier 80D), Sec 129 (earlier 80E), Sec 133 (earlier 80G) and Sec 153 (earlier 80TTA and 80TTB) of the Income-tax Act, 2025. See how much of each limit you have used and how much room is left." meta={`Old regime only<br/>FY ${currentFY()}`}/>
           <div className="grid-2">
             <div className="form-group">
               <div className="field"><label>Age band</label><div className="seg-control">
@@ -3570,7 +3570,7 @@
               <NumInput label="80CCD(1B): NPS additional" value={c80CCD1B} setValue={setC80CCD1B} hint="Cap ₹50,000 over and above 80C"/>
               <NumInput label="80D: Self & family health insurance" value={c80D_self} setValue={setC80D_self} hint={`Cap ₹${fmt(cap80D_self)}`}/>
               <NumInput label="80D: Parents' health insurance" value={c80D_par} setValue={setC80D_par} hint={`Cap ₹${fmt(cap80D_par)}`}/>
-              <NumInput label="80E: Education loan interest" value={c80E} setValue={setC80E} hint="No cap · 8 AY · only interest"/>
+              <NumInput label="80E: Education loan interest" value={c80E} setValue={setC80E} hint="No cap · interest only · up to 8 years"/>
               <NumInput label="80G: Donations (qualifying amount)" value={c80G} setValue={setC80G}/>
               <NumInput label={`80${age==="under60"?"TTA":"TTB"}: Savings/FD interest`} value={c80TTA_B} setValue={setC80TTA_B} hint={`Cap ₹${fmt(cap80TTA)}`}/>
             </div>
@@ -3587,9 +3587,9 @@
                   <div className="bd-row"><span className="k">80E / 80G / 80TTA-B</span><span className="v">₹{fmt(totals.v80E+totals.v80G+totals.v80TTA_B)}</span></div>
                 </div>
               </div>
-              {totals.gapTotal>0 && <div className="verdict warn" style={{marginTop:12}}><div className="ic">!</div><div><b>You can still save ₹{fmt(totals.gapTotal)} more</b> in deductions. {totals.gap80CCD1B>0 && `NPS Tier-I has ₹${fmt(totals.gap80CCD1B)} headroom (over and above 80C). `}{totals.gap80C>0 && `80C has ₹${fmt(totals.gap80C)} room — consider ELSS/PPF top-up.`}</div></div>}
+              {totals.gapTotal>0 && <div className="verdict warn" style={{marginTop:12}}><div className="ic">!</div><div><b>You have ₹{fmt(totals.gapTotal)} of deduction room left.</b> {totals.gap80CCD1B>0 && `NPS Tier-I has ₹${fmt(totals.gap80CCD1B)} headroom (over and above 80C). `}{totals.gap80C>0 && `80C has ₹${fmt(totals.gap80C)} room — consider ELSS/PPF top-up.`}</div></div>}
               {totals.gapTotal===0 && <div className="verdict ok" style={{marginTop:12}}><div className="ic">✓</div><div>All Chapter VI-A caps fully utilised.</div></div>}
-              <div className="verdict"><div className="ic">i</div><div>Most of Chapter VI-A is <b>not available in the new regime</b> (Sec 115BAC). Use Income Tax tool to compare regimes.</div></div>
+              <div className="verdict"><div className="ic">i</div><div>Most of Chapter VI-A is <b>not available in the new regime</b> (Sec 202, earlier Sec 115BAC). Use the income tax calculator to compare regimes.</div></div>
             </div>
           </div>
         </div>
@@ -4328,19 +4328,21 @@
         { k:"royalty",  l:"Royalty" },
         { k:"fts",      l:"Fees for Technical Services" },
         { k:"salary",   l:"Salary (employment)" },
-        { k:"cgEquity", l:"Capital gains — equity" },
-        { k:"cgProperty",l:"Capital gains — property" },
+        { k:"cgEquity", l:"Capital gains, listed equity (short-term)" },
+        { k:"cgProperty",l:"Capital gains, immovable property (long-term)" },
       ];
-      const DOMESTIC_RATES = { dividend:20, interest:20, royalty:20, fts:20, salary:30, cgEquity:20, cgProperty:20 };
+      const DOMESTIC_RATES = { dividend:20, interest:20, royalty:20, fts:20, salary:30, cgEquity:20, cgProperty:12.5 };
+      const NOT_MODELLED = ["salary","cgEquity","cgProperty"];
       const r = useMemo(() => {
-        const dtaaRate = RATES[country][incomeType];
         const domesticRate = DOMESTIC_RATES[incomeType];
+        const modelled = !NOT_MODELLED.includes(incomeType);
+        const dtaaRate = modelled ? RATES[country][incomeType] : domesticRate;
         const applicable = Math.min(dtaaRate, domesticRate);
-        return { dtaaRate, domesticRate, applicable, info: RATES[country] };
+        return { dtaaRate, domesticRate, applicable, modelled, info: RATES[country] };
       }, [country, incomeType]);
       return (
         <div className="panel">
-          <PanelHead title="DTAA Withholding Rate" em="— treaty rate finder" sub="Indicative withholding rates for payments to non-residents under India's DTAAs. Lower of treaty rate or domestic rate applies (subject to TRC + Form 10F)." meta="Sec 90 · Sec 195"/>
+          <PanelHead title="DTAA Withholding Rate" em="— treaty rate finder" sub="Indicative withholding rates for payments to non-residents under India's treaties. The lower of the treaty rate and the domestic rate applies, if the payee gives a tax residency certificate and Form 41 (earlier Form 10F). Rates are before surcharge and cess. Treaty relief on salary and capital gains is not modelled, so the domestic rate is shown for them." meta="Sec 159 (earlier 90) · Sec 393 (earlier 195)"/>
           <div className="grid-2">
             <div className="form-group">
               <div className="field"><label>Country of payee</label>
@@ -4353,20 +4355,20 @@
                   {TYPES.map(t=><option key={t.k} value={t.k}>{t.l}</option>)}
                 </select>
               </div>
-              <div className="verdict warn"><div className="ic">!</div><div><b>Documents required to claim DTAA rate:</b> Tax Residency Certificate (TRC) from payee's country, Form 10F filed online, PAN of payee, and self-declaration of no PE in India.</div></div>
+              <div className="verdict warn"><div className="ic">!</div><div><b>Documents to claim the treaty rate:</b> tax residency certificate from the payee's country as required by Sec 159, Form 41 (earlier Form 10F), the payee's PAN, and a declaration that there is no permanent establishment in India.</div></div>
             </div>
             <div>
               <div className="result">
                 <div className="label">Applicable withholding rate</div>
                 <div className="big">{r.applicable}<span style={{fontSize:"24px",color:"var(--gold)",marginLeft:"4px"}}>%</span></div>
-                <div className="sub">{r.info.flag} {r.info.label} · {TYPES.find(t=>t.k===incomeType)?.l}</div>
+                <div className="sub">{r.info.flag} {r.info.label} · {TYPES.find(t=>t.k===incomeType)?.l}{r.modelled ? "" : " · treaty relief not modelled"}</div>
                 <div className="breakdown">
                   <div className="bd-row"><span className="k">Domestic withholding rate</span><span className="v">{r.domesticRate}%</span></div>
                   <div className="bd-row"><span className="k">DTAA treaty rate</span><span className="v">{r.dtaaRate}%</span></div>
                   <div className="bd-row total"><span className="k">Effective rate (lower of two)</span><span className="v">{r.applicable}%</span></div>
                 </div>
               </div>
-              <div className="verdict"><div className="ic">i</div><div>Without TRC / Form 10F / PAN, <b>Sec 397(2) (earlier 206AA)</b> kicks in — withholding becomes the higher of 20% or the applicable rate. Without the TRC and Form 10F the treaty rate is not available at all. Always collect documents before remittance.</div></div>
+              <div className="verdict"><div className="ic">i</div><div>Without a PAN, <b>Sec 397(2) (earlier 206AA)</b> applies and withholding becomes the higher of 20% or the applicable rate. Without the residency certificate and Form 41 (earlier Form 10F) the treaty rate is not available at all. Always collect documents before remittance.</div></div>
             </div>
           </div>
         </div>
@@ -5369,17 +5371,17 @@
         const totalDeductions = sec80C_total + sec80D_total + sec80CCD1B + sec24b + sec80TTA + stdDed;
         const totalTaxSaved = tax80C + tax80D + taxCCD1B + tax24b + tax80TTA + taxStdDed;
         const taxableOld = Math.max(0, income - totalDeductions);
-        const taxOld = calcIncomeTax({ grossIncome: income, regime: "old", section80C: sec80C_total, section80D: sec80D_total, hra: 0, homeLoan: sec24b, nps: sec80CCD1B, nps80CCD2: 0, age, otherDeductions: 0, isPensioner: false });
-        const taxNew = calcIncomeTax({ grossIncome: income, regime: "new", section80C: 0, section80D: 0, hra: 0, homeLoan: 0, nps: 0, nps80CCD2: 0, age, otherDeductions: 0, isPensioner: false });
+        const taxOld = calcIncomeTax({ grossIncome: income, regime: "old", section80C: sec80C_total, section80D: sec80D_total, hra: 0, homeLoan: sec24b, nps: sec80CCD1B, nps80CCD2: 0, age, otherDeductions: sec80TTA, isPensioner: false, yearKey: y.key });
+        const taxNew = calcIncomeTax({ grossIncome: income, regime: "new", section80C: 0, section80D: 0, hra: 0, homeLoan: 0, nps: 0, nps80CCD2: 0, age, otherDeductions: 0, isPensioner: false, yearKey: y.key });
         const recommendedRegime = taxOld.totalTax < taxNew.totalTax ? "old" : "new";
         const savings = Math.abs(taxOld.totalTax - taxNew.totalTax);
 
         return { sec80C_total, elss, ppf, lifeInsurance, sec80C_left, tax80C, sec80D_self, sec80D_parents, sec80D_total, tax80D, sec80CCD1B, taxCCD1B, sec24b, tax24b, sec80TTA, tax80TTA, stdDed, taxStdDed, totalDeductions, totalTaxSaved, taxableOld, taxOld, taxNew, recommendedRegime, savings };
-      }, [income, age, parentsCovered, hasHomeLoan, hasNps, risk]);
+      }, [income, age, parentsCovered, hasHomeLoan, hasNps, risk, y.key]);
 
       return (
         <div className="panel">
-          <PanelHead title="Tax Saving Optimizer" em="— suggests optimal deduction mix" sub="A planning aide that allocates the standard ₹1.5L Sec 80C across ELSS / PPF / insurance based on your risk appetite, layers Sec 80D health insurance for self + parents, adds Sec 80CCD(1B) NPS, Sec 24(b) home loan, and Sec 80TTA savings interest. Then computes whether your situation favours old or new regime." meta={`FY ${currentFY()}<br/>old vs new`}/>
+          <PanelHead title="Tax Saving Optimizer" em="— suggests optimal deduction mix" sub="A planning aid that spreads the ₹1.5 lakh limit of Sec 123 (earlier 80C) across ELSS, PPF and insurance by risk appetite, adds health insurance under Sec 126 (earlier 80D) for self and parents, NPS under Sec 124 (earlier 80CCD(1B)), home loan interest under Sec 22 (earlier 24(b)) and savings interest under Sec 153 (earlier 80TTA). It then compares the tax under the old and the new regime." meta={`FY ${currentFY()}<br/>old vs new`}/>
           <div className="grid-2col">
             <div>
               <NumInput label="Annual income (gross)" value={income} setValue={setIncome}/>
@@ -5425,13 +5427,13 @@
               <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>◆ Recommended allocation</div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:"var(--fg-dim)"}}>Sec 80C — ELSS (equity, 3-yr lock)</span><b>₹{fmt(result.elss)}</b></div>
-                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:"var(--fg-dim)"}}>Sec 80C — PPF (7.1% tax-free)</span><b>₹{fmt(result.ppf)}</b></div>
+                <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:"var(--fg-dim)"}}>Sec 80C — PPF (interest exempt)</span><b>₹{fmt(result.ppf)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:"var(--fg-dim)"}}>Sec 80C — Term/life insurance</span><b>₹{fmt(result.lifeInsurance)}</b></div>
                 {result.sec80C_left > 0 && <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:"var(--fg-dim)"}}>Sec 80C — Buffer (NSC / 5-yr FD)</span><b>₹{fmt(result.sec80C_left)}</b></div>}
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:"var(--fg-dim)"}}>Sec 80D — Self family health</span><b>₹{fmt(result.sec80D_self)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:"var(--fg-dim)"}}>Sec 80D — Parents health</span><b>₹{fmt(result.sec80D_parents)}</b></div>
                 {result.sec80CCD1B > 0 && <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:"var(--fg-dim)"}}>Sec 80CCD(1B) — NPS extra</span><b>₹{fmt(result.sec80CCD1B)}</b></div>}
-                {result.sec24b > 0 && <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:"var(--fg-dim)"}}>Sec 24(b) — Home loan interest</span><b>₹{fmt(result.sec24b)}</b></div>}
+                {result.sec24b > 0 && <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:"var(--fg-dim)"}}>Sec 22 — Home loan interest</span><b>₹{fmt(result.sec24b)}</b></div>}
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:"var(--fg-dim)"}}>Sec 80TTA/TTB — SB interest</span><b>₹{fmt(result.sec80TTA)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:"var(--fg-dim)"}}>Standard deduction Sec 16(ia)</span><b>₹{fmt(result.stdDed)}</b></div>
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"8px",display:"flex",justifyContent:"space-between",fontSize:"14px"}}><span style={{fontWeight:700}}>Total deductions</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.totalDeductions)}</b></div>
@@ -5444,7 +5446,7 @@
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>Saves ₹{fmt(result.savings)} vs the other regime · Tax under Old ₹{fmt(result.taxOld.totalTax)} · New ₹{fmt(result.taxNew.totalTax)}</div>
               </div>
               <div className="verdict ok"><div className="ic">✓</div><div><b>Break-even rule of thumb:</b> if your eligible deductions cross ~₹4L (income ₹15-30L), old regime usually wins. Below that, the new regime's lower slabs and Sec 87A rebate (up to {lakh(rulesFor(y.key).rebate87A.new.incomeLimit)}) dominate.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Discipline beats optimization:</b> the best allocation is one you can sustain monthly via SIP/ECS. ELSS is volatile but compounds aggressively; PPF is bulletproof; insurance must be term, not endowment.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Spread of investments:</b> choose an allocation you can keep up every month. ELSS returns vary with the market and each instalment is locked in for three years; PPF interest is set by the Government every quarter; and life insurance should be chosen for the cover it gives.</div></div>
             </div>
           </div>
           <RulesSource/>
@@ -5759,7 +5761,7 @@
 
     // Income from House Property — Annual Value computation per Sec 22-Sec 27.
     const HousePropertyTool = () => {
-      const [propStatus, setPropStatus] = useToolState("hp.status", "letout");
+      const [propStatus, setPropStatus] = useToolState("hp.status", "let-out");
       const [actualRent, setActualRent] = useToolState("hp.rent", 360000);
       const [marketRent, setMarketRent] = useToolState("hp.market", 420000);
       const [municipalValue, setMunicipalValue] = useToolState("hp.mv", 280000);
@@ -5769,6 +5771,7 @@
       const [municipalTaxesPaid, setMunicipalTaxesPaid] = useToolState("hp.muniTax", 18000);
       const [homeLoanInterest, setHomeLoanInterest] = useToolState("hp.loanInt", 240000);
       const [preConstructionTotal, setPreConstructionTotal] = useToolState("hp.preConst", 0);
+      const [loanQualifies, setLoanQualifies] = useToolState("hp.loanOk", true);
 
       const result = useMemo(() => {
         // Step 1: Expected rent = higher of MV, FR; capped at SR if SR > 0
@@ -5791,7 +5794,7 @@
         // Step 4: Deductions u/s 24
         const stdDed = Math.round(nav * 0.30);
         // Sec 24(b) interest cap
-        const intCap = propStatus === "self-occupied" ? 200000 : Infinity;
+        const intCap = propStatus === "self-occupied" ? (loanQualifies ? 200000 : 30000) : Infinity;
         const preConstAnnual = preConstructionTotal / 5; // 5 equal instalments
         const totalInt = homeLoanInterest + preConstAnnual;
         const allowedInt = Math.min(totalInt, intCap);
@@ -5801,11 +5804,11 @@
         const lossUseable = hpIncome < 0 ? Math.min(-hpIncome, 200000) : 0;
         const lossCarried = hpIncome < 0 ? Math.max(0, -hpIncome - 200000) : 0;
         return { expected, gav, nav, stdDed, allowedInt, preConstAnnual, intDisallowed, hpIncome, lossUseable, lossCarried };
-      }, [propStatus, actualRent, marketRent, municipalValue, standardRent, vacancyMonths, unrealisedRent, municipalTaxesPaid, homeLoanInterest, preConstructionTotal]);
+      }, [propStatus, actualRent, marketRent, municipalValue, standardRent, vacancyMonths, unrealisedRent, municipalTaxesPaid, homeLoanInterest, preConstructionTotal, loanQualifies]);
 
       return (
         <div className="panel">
-          <PanelHead title="Income from House Property" em="— GAV → NAV → Sec 24 deductions" sub="The full Sec 22-Sec 27 computation chain for rented or self-occupied property. Picks the higher of Municipal Value, Fair Rent and Actual Rent (capped at Standard Rent if rent-controlled), adjusts for vacancy and unrealised rent, then applies the 30% standard deduction and Sec 24(b) interest cap. New regime forfeits self-occupied interest but allows full let-out interest." meta={`FY ${currentFY()}<br/>Sec 22 · Sec 23 · Sec 24`}/>
+          <PanelHead title="Income from House Property" em="— GAV → NAV → Sec 24 deductions" sub="The computation for rented or self-occupied property under Sec 20 to Sec 22 of the Income-tax Act, 2025, earlier Sec 22 to Sec 24. It takes the higher of the rent the property could fetch and the actual rent (capped at the standard rent if rent-controlled), adjusts for vacancy and unrealised rent, deducts municipal tax paid, and then allows 30% of the annual value and the loan interest. Interest on a self-occupied house is capped at Rs 2 lakh and is not allowed under the new regime; interest on a let-out house is allowed in full." meta={`FY ${currentFY()}<br/>Sec 20 · Sec 21 · Sec 22`}/>
           <div className="grid-2col">
             <div>
               <div className="field">
@@ -5829,6 +5832,15 @@
               <NumInput label="Municipal taxes paid (you, owner)" value={municipalTaxesPaid} setValue={setMunicipalTaxesPaid}/>
               <NumInput label="Home loan interest (current year)" value={homeLoanInterest} setValue={setHomeLoanInterest}/>
               <NumInput label="Pre-construction interest (total)" value={preConstructionTotal} setValue={setPreConstructionTotal} hint="Divided into 5 equal annual instalments"/>
+              {propStatus === "self-occupied" && (
+                <div className="field">
+                  <label>Loan taken to buy or build, completed within 5 years, with the lender's certificate?</label>
+                  <div className="seg-control">
+                    <button className={loanQualifies?"active":""} onClick={()=>setLoanQualifies(true)}>Yes (Rs 2 lakh cap)</button>
+                    <button className={!loanQualifies?"active":""} onClick={()=>setLoanQualifies(false)}>No (Rs 30,000 cap)</button>
+                  </div>
+                </div>
+              )}
             </div>
             <div>
               <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
@@ -5837,20 +5849,20 @@
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Gross Annual Value</span><b>₹{fmt(result.gav)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>(−) Municipal taxes paid</span><b>−₹{fmt(municipalTaxesPaid)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px",borderTop:"1px dashed var(--line-soft)",marginTop:"4px",paddingTop:"8px"}}><span style={{color:"var(--fg-dim)"}}>Net Annual Value</span><b>₹{fmt(result.nav)}</b></div>
-                <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>(−) Sec 24(a) Std ded 30%</span><b>−₹{fmt(result.stdDed)}</b></div>
-                <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>(−) Sec 24(b) Interest{result.intDisallowed>0?` (${fmt(result.intDisallowed)} disallowed)`:""}</span><b>−₹{fmt(result.allowedInt)}</b></div>
+                <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>(−) Sec 22(1)(a) deduction, 30%</span><b>−₹{fmt(result.stdDed)}</b></div>
+                <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>(−) Sec 22(1)(b), (c) Interest{result.intDisallowed>0?` (${fmt(result.intDisallowed)} disallowed)`:""}</span><b>−₹{fmt(result.allowedInt)}</b></div>
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"10px",display:"flex",justifyContent:"space-between",fontSize:"16px"}}><span style={{fontWeight:700}}>{result.hpIncome>=0?"HP income":"HP loss"}</span><b style={{fontFamily:"var(--mono)",color:result.hpIncome<0?"var(--danger,#C0392B)":"var(--gold,#FFB400)"}}>₹{fmt(Math.abs(result.hpIncome))}</b></div>
               </div>
               {result.hpIncome < 0 && (
                 <div style={{padding:"14px",borderRadius:"10px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
-                  <div style={{fontSize:"11px",letterSpacing:"0.1em",textTransform:"uppercase",color:"var(--fg-soft)",fontWeight:700,marginBottom:"6px"}}>Loss treatment Sec 71B</div>
+                  <div style={{fontSize:"11px",letterSpacing:"0.1em",textTransform:"uppercase",color:"var(--fg-soft)",fontWeight:700,marginBottom:"6px"}}>Loss treatment, Sec 109 and Sec 110</div>
                   <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Available this year (cap ₹2L)</span><b>₹{fmt(result.lossUseable)}</b></div>
                   {result.lossCarried > 0 && <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Carried forward (8 yrs vs HP only)</span><b>₹{fmt(result.lossCarried)}</b></div>}
                 </div>
               )}
-              <div className="verdict ok"><div className="ic">✓</div><div><b>Sec 24(b) interest:</b> ₹2L cap for self-occupied; no cap for let-out (full deduction). Pre-construction interest is claimable in 5 equal instalments starting the year construction completes.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>"Deemed let-out":</b> if you own 3+ houses (FA 2019 raised from 2 → no longer limited to 2 self-occupied), all beyond 2 are deemed let-out at notional rent. Pick the 2 best self-occupied ones.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Municipal taxes:</b> deductible ONLY if paid by owner (not tenant) and ONLY in the year of actual payment. Property tax paid for prior years lumped together is fully deductible in that single year.</div></div>
+              <div className="verdict ok"><div className="ic">✓</div><div><b>Interest, Sec 22(1)(b) and (c):</b> capped at ₹2L for a self-occupied house bought or built with a loan and completed within five years of the loan, and at ₹30,000 otherwise; no cap for a let-out house. Pre-construction interest is claimable in 5 equal instalments starting the year construction completes.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Two houses at nil value:</b> under Sec 21(6) and (7), the annual value is nil only for two houses that you specify as your own residence. Any other house is valued at the rent it could fetch, even if it is not let, which is the “deemed let-out” option here.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Municipal taxes:</b> reduced from the annual value only if the owner paid them in the tax year, whichever year they relate to (Sec 21(3)). Tax paid by the tenant is not deducted.</div></div>
             </div>
           </div>
         </div>
@@ -6863,7 +6875,6 @@
       const result = useMemo(() => {
         // Sec 71B - House property loss: setoff vs any head capped at ₹2L
         const hpToSetoff = Math.min(hpLoss, 200000);
-        const hpCarried = hpLoss - hpToSetoff;
         let salaryRem = salaryInc;
         let othRem = othInc;
         // Apply HP loss vs salary first
@@ -6872,6 +6883,7 @@
         const hpRemainder = hpToSetoff - hpVsSalary;
         const hpVsOth = Math.min(hpRemainder, othRem);
         othRem -= hpVsOth;
+        const hpCarried = hpLoss - hpVsSalary - hpVsOth;
         // Sec 72 - Business loss (non-speculative): setoff vs any head except salary
         const bizVsOth = Math.min(bizLoss, othRem);
         othRem -= bizVsOth;
@@ -6892,18 +6904,18 @@
 
       return (
         <div className="panel">
-          <PanelHead title="Loss Setoff & Carry Forward" em="— cross-head + multi-year planner" sub="Indian tax law has strict rules on which losses can offset which incomes (intra-head Sec 70, inter-head Sec 71) and which can be carried forward how long (Sec 71B, Sec 72, Sec 73, Sec 74). This tool runs the cascade for the current financial year, capping HP loss at ₹2L vs other heads and ring-fencing speculative/capital losses." meta={`FY ${currentFY()}<br/>Sec 70-74`}/>
+          <PanelHead title="Loss Setoff & Carry Forward" em="— cross-head + multi-year planner" sub="Losses are set off within the same head (Sec 108 of the Income-tax Act, 2025, earlier Sec 70) and then against other heads (Sec 109, earlier Sec 71), and the balance is carried forward under Sec 110 to Sec 113 (earlier Sec 71B to Sec 74). This tool runs the cascade for the year, capping the house property loss at ₹2 lakh against other heads and keeping speculative and capital losses apart." meta={`FY ${currentFY()}<br/>Sec 108 to 113`}/>
           <div className="grid-2col">
             <div>
               <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>◆ Income</div>
               <NumInput label="Salary income" value={salaryInc} setValue={setSalaryInc}/>
               <NumInput label="Other sources (interest, dividend)" value={othInc} setValue={setOthInc}/>
               <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginTop:"14px",marginBottom:"10px"}}>◆ Losses</div>
-              <NumInput label="House property loss" value={hpLoss} setValue={setHpLoss} hint="Sec 71B — capped at ₹2L vs other heads"/>
-              <NumInput label="Business / professional loss (non-spec)" value={bizLoss} setValue={setBizLoss} hint="Sec 72 — except salary; carry 8 yrs"/>
-              <NumInput label="Speculative loss (intraday)" value={specLoss} setValue={setSpecLoss} hint="Sec 73 — vs speculative only; 4 yrs"/>
-              <NumInput label="Short-term capital loss" value={stcLoss} setValue={setStcLoss} hint="Sec 74 — vs STCG/LTCG; 8 yrs"/>
-              <NumInput label="Long-term capital loss" value={ltcLoss} setValue={setLtcLoss} hint="Sec 74 — vs LTCG only; 8 yrs"/>
+              <NumInput label="House property loss" value={hpLoss} setValue={setHpLoss} hint="Sec 109 and 110 — capped at ₹2L vs other heads; 8 years"/>
+              <NumInput label="Business / professional loss (non-spec)" value={bizLoss} setValue={setBizLoss} hint="Sec 112 — not against salary; carry 8 yrs"/>
+              <NumInput label="Speculative loss (intraday)" value={specLoss} setValue={setSpecLoss} hint="Sec 113 — vs speculative only; 4 yrs"/>
+              <NumInput label="Short-term capital loss" value={stcLoss} setValue={setStcLoss} hint="Sec 111 — vs short or long-term gains; 8 yrs"/>
+              <NumInput label="Long-term capital loss" value={ltcLoss} setValue={setLtcLoss} hint="Sec 111 — vs long-term gains only; 8 yrs"/>
             </div>
             <div>
               <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
@@ -6921,9 +6933,9 @@
                 {result.stcCarried > 0 && <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:"var(--fg-dim)"}}>STCL → 8 yrs</span><b>₹{fmt(result.stcCarried)}</b></div>}
                 {result.ltcCarried > 0 && <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:"var(--fg-dim)"}}>LTCL → 8 yrs (vs LTCG only)</span><b>₹{fmt(result.ltcCarried)}</b></div>}
               </div>
-              <div className="verdict ok"><div className="ic">✓</div><div><b>Must file ITR by due date u/s 139(1)</b> to carry forward losses. Belated returns u/s 139(4) lose this right (except HP loss, which carries regardless).</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Inter-head rule Sec 71:</b> business losses CANNOT offset salary. HP loss is the only "loss" that can reduce salary (capped at ₹2L). Speculative and LTCL are ring-fenced.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>VDA losses (Sec 115BBH):</b> cannot be set off at all — not vs other VDA gains, not vs any head, no carry forward. Treated separately.</div></div>
+              <div className="verdict ok"><div className="ic">✓</div><div><b>File the return by the due date</b> to carry forward most losses. A belated return loses this right, except for the house property loss, which still carries forward.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Inter-head rule, Sec 109:</b> a business loss cannot be set off against salary. A house property loss can reduce salary, up to ₹2 lakh. A capital loss cannot be set off against other heads.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Losses on virtual digital assets:</b> they cannot be set off against any other income, or against gains on another virtual digital asset, and they are not carried forward.</div></div>
             </div>
           </div>
         </div>
@@ -10547,9 +10559,9 @@
       const result = useMemo(() => {
         let form, deadline, validityText, badge;
         if (trustStage === "new") {
-          form = "Form 10A — within 1 month from commencement of activities";
+          form = "Form 10A — provisional registration";
           validityText = "Provisional · 3 years";
-          deadline = "Apply BEFORE activities start (or within 1 month after).";
+          deadline = "Apply before the first year for which registration is wanted; check the due date on the portal.";
           badge = "Newly formed";
         } else if (trustStage === "existing") {
           form = "Form 10A — within 3 months from 1-Apr-2021 (or extended date)";
@@ -10562,9 +10574,9 @@
           deadline = "Must apply ≥ 6 months before existing registration lapses.";
           badge = "Renewal";
         } else if (trustStage === "convert") {
-          form = "Form 10AB — within 6 months of completion of activities";
+          form = "Form 10AB — final registration";
           validityText = "Final · 5 years";
-          deadline = "Within 6 months after provisional period or commencement of activities.";
+          deadline = "At least 6 months before the provisional registration expires, or within 6 months of starting activities, whichever is earlier.";
           badge = "Provisional → Final";
         } else {
           form = "Form 10AB — within 30 days of substantial change";
@@ -10577,7 +10589,7 @@
 
       return (
         <div className="panel">
-          <PanelHead title="Sec 12AB · Sec 80G(5) Trust Registration" em="— Form 10A / 10AB · 5-year cycle" sub="From 1-Apr-2021 the regime moved to a 5-year cyclical model. Form 10A for new (provisional 3 yrs) or migrating trusts (final 5 yrs). Form 10AB for renewal, conversion of provisional → final, or after substantial modification. Sec 80G donor-side approval follows the same lifecycle." meta={`Sec 12AB · Sec 80G(5)<br/>FA 2020 + 2022 · Form 10A/10AB`}/>
+          <PanelHead title="Sec 12AB · Sec 80G(5) Trust Registration" em="— Form 10A / 10AB · 5-year cycle" sub="Since 1-Apr-2021 registration runs in cycles. A new trust applies on Form 10A for provisional registration of 3 years, and the final registration of 5 years is on Form 10AB, as is renewal. The registration section is now Sec 332 of the Income-tax Act, 2025, earlier Sec 12AB; forms are renumbered under the Income-tax Rules, 2026, so check the portal. Approval for donors under earlier Sec 80G(5) follows a similar cycle." meta={`Sec 332 (earlier 12AB) · 80G(5)<br/>Form 10A/10AB`}/>
           <div className="grid-2col">
             <div>
               <div className="field">
@@ -10601,7 +10613,7 @@
                   <button className={!intent80G?"active":""} onClick={()=>setIntent80G(false)}>No — only Sec 12AB</button>
                 </div>
               </div>
-              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Sec 80G(5) and Sec 12AB are separate but identical forms.</b> File Form 10A (or 10AB) twice — once for Sec 12AB, once for Sec 80G(5). System generates two URNs.</div></div>
+              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Registration and donor approval are separate applications.</b> The same form is filed once for registration and again for approval under earlier Sec 80G(5), and each gets its own acknowledgement.</div></div>
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
@@ -10618,8 +10630,8 @@
                 <div>• Note on activities &amp; objects</div>
                 <div>• DSC or EVC of authorised signatory</div>
               </div>
-              <div className="verdict ok"><div className="ic">✓</div><div><b>Auto-approval for Sec 12AB</b> (Form 10A new trusts) — the CPC processes within 1 month based on documents. PCIT scrutiny applies only to Form 10AB conversions.</div></div>
-              <div className="verdict warn" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>Missed renewal? Loss is permanent.</b> Without registration, the trust is taxed at maximum marginal rate (30%+) on entire surplus. No retrospective grant — re-application restarts the provisional cycle.</div></div>
+              <div className="verdict ok"><div className="ic">✓</div><div><b>Provisional registration</b> on Form 10A is granted on the documents filed. Final registration on Form 10AB is decided by the Commissioner after examining the activities and the objects.</div></div>
+              <div className="verdict warn" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>Apply on time.</b> Without a valid registration the trust loses the exemption on its income, and a fresh application is needed once the registration has lapsed. File the renewal at least six months before expiry.</div></div>
               {intent80G && <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Form 10BD reporting</b> (donations received) and Form 10BE (certificate to donor) are mandatory from FY 2021-22. Donor cannot claim Sec 80G without 10BE.</div></div>}
             </div>
           </div>
@@ -13933,12 +13945,13 @@
     // Sec 5(3) IGST — Import of services under RCM (incl. OIDAR by registered recipient).
     const ImportSvcRCMTool = () => {
       const [importValue, setImportValue] = useToolState("imps.val", 1000000);
+      const [gstRatePct, setGstRatePct] = useToolState("imps.rate", 18);
       const [recipientType, setRecipientType] = useToolState("imps.rec", "registered");
       const [taxableUse, setTaxableUse] = useToolState("imps.use", "taxable");
       const [serviceCategory, setServiceCategory] = useToolState("imps.cat", "general");
 
       const result = useMemo(() => {
-        const igstRate = 0.18;
+        const igstRate = Math.max(0, gstRatePct) / 100;
         let payable;
         if (serviceCategory === "oidar" && recipientType !== "registered") {
           // OIDAR — overseas service provider charges + pays IGST (after FA 2023 broadened)
@@ -13953,14 +13966,15 @@
         const igst = payable === "Not taxable (individual personal use)" ? 0 : Math.round(importValue * igstRate);
         const itcAvailable = recipientType === "registered" && taxableUse === "taxable";
         return { igstRate, igst, payable, itcAvailable };
-      }, [importValue, recipientType, taxableUse, serviceCategory]);
+      }, [importValue, recipientType, taxableUse, serviceCategory, gstRatePct]);
 
       return (
         <div className="panel">
-          <PanelHead title="Import of Services · Sec 5(3) IGST RCM" em="— 18% IGST · ITC recoverable" sub="Import of services into India is a supply under IGST. Where recipient is registered, RCM applies — recipient self-invoices and pays 18% IGST. Where service is OIDAR (online information / database access / retrieval — Netflix, Spotify, Adobe etc.) and recipient is non-taxable, the overseas supplier registers under simplified scheme and charges IGST. ITC available to registered recipient if used for taxable supply." meta={`Sec 5(3) IGST · Sec 13(1)(a)<br/>OIDAR scheme`}/>
+          <PanelHead title="Import of Services · Sec 5(3) IGST RCM" em="— IGST at your rate · ITC recoverable" sub="Import of services into India is a supply under IGST. Where the recipient is registered, RCM applies and the recipient pays IGST, usually at 18%. Where service is OIDAR (online information / database access / retrieval — Netflix, Spotify, Adobe etc.) and recipient is non-taxable, the overseas supplier registers under simplified scheme and charges IGST. ITC available to registered recipient if used for taxable supply." meta={`Sec 5(3) IGST · Sec 13(1)(a)<br/>OIDAR scheme`}/>
           <div className="grid-2col">
             <div>
               <NumInput label="Service value (FX × rate)" value={importValue} setValue={setImportValue}/>
+              <NumInput label="IGST rate" value={gstRatePct} setValue={setGstRatePct} suffix="%" max={40} hint="18% for most services"/>
               <div className="field">
                 <label>Recipient in India</label>
                 <select value={recipientType} onChange={e=>setRecipientType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
@@ -13988,7 +14002,7 @@
                   <button className={taxableUse==="personal"?"active":""} onClick={()=>setTaxableUse("personal")}>Non-business / personal</button>
                 </div>
               </div>
-              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Place of supply for import:</b> Sec 13(2) IGST — location of recipient (India). Hence place is in India, recipient is liable for IGST under RCM. Forex conversion is at the rate as on the date of invoice or payment (whichever earlier).</div></div>
+              <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Place of supply for import:</b> Sec 13(2) IGST — location of recipient (India). Hence place is in India, recipient is liable for IGST under RCM. Foreign currency is converted at the RBI reference rate on the date of the time of supply (Rule 34 of the CGST Rules).</div></div>
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
@@ -14001,7 +14015,7 @@
                 {result.itcAvailable ? <div>Recipient pays IGST under RCM, then claims it back as ITC in same GSTR-3B. Net cash effect is timing-only (cash flow during the same return period).</div> : taxableUse === "exempt" ? <div>Use is for exempt supply — proportional ITC reversal under Rule 42.</div> : taxableUse === "personal" ? <div>Personal/non-business use — no ITC. IGST is a real cost.</div> : <div>Specific ineligibility (Sec 17(5)) may apply.</div>}
               </div>
               <div className="verdict warn"><div className="ic">⚠</div><div><b>OIDAR pre/post FA 2023:</b> earlier "essentially automated with minimal human intervention" was a defence; FA 2023 removed it, broadening OIDAR coverage. Netflix, Spotify, AWS console, Adobe CC all now firmly within OIDAR.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Self-invoice required:</b> RCM transactions need the recipient to issue a self-invoice (Rule 46) — typically dated as the payment / accounting date. Without self-invoice, ITC may be denied at audit.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Invoice and payment:</b> under Sec 31(3)(f) of the CGST Act the recipient issues an invoice for the reverse charge supply, and credit is available only after the tax is paid in cash through GSTR-3B.</div></div>
               <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>LRS TCS:</b> an individual who pays for foreign services through a remittance under the Liberalised Remittance Scheme may also bear TCS under Sec 394 (earlier 206C(1G)): 20% on the amount above ₹10 lakh in the tax year for most purposes. See the LRS calculator.</div></div>
             </div>
           </div>
@@ -14436,17 +14450,27 @@
       const [act, setAct] = useToolState("epfd.act", "epf");
 
       const result = useMemo(() => {
-        // Sec 14B EPF / Sec 85B ESI damages graded by days of delay
-        let rate, band;
-        if (daysLate <= 60) { rate = 5; band = "≤ 2 months"; }
-        else if (daysLate <= 120) { rate = 10; band = "2-4 months"; }
-        else if (daysLate <= 180) { rate = 15; band = "4-6 months"; }
-        else { rate = 25; band = "&gt; 6 months"; }
-        const damages = Math.round(unpaidContrib * rate / 100);
-        // Sec 7Q interest @ 12% p.a. simple
-        const interestRate = 0.12;
-        const interest = Math.round(unpaidContrib * interestRate * daysLate / 365);
-        return { rate, band, damages, interest, total: damages + interest };
+        const unpaid = Math.max(0, unpaidContrib), days = Math.max(0, daysLate);
+        let damages, rate, band, interestLabel;
+        if (act === "epf") {
+          // Para 32A of the EPF Scheme as amended on 14 June 2024: 1% of the arrears for each month or part of a month
+          const months = Math.ceil(days / 30);
+          rate = months; band = months + (months === 1 ? " month or part" : " months or part");
+          damages = Math.round(unpaid * months / 100);
+          interestLabel = "Sec 7Q interest @ 12% p.a.";
+        } else {
+          // Regulation 31C of the ESI (General) Regulations, 1950: rate per annum by period of delay
+          if (days < 60) { rate = 5; band = "Under 2 months"; }
+          else if (days < 120) { rate = 10; band = "2 to under 4 months"; }
+          else if (days < 180) { rate = 15; band = "4 to under 6 months"; }
+          else { rate = 25; band = "6 months and above"; }
+          damages = Math.round(unpaid * rate / 100 * days / 365);
+          interestLabel = "Sec 39(5)(a) interest @ 12% p.a.";
+        }
+        // Damages cannot exceed the arrears
+        damages = Math.min(damages, unpaid);
+        const interest = Math.round(unpaid * 0.12 * days / 365);
+        return { rate, band, damages, interest, interestLabel, total: damages + interest };
       }, [unpaidContrib, daysLate, act]);
 
       return (
