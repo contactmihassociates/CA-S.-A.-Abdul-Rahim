@@ -5,7 +5,7 @@ import { htmlFiles, read, urlOf, visibleText, jsonld } from './lib.mjs';
 const NAME = 'CA S. A. Abdul Rahim';
 const ADDR = '14/2, 15th Cross Street, Shastri Nagar, Adyar, Chennai, Tamil Nadu 600020';
 const PHONE = '099402 78603';
-const NEVER = [/94447\s?97222/]; // 095510 78603 is a confirmed office number (owner, 30 Oct 2026)
+const NEVER = [/94447\s?97222/];
 let bad = 0;
 const files = htmlFiles();
 for (const f of files) {
