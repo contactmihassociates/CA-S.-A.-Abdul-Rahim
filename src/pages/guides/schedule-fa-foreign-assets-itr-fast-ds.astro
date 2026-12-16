@@ -1,0 +1,91 @@
+---
+import Service from '../../layouts/Service.astro';
+import { SRC } from '../../data/site';
+const faqs = [
+  { q: 'Do I report a foreign account that has no balance and earned nothing?', a: 'Yes, if you are resident and ordinarily resident and held it at any time in the calendar year. Schedule FA asks for assets and accounts held, not only those that earned income. Report the peak and closing balance, even where they are small or nil.' },
+  { q: 'Does an NRI have to fill in Schedule FA?', a: 'No. The Department\'s guide says Schedule FA need not be completed by a non-resident or by a person who is resident but not ordinarily resident. Residential status is worked out for each year separately, so check it again for the year of the return you are filing.' },
+  { q: 'Is the Rs 20 lakh limit a reason to leave small assets out?', a: 'No. From 1 October 2024 the Black Money Act penalty for non-reporting does not apply where foreign assets other than immovable property total Rs 20 lakh or less. It is relief from that penalty only. The duty to report in Schedule FA and to offer the income remains.' },
+  { q: 'Can the FAST-DS payment be adjusted or refunded later?', a: 'No. Under sections 137 and 138 of the Finance Act, 2026 an amount paid is not refunded, a completed assessment cannot be reopened for relief, and no set-off is allowed in an appeal. Check the category, value and eligibility of each asset before filing Form 1.' },
+];
+const pub = '2026-12-16';
+---
+<Service
+  title="Schedule FA: Foreign Assets in ITR and FAST-DS 2026"
+  description="Who must fill Schedule FA, which year it covers, the exchange rate to use, and the FAST-DS 2026 disclosure window that closes on 31 December 2026."
+  path="/guides/schedule-fa-foreign-assets-itr-fast-ds/"
+  h1="Schedule FA reporting of foreign assets in the ITR, and FAST-DS 2026"
+  name="Schedule FA and FAST-DS 2026"
+  topic="Foreign asset reporting in Schedule FA and the FAST-DS 2026 scheme"
+  lead="A resident and ordinarily resident individual must report every foreign asset in Schedule FA of the income tax return, whether or not it earned income. For past years where a foreign asset or income was left out, the Foreign Assets of Small Taxpayers Disclosure Scheme, 2026 (FAST-DS) takes declarations up to 31 December 2026."
+  faqs={faqs}
+  related={['/nri-taxation-itr-chennai/', '/income-tax-return-filing-chennai/', '/income-tax-notice-reply-chennai/']}
+  sources={[SRC.faGuide, SRC.fastDsFaq, SRC.fastDsRules, SRC.belatedFaq, SRC.itPortal, SRC.itIndia]}
+  guide={{ published: pub, modified: pub }}
+>
+  <h2>Who must fill in Schedule FA</h2>
+  <p>Schedule FA applies to a person who is <strong>resident and ordinarily resident</strong> in India and who is a legal owner, beneficial owner or beneficiary of an asset outside India, or has signing authority in a foreign account. Non-residents and those who are not ordinarily resident need not fill it. Common cases are shares or stock units received from a foreign employer, a bank account left open after working or studying abroad, a brokerage account, a retirement account and a house held overseas.</p>
+  <p>ITR-1 and ITR-4 do not contain Schedule FA. A person with any foreign asset, foreign signing authority or foreign income cannot use them and should use a form that has the schedule, such as ITR-2 or ITR-3.</p>
+
+  <h2>Which year it covers</h2>
+  <p>Schedule FA does not follow the April to March year. It takes assets held at any time during the calendar year ending on 31 December. The Department's guide gives the example that Assessment Year 2025-26 covers 1 January to 31 December 2024. On the same pattern, the return for Assessment Year 2026-27 looks at 1 January to 31 December 2025. An asset sold during that year is still reported.</p>
+
+  <h2>What goes in each table</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Table</th><th>What it covers</th></tr></thead>
+    <tbody>
+      <tr><td>A1</td><td>Foreign depository (bank) accounts: peak balance, closing balance and interest</td></tr>
+      <tr><td>A2</td><td>Foreign custodial accounts</td></tr>
+      <tr><td>A3</td><td>Foreign shares and debt interests, with initial, peak and closing value and sale proceeds</td></tr>
+      <tr><td>A4</td><td>Foreign cash value insurance or annuity contracts</td></tr>
+      <tr><td>B</td><td>Financial interest in an entity outside India</td></tr>
+      <tr><td>C</td><td>Immovable property outside India</td></tr>
+      <tr><td>D</td><td>Other capital assets outside India</td></tr>
+      <tr><td>E</td><td>Accounts where you have signing authority and that are not in tables A1 to D</td></tr>
+      <tr><td>F</td><td>Trusts outside India where you are trustee, beneficiary or settlor</td></tr>
+      <tr><td>G</td><td>Other income from a source outside India</td></tr>
+    </tbody>
+  </table></div>
+  <p>Where Schedule AL applies, the same assets are reported there as well.</p>
+
+  <h2>Exchange rate and records</h2>
+  <p>For Schedule FA, convert each figure at the telegraphic transfer buying rate of the State Bank of India on the relevant date: the date of the peak balance, the date of investment or 31 December, as the column requires. Keep the statements, stock vesting records, purchase papers and proof of foreign tax.</p>
+  <p>Foreign income is also reported in Schedule FSI and the related head of income. Relief for tax paid abroad is summed up in Schedule TR and needs Form 67 to be filed in time.</p>
+
+  <h2>If the return for 2026-27 missed something</h2>
+  <p>Correct the return itself. A belated return for Assessment Year 2026-27 may be filed up to 31 December 2026, or before the assessment is completed if that is earlier. For a revised return, the Department's help page gives 31 March 2027, shown there as proposed in the Finance Bill, 2026, and a fee can apply to a revision made after 31 December. It is safer not to rely on the extra months. You can test the position with the <a href="/tools/schedfa/">Schedule FA calculator</a>.</p>
+
+  <h2>FAST-DS 2026 for past years</h2>
+  <p>FAST-DS is a one-time scheme under the Finance Act, 2026. Its rules (Notification No. 114/2026) came into force on 16 August 2026. The last date for a declaration in Form 1 is 31 December 2026. Assets are valued as on 31 March 2026.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Case</th><th>Value limit</th><th>Amount payable</th></tr></thead>
+    <tbody>
+      <tr><td>Foreign asset or foreign income not offered to tax</td><td>Asset and income together up to Rs 1 crore</td><td>30 percent tax and an equal amount as penalty, 60 percent in all</td></tr>
+      <tr><td>Asset bought from income already taxed, or while non-resident, but left out of the schedule in the return</td><td>Total value of such assets up to Rs 5 crore</td><td>Fee of Rs 1 lakh</td></tr>
+    </tbody>
+  </table></div>
+  <p><strong>Example, first case.</strong> A foreign bank account worth Rs 60 lakh on 31 March 2026 and Rs 20 lakh of untaxed foreign income total Rs 80 lakh. The tax is 30 percent of Rs 80 lakh, Rs 24 lakh, and the penalty is another Rs 24 lakh, so Rs 48 lakh is payable.</p>
+  <p><strong>Example, second case.</strong> Land abroad bought from earnings while non-resident, worth Rs 3 crore on the valuation date, was left out after the owner became resident. The amount payable is Rs 1 lakh. Where such assets together exceed Rs 5 crore, the second case is not available.</p>
+  <p>One declaration can include several assets and income items, in both cases. An asset bought from taxed income falls in the second case, while dividend or interest from it that was never offered to tax falls in the first.</p>
+  <p>Take care with bank accounts. Under rule 3, a foreign bank account is generally valued at the total of deposits made from the date it was opened up to 31 March 2026, not the closing balance, with redeposits of money withdrawn from the same account left out.</p>
+  <p>For FAST-DS valuation, a value in a designated foreign currency is converted at the <strong>Reserve Bank of India reference rate</strong> on 31 March 2026. This is different from the State Bank rate used in Schedule FA, so the two figures for the same asset will not match.</p>
+
+  <h2>How a FAST-DS declaration works</h2>
+  <ol>
+    <li>File the declaration electronically in Form 1, with valuation reports where they apply.</li>
+    <li>The income-tax authority issues an order in Form 2 stating the amount payable.</li>
+    <li>Pay within two months from the end of the month in which the order is received, and send the proof in Form 3.</li>
+    <li>Payment may be made within a further two months with interest at 1 percent for each month or part of a month. After four months from the end of the month of the order, the benefit is lost.</li>
+    <li>The authority then issues a certificate in Form 4.</li>
+  </ol>
+  <h2>Who can declare, and what it protects</h2>
+  <p>The declarant must have been resident in India in the relevant year, or be a non-resident or not ordinarily resident person who was resident in the year the income relates to or the asset was acquired. The test is applied to that year, not the date of declaration, so a person who is an NRI today may still be eligible.</p>
+  <p>On a valid declaration and payment there is immunity from further tax, penalty and prosecution under the Black Money Act, 2015 for the income or asset declared. The scheme does not apply to proceeds of crime where proceedings under the Prevention of Money Laundering Act are initiated or pending, or to an assessment year for which assessment under the Black Money Act is already completed. A declaration deals with past lapses; this year's Schedule FA is still filled in the return.</p>
+
+  <h2>Points to check before 31 December</h2>
+  <ul class="checklist">
+    <li>List every foreign account, holding, property and signing authority, including closed ones.</li>
+    <li>Compare the list with Schedule FA in each return filed.</li>
+    <li>Work out your residential status year by year.</li>
+    <li>Decide, asset by asset, between correcting this year's return and a declaration.</li>
+  </ul>
+</Service>

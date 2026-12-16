@@ -97,10 +97,15 @@ export const GUIDES = [
   { href: '/guides/income-tax-notice-land-property-purchase/', title: 'Income tax notice for land or property purchase: what to do', published: '2026-11-01' },
   { href: '/guides/professional-tax-chennai-rates-due-dates/', title: 'Professional tax in Chennai: rates, due dates and how to pay', published: '2026-11-01' },
   { href: '/guides/msme-45-days-payment-rule-43bh/', title: 'MSME 45 days payment rule: section 43B(h) and section 37(2)(g)', published: '2026-11-20' },
+  { href: '/guides/schedule-fa-foreign-assets-itr-fast-ds/', title: 'Schedule FA reporting of foreign assets in the ITR, and FAST-DS 2026', published: '2026-12-16' },
 ];
 
 // Official sources used across pages
 export const SRC = {
+  faGuide: { href: 'https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/Step%20by%20Step%20Guide%20FA%20FSI.pdf', label: 'Step-by-step guide to Schedules FSI, TR and FA, incometax.gov.in' },
+  fastDsFaq: { href: 'https://www.incometax.gov.in/iec/foportal/newdownloads/form1/of%20fast-ds-faq', label: 'FAQs on FAST-DS, 2026, incometax.gov.in' },
+  fastDsRules: { href: 'https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-08/Notification%20114.pdf', label: 'Notification No. 114/2026: Foreign Assets of Small Taxpayers Disclosure Scheme Rules, 2026' },
+  belatedFaq: { href: 'https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/income-tax-returns', label: 'Income tax return FAQs, incometax.gov.in' },
   itPortal: { href: 'https://www.incometax.gov.in/', label: 'Income Tax Department e-filing portal (incometax.gov.in)' },
   itIndia: { href: 'https://www.incometaxindia.gov.in/', label: 'Income Tax Department (incometaxindia.gov.in)' },
   form141: { href: 'https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/form-141-faqs', label: 'FAQs on Form 141, incometax.gov.in' },
