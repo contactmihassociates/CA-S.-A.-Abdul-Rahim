@@ -14294,6 +14294,55 @@
       const [signingAuth, setSigningAuth] = useToolState("fa.sign", false);
       const [disclosed, setDisclosed] = useToolState("fa.disc", true);
       const [untaxedSource, setUntaxedSource] = useToolState("fa.untaxed", false);
+      const [fdItems, setFdItems] = useToolState("fa.fdItems", []);
+      const [fdForm2Date, setFdForm2Date] = useToolState("fa.fdForm2Date", "");
+      const [fdDesc, setFdDesc] = useState("");
+      const [fdCat, setFdCat] = useState("cat1");
+      const [fdVal, setFdVal] = useState(0);
+
+      const fastDsClosed = new Date().getFullYear() >= 2027;
+
+      const fdSummary = useMemo(() => {
+        const list = Array.isArray(fdItems) ? fdItems : [];
+        let cat1Total = 0;
+        let cat2Total = 0;
+        list.forEach((it) => {
+          const v = Number(it && it.value) || 0;
+          if (it && it.cat === "cat2") cat2Total += v;
+          else cat1Total += v;
+        });
+        const cat1Over = cat1Total > 10000000;
+        const cat2Over = cat2Total > 50000000;
+        const cat1Tax = (!cat1Over && cat1Total > 0) ? Math.round(cat1Total * 0.30) : 0;
+        const cat1Penalty = (!cat1Over && cat1Total > 0) ? Math.round(cat1Total * 0.30) : 0;
+        const cat1Payable = cat1Tax + cat1Penalty;
+        const cat2Payable = (!cat2Over && cat2Total > 0) ? 100000 : 0;
+        const totalPayable = cat1Payable + cat2Payable;
+        return { list, cat1Total, cat2Total, cat1Over, cat2Over, cat1Tax, cat1Penalty, cat1Payable, cat2Payable, totalPayable };
+      }, [fdItems]);
+
+      const fdDates = useMemo(() => {
+        if (!fdForm2Date || !/^\d{4}-\d{2}-\d{2}$/.test(fdForm2Date)) return null;
+        const [y, m] = fdForm2Date.split("-").map(Number);
+        const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+        const fmtDate = (dt) => `${dt.getDate()} ${months[dt.getMonth()]} ${dt.getFullYear()}`;
+        const due = new Date(y, m - 1 + 3, 0);
+        const outer = new Date(y, m - 1 + 5, 0);
+        return { dueText: fmtDate(due), outerText: fmtDate(outer) };
+      }, [fdForm2Date]);
+
+      const addFdItem = () => {
+        if (fdVal <= 0) return;
+        const label = fdDesc.trim() || (fdCat === "cat1" ? "Untaxed foreign asset or income" : "Unreported foreign asset");
+        const next = [...(Array.isArray(fdItems) ? fdItems : []), { id: Date.now() + Math.random(), desc: label, cat: fdCat, value: fdVal }];
+        setFdItems(next);
+        setFdDesc("");
+        setFdVal(0);
+      };
+
+      const removeFdItem = (id) => {
+        setFdItems((Array.isArray(fdItems) ? fdItems : []).filter((it) => it.id !== id));
+      };
 
       const result = useMemo(() => {
         const totalAssets = bankBal + securities + property + trustInt;
@@ -14366,9 +14415,135 @@
               )}
               {!result.compliant && result.penaltyRelief && <div className="verdict ok"><div className="ic">✓</div><div><b>₹20 lakh relief:</b> assets other than immovable property total ₹{fmt(result.movableAssets)}, not more than ₹20 lakh, so the ₹10 lakh penalty (Sec 42/43) and prosecution under Sec 50 do not apply. Reporting is still required: revise the return if the time allows.</div></div>}
               <div className="verdict warn" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>Prosecution:</b> wilfully not reporting a foreign asset or foreign income in the return can lead to rigorous imprisonment and fine under Sec 50 BMA. From 1-Oct-2024 (Finance Act 2026) this does not apply to assets other than immovable property totalling ₹20 lakh or less; foreign immovable property is covered whatever its value.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Disclosure schemes:</b> the 2015 one-time compliance window (30% tax + 30% penalty) closed on 30-Sep-2015. The Finance Act 2026 introduced the Foreign Assets of Small Taxpayers Disclosure Scheme, 2026 (FAST-DS) for small, legacy non-disclosures, open for a period notified by the Government. Check whether it is open and whether you qualify before choosing a route.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Disclosure schemes:</b> the 2015 one-time compliance window (30% tax + 30% penalty) closed on 30-Sep-2015. The Finance Act 2026 introduced the Foreign Assets of Small Taxpayers Disclosure Scheme, 2026 (FAST-DS) for earlier years; declarations are accepted up to 31 December 2026.</div></div>
               <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>RNOR (Resident but Not Ordinarily Resident):</b> broadly, a resident who was a non-resident in 9 of the 10 preceding years, or in India for 729 days or less in the 7 preceding years, among other cases. Schedule FA is not required for that year.</div></div>
             </div>
+          </div>
+
+          <div style={{marginTop:"28px",paddingTop:"24px",borderTop:"1px solid var(--line)"}}>
+            <h3 style={{fontSize:"20px",fontWeight:700,margin:"0 0 12px"}}>FAST-DS 2026: estimate for earlier years</h3>
+            {fastDsClosed ? (
+              <p style={{color:"var(--fg-dim)",fontSize:"14px",lineHeight:1.6,margin:0}}>The last date for a FAST-DS 2026 declaration was 31 December 2026. Check the Income Tax Department website for any extension.</p>
+            ) : (
+              <div className="grid-2col">
+                <div>
+                  <div className="field">
+                    <label htmlFor="fa-fd-desc">Short description</label>
+                    <input id="fa-fd-desc" type="text" value={fdDesc} onChange={(e)=>setFdDesc(e.target.value)} placeholder="e.g. Foreign bank account or overseas shares"/>
+                  </div>
+                  <div className="field">
+                    <label>Category</label>
+                    <div className="seg-control" style={{width:"100%"}}>
+                      <button type="button" className={fdCat==="cat1"?"active":""} onClick={()=>setFdCat("cat1")} style={{flex:"1 1 220px",textAlign:"left",lineHeight:1.35}}>Asset or income not offered to tax in India (Category 1)</button>
+                      <button type="button" className={fdCat==="cat2"?"active":""} onClick={()=>setFdCat("cat2")} style={{flex:"1 1 220px",textAlign:"left",lineHeight:1.35}}>Asset bought from taxed income, or while non-resident, but left out of the return (Category 2)</button>
+                    </div>
+                  </div>
+                  <NumInput label="Value as on 31 March 2026 (₹)" value={fdVal} setValue={setFdVal}/>
+                  <div style={{marginBottom:"14px"}}>
+                    <button type="button" className="btn btn-primary" onClick={addFdItem} disabled={fdVal <= 0}>Add item</button>
+                  </div>
+
+                  <div className="verdict" style={{marginBottom:"12px"}}>
+                    <div className="ic">i</div>
+                    <div>
+                      <b>Valuation notes:</b>
+                      <ul style={{margin:"6px 0 0",paddingLeft:"18px",lineHeight:1.55}}>
+                        <li>Value is as on 31 March 2026.</li>
+                        <li>A foreign bank account is generally valued at total deposits from the date of opening to 31 March 2026, not the closing balance, leaving out money withdrawn and deposited again in the same account.</li>
+                        <li>Foreign currency is converted at the Reserve Bank of India reference rate on 31 March 2026. Schedule FA uses the State Bank of India buying rate, so the two figures differ.</li>
+                      </ul>
+                    </div>
+                  </div>
+
+                  <div className="field">
+                    <label htmlFor="fa-fd-form2">Date Form 2 order was received</label>
+                    <input id="fa-fd-form2" type="date" value={fdForm2Date} onChange={(e)=>setFdForm2Date(e.target.value)}/>
+                    <div className="hint">Normal due date is the last day of the second month after that month. Outer limit is the last day of the fourth month after that month, with interest at 1% for each month or part of a month. After that the benefit is lost.</div>
+                  </div>
+                  {fdDates && (
+                    <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line)",marginBottom:"12px"}}>
+                      <div style={{display:"flex",justifyContent:"space-between",gap:"8px",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Normal due date</span><b>{fdDates.dueText}</b></div>
+                      <div style={{display:"flex",justifyContent:"space-between",gap:"8px",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Outer limit (with 1% interest per month or part of a month)</span><b>{fdDates.outerText}</b></div>
+                      {fdSummary.totalPayable > 0 && (
+                        <div style={{display:"flex",justifyContent:"space-between",gap:"8px",padding:"3px 0",fontSize:"12px",color:"var(--fg-soft)"}}><span>Interest per month or part of a month (1%)</span><span>₹{fmt(Math.round(fdSummary.totalPayable * 0.01))}</span></div>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                <div>
+                  <div style={{padding:"18px",borderRadius:"12px",background:(fdSummary.cat1Over || fdSummary.cat2Over)?"oklch(0.72 0.18 25 / 0.1)":"oklch(0.55 0.15 150 / 0.1)",border:`1px solid ${(fdSummary.cat1Over || fdSummary.cat2Over)?"var(--danger,#C0392B)":"var(--ok,#16a34a)"}`,marginBottom:"12px"}}>
+                    <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>FAST-DS 2026 Estimate</div>
+                    <div style={{fontSize:"26px",fontWeight:900,color:(fdSummary.cat1Over || fdSummary.cat2Over)?"var(--danger,#C0392B)":"var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",lineHeight:1.1,marginBottom:"8px"}}>
+                      {fdSummary.list.length === 0
+                        ? "Add items to estimate"
+                        : (fdSummary.cat1Over && fdSummary.cat2Over)
+                          ? "Not available"
+                          : `₹${fmt(fdSummary.totalPayable)}`}
+                    </div>
+                    <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>Both categories can go in one declaration. The amount paid is not refunded.</div>
+                  </div>
+
+                  <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line)",marginBottom:"12px"}}>
+                    <div style={{display:"flex",justifyContent:"space-between",gap:"8px",padding:"4px 0",fontSize:"13px"}}>
+                      <span style={{color:"var(--fg-dim)"}}>Category 1 total (limit ₹1,00,00,000)</span>
+                      <b>₹{fmt(fdSummary.cat1Total)}</b>
+                    </div>
+                    {fdSummary.cat1Over ? (
+                      <div style={{fontSize:"12.5px",color:"var(--danger,#C0392B)",fontWeight:600,padding:"2px 0 6px"}}>Category 1 is not available above ₹1 crore.</div>
+                    ) : fdSummary.cat1Total > 0 ? (
+                      <div style={{display:"flex",justifyContent:"space-between",gap:"8px",padding:"2px 0 6px",fontSize:"12.5px",color:"var(--fg-dim)"}}>
+                        <span>Payable at 60% (30% tax ₹{fmt(fdSummary.cat1Tax)} + 30% penalty ₹{fmt(fdSummary.cat1Penalty)})</span>
+                        <b>₹{fmt(fdSummary.cat1Payable)}</b>
+                      </div>
+                    ) : null}
+
+                    <div style={{display:"flex",justifyContent:"space-between",gap:"8px",padding:"6px 0 4px",borderTop:"1px solid var(--line-soft)",fontSize:"13px"}}>
+                      <span style={{color:"var(--fg-dim)"}}>Category 2 total (limit ₹5,00,00,000)</span>
+                      <b>₹{fmt(fdSummary.cat2Total)}</b>
+                    </div>
+                    {fdSummary.cat2Over ? (
+                      <div style={{fontSize:"12.5px",color:"var(--danger,#C0392B)",fontWeight:600,padding:"2px 0"}}>Category 2 is not available above ₹5 crore.</div>
+                    ) : fdSummary.cat2Total > 0 ? (
+                      <div style={{display:"flex",justifyContent:"space-between",gap:"8px",padding:"2px 0",fontSize:"12.5px",color:"var(--fg-dim)"}}>
+                        <span>Flat fee payable</span>
+                        <b>₹{fmt(fdSummary.cat2Payable)}</b>
+                      </div>
+                    ) : null}
+                  </div>
+
+                  {fdSummary.list.length > 0 && (
+                    <div className="tbl-wrap" style={{marginBottom:"12px"}}>
+                      <table className="tbl">
+                        <thead>
+                          <tr>
+                            <th>Description</th>
+                            <th>Category</th>
+                            <th className="r">Value (₹)</th>
+                            <th></th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {fdSummary.list.map((it) => (
+                            <tr key={it.id}>
+                              <td>{it.desc}</td>
+                              <td>{it.cat === "cat2" ? "Category 2" : "Category 1"}</td>
+                              <td className="r">₹{fmt(it.value)}</td>
+                              <td className="r"><button type="button" className="btn btn-ghost" style={{padding:"4px 10px",fontSize:"12px",minHeight:"32px"}} onClick={()=>removeFdItem(it.id)}>Remove</button></td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+
+                  <div className="verdict" style={{marginBottom:"8px"}}><div className="ic">i</div><div><b>Steps:</b> Form 1 (declaration, last date 31 December 2026), Form 2 (order with amount), payment and Form 3 (proof), Form 4 (certificate).</div></div>
+                  <div className="verdict" style={{marginBottom:"8px"}}><div className="ic">i</div><div><b>Who can declare:</b> a person resident in India in the relevant year, or now non-resident or not ordinarily resident but resident in the year the income relates to or the asset was acquired.</div></div>
+                  <div className="verdict warn" style={{marginBottom:"8px"}}><div className="ic">!</div><div><b>Not available for:</b> proceeds of crime where money laundering proceedings are initiated or pending, or for a year where a Black Money Act assessment is already completed. The amount paid is not refunded.</div></div>
+                  <div className="verdict"><div className="ic">i</div><div><b>₹20 lakh penalty relief:</b> relief from penalty for foreign assets (other than immovable property) of ₹20 lakh or less does not remove the duty to report. Do not reduce any amount because of it.</div></div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       );
