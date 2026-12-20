@@ -14477,7 +14477,7 @@
                     <div style={{fontSize:"26px",fontWeight:900,color:(fdSummary.cat1Over || fdSummary.cat2Over)?"var(--danger,#C0392B)":"var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",lineHeight:1.1,marginBottom:"8px"}}>
                       {fdSummary.list.length === 0
                         ? "Add items to estimate"
-                        : (fdSummary.cat1Over && fdSummary.cat2Over)
+                        : ((fdSummary.cat1Over || fdSummary.cat2Over) && fdSummary.totalPayable === 0)
                           ? "Not available"
                           : `₹${fmt(fdSummary.totalPayable)}`}
                     </div>
@@ -14540,7 +14540,7 @@
                   <div className="verdict" style={{marginBottom:"8px"}}><div className="ic">i</div><div><b>Steps:</b> Form 1 (declaration, last date 31 December 2026), Form 2 (order with amount), payment and Form 3 (proof), Form 4 (certificate).</div></div>
                   <div className="verdict" style={{marginBottom:"8px"}}><div className="ic">i</div><div><b>Who can declare:</b> a person resident in India in the relevant year, or now non-resident or not ordinarily resident but resident in the year the income relates to or the asset was acquired.</div></div>
                   <div className="verdict warn" style={{marginBottom:"8px"}}><div className="ic">!</div><div><b>Not available for:</b> proceeds of crime where money laundering proceedings are initiated or pending, or for a year where a Black Money Act assessment is already completed. The amount paid is not refunded.</div></div>
-                  <div className="verdict"><div className="ic">i</div><div><b>₹20 lakh penalty relief:</b> relief from penalty for foreign assets (other than immovable property) of ₹20 lakh or less does not remove the duty to report. Do not reduce any amount because of it.</div></div>
+                  <div className="verdict"><div className="ic">i</div><div><b>₹20 lakh penalty relief:</b> relief from penalty for foreign assets (other than immovable property) of ₹20 lakh or less does not remove the duty to report, and it does not change the amounts above.</div></div>
                 </div>
               </div>
             )}
