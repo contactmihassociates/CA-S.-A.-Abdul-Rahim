@@ -2,15 +2,16 @@
 import Service from '../layouts/Service.astro';
 import { SRC } from '../data/site';
 const faqs = [
-  { q: 'What is the turnover limit for GST registration in Tamil Nadu?', a: 'For suppliers of goods only, registration is required once aggregate turnover crosses Rs 40 lakh in a financial year, provided they have opted for the higher limit and deal in goods eligible for it. For suppliers of services, the limit is Rs 20 lakh. Some businesses must register whatever their turnover.' },
+  { q: 'What is the turnover limit for GST registration in Tamil Nadu?', a: 'Section 22(1) of the Tamil Nadu GST Act, 2017, as summarised in the CAG report on Tamil Nadu revenues, requires registration once taxable supplies cross an aggregate turnover of Rs 40 lakh in a year, for suppliers of goods only who are eligible for it. For services the limit is Rs 20 lakh.' },
   { q: 'Who must register for GST even with low turnover?', a: 'Persons making inter-state taxable supplies of goods, e-commerce sellers in most cases, casual taxable persons, persons liable under reverse charge, input service distributors, and persons required to deduct or collect tax at source under GST must register regardless of turnover, subject to specific exemptions notified.' },
   { q: 'Can I register GST at my home address?', a: 'Yes, a residential address can be the principal place of business if the business is actually carried on there. You need proof of the premises such as a property tax receipt or electricity bill, and a rent agreement with the owner\'s consent if the premises are rented. Officers may visit for physical verification.' },
   { q: 'What is the composition scheme?', a: 'The composition scheme lets small taxpayers within a turnover limit pay GST at a fixed low rate on turnover and file simpler returns. They cannot collect tax from customers or claim input tax credit, and most cannot make inter-state supplies. Whether it suits you depends on your customers and margins.' },
-  { q: 'How long does GST registration take?', a: 'Where Aadhaar authentication is done and the documents are in order, the officer usually decides within 7 working days, and the GSTIN and certificate follow. If physical verification or a clarification is needed, it can take up to 30 days. Preparing clear address proof and bank details in advance avoids most delays.' },
+  { q: 'How long does GST registration take?', a: 'Where Aadhaar authentication succeeds and the documents are in order, a decision usually comes within 7 working days. If Aadhaar is not verified, the GST portal FAQs say the application goes for a site visit and is deemed approved after 30 calendar days if the officer takes no action. Clear documents avoid most delays.' },
   { q: 'What happens if my application is picked for biometric verification in Tamil Nadu?', a: 'If the GST portal selects your application for biometric Aadhaar authentication under Rule 8, an email is sent to book an appointment at a designated GST Suvidha Kendra in Tamil Nadu. You must visit with original PAN, Aadhaar, and uploaded documents within 15 days of Part B submission, otherwise the ARN is not generated.' },
   { q: 'What is the Rule 10A bank account deadline after getting a GSTIN?', a: 'Under Rule 10A, you must enter valid business bank account details on gst.gov.in within 30 days from the grant of registration or before filing GSTR-1 or IFF, whichever is earlier. If you miss this deadline, the portal automatically suspends the GSTIN under Rule 21A and issues Form GST REG-31 until bank details are added.' },
+  { q: 'What is the Rule 14A option in the GST registration form?', a: 'The GST portal user guide asks every new applicant to choose Yes or No for registration under Rule 14A. Yes is for applicants whose output tax liability is up to Rs 2.5 lakh a month. Those who choose it must complete Aadhaar authentication. A later application can withdraw from Rule 14A if the business grows.' },
   { q: 'Is there a government fee for GST registration?', a: 'No. The GST portal does not charge any government fee for a new GST registration, for amendments or for cancellation. The work involved is in checking whether you need to register, choosing the right category, preparing the documents, completing Aadhaar authentication and replying to any clarification raised by the officer on the portal.' },
-  { q: 'Why do GST applications get rejected?', a: 'Common reasons are an unclear or mismatched address proof, a rent agreement without the owner\'s documents, a mismatch between PAN details and the application, failure of Aadhaar authentication, or no reply to a clarification notice within the time allowed. Most rejections can be avoided by preparing documents carefully before applying.' },
+  { q: 'Why do GST applications get rejected?', a: 'Common reasons are an unclear address proof, a rent agreement without the owner\'s documents, PAN details that do not match, failed Aadhaar authentication, or no reply to a notice in time. CBIC Instruction 03/2025-GST tells officers to keep to the prescribed document list and not to raise notices over minor discrepancies.' },
 ];
 ---
 <Service
@@ -27,7 +28,7 @@ const faqs = [
 >
   <h2>Who needs GST registration in Chennai and Tamil Nadu</h2>
   <ul>
-    <li>Traders, manufacturers and shops in Tamil Nadu whose turnover of goods crosses Rs 40 lakh in a financial year, where eligible for the higher limit.</li>
+    <li>Traders, manufacturers and shops in Tamil Nadu whose turnover of goods crosses Rs 40 lakh in a financial year, where eligible for the higher limit. A <a href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2230892" rel="noopener">CAG report on Tamil Nadu revenues</a> found 184 companies registered in Chennai and Coimbatore with turnover above this limit but no GST registration.</li>
     <li>Service providers such as consultants, contractors, clinics with taxable supplies, and agencies whose turnover crosses Rs 20 lakh.</li>
     <li>Businesses selling goods to other states, or selling through e-commerce platforms, in most cases regardless of turnover.</li>
     <li>Businesses liable to pay GST under reverse charge, casual taxable persons, or non-resident taxable persons making taxable supplies.</li>
@@ -45,7 +46,7 @@ const faqs = [
     <li>Bank account proof such as a cancelled cheque, passbook first page or bank statement in the name of the business</li>
     <li>Authorisation letter or board resolution naming the primary authorised signatory</li>
   </ul>
-  <p>Address proof mismatches are the main cause of queries from Chennai officers. Door numbers, street names, and pin codes on the application should match the electricity bill, property tax receipt, and lease agreement word for word. Full portal steps are covered in <a href="/guides/gst-registration-documents-process/">GST registration documents and process</a>.</p>
+  <p>Door numbers, street names and pin codes on the application should match the electricity bill, property tax receipt and lease agreement word for word, because a mismatch is a common reason for a clarification notice. Since <a href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2122619" rel="noopener">CBIC Instruction 03/2025-GST</a>, central officers must keep to the prescribed document list and need a Deputy or Assistant Commissioner's approval to ask for anything else. Full portal steps are covered in <a href="/guides/gst-registration-documents-process/">GST registration documents and process</a>.</p>
 
   <h2>Biometric Aadhaar verification in Tamil Nadu</h2>
   <p>Under Rule 8 of the CGST Rules, the GST portal uses risk parameters to decide whether an applicant can complete regular OTP-based Aadhaar authentication or must undergo biometric Aadhaar authentication and original document verification at a designated GST Suvidha Kendra (GSK) in Tamil Nadu.</p>
@@ -74,10 +75,11 @@ const faqs = [
   <div class="table-wrap"><table>
     <thead><tr><th>Stage</th><th>Time limit</th><th>Source</th></tr></thead>
     <tbody>
-      <tr><td>Apply after becoming liable to register</td><td>Within 30 days of becoming liable</td><td><a href="https://cbic-gst.gov.in/" rel="noopener">cbic-gst.gov.in</a></td></tr>
-      <tr><td>Complete biometric verification at GSK (if flagged under Rule 8)</td><td>Within 15 days of submitting Part B</td><td><a href="https://www.gst.gov.in/" rel="noopener">gst.gov.in</a></td></tr>
-      <tr><td>Officer decision after Aadhaar authentication</td><td>Within 7 working days, or up to 30 days where physical verification or clarification applies</td><td><a href="https://www.gst.gov.in/" rel="noopener">gst.gov.in</a></td></tr>
-      <tr><td>Reply to clarification notice (Form GST REG-03 to REG-04)</td><td>Within 7 working days of the notice</td><td><a href="https://www.gst.gov.in/" rel="noopener">gst.gov.in</a></td></tr>
+      <tr><td>Apply after becoming liable to register</td><td>Within 30 days, so that registration is effective from the date of liability; a late application is effective only from the date of grant</td><td><a href="https://tutorial.gst.gov.in/userguide/registration/Apply_for_Registration_Normal_Taxpayer.htm" rel="noopener">GST portal user guide</a></td></tr>
+      <tr><td>Complete biometric verification at GSK (if flagged under Rule 8)</td><td>Within 15 days of submitting Part B</td><td><a href="https://tutorial.gst.gov.in/userguide/registration/General.htm" rel="noopener">GST portal FAQs</a></td></tr>
+      <tr><td>Decision where Aadhaar authentication succeeds</td><td>Usually within 7 working days</td><td><a href="https://tutorial.gst.gov.in/userguide/registration/FAQs_Aadhaar_Authentication.htm" rel="noopener">GST portal FAQs on Aadhaar</a></td></tr>
+      <tr><td>Aadhaar not verified</td><td>Site visit; deemed approved after 30 calendar days if the officer takes no action</td><td><a href="https://tutorial.gst.gov.in/userguide/registration/FAQs_Aadhaar_Authentication.htm" rel="noopener">GST portal FAQs on Aadhaar</a></td></tr>
+      <tr><td>Reply to clarification notice (Form GST REG-03 to REG-04)</td><td>Within 7 working days of the notice</td><td><a href="https://tutorial.gst.gov.in/userguide/registration/FAQs_Aadhaar_Authentication.htm" rel="noopener">GST portal FAQs on Aadhaar</a></td></tr>
       <tr><td>Furnish bank account details (Rule 10A)</td><td>Within 30 days of registration grant or before filing GSTR-1 or IFF, whichever is earlier</td><td><a href="https://cbic-gst.gov.in/" rel="noopener">cbic-gst.gov.in</a></td></tr>
     </tbody>
   </table></div>
