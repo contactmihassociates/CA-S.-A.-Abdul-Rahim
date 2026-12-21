@@ -87,7 +87,7 @@ export const GUIDES = [
   { href: '/guides/tax-audit-who-needs-it-what-to-prepare/', title: 'Tax audit: who needs it and what to prepare', published: '2026-10-29' },
   { href: '/guides/late-tds-on-property-interest-late-fee/', title: 'Late TDS on property purchase: interest, late fee and what to do', published: '2026-10-29' },
   { href: '/guides/correct-mistake-tds-on-property-form-141-26qb/', title: 'Correcting a mistake in TDS on property (Form 141 or Form 26QB)', published: '2026-10-29' },
-  { href: '/guides/joint-buyers-sellers-tds-on-property/', title: 'Joint buyers or joint sellers: TDS on property purchase', published: '2026-10-29' },
+  { href: '/guides/joint-buyers-sellers-tds-on-property/', title: 'TDS on property with joint buyers or joint sellers', published: '2026-10-29' },
   { href: '/guides/advance-tax-due-dates-interest/', title: 'Advance tax: due dates, who must pay, and interest', published: '2026-10-29' },
   { href: '/guides/gstr-9-annual-return-who-files-due-date/', title: 'GSTR-9 annual return: who files, due date and what to check', published: '2026-10-29' },
   { href: '/guides/capital-gains-exemption-new-house-cgas/', title: 'Capital gains on a house sale: new house exemption and CGAS', published: '2026-10-29' },
