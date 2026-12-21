@@ -8,6 +8,7 @@ const faqs = [
   { q: 'Do I need the seller to sign anything for a correction?', a: 'Usually no. The correction is made by the buyer, as the person who filed the form, on TRACES. It is good practice to tell the seller what was changed and to give the seller the revised TDS certificate once the corrected statement is processed, so the credit matches in their return.' },
 ];
 const pub = '2026-10-29';
+const mod = '2026-12-21';
 ---
 <Service
   title="Correct a Mistake in TDS on Property (Form 141)"
@@ -20,7 +21,7 @@ const pub = '2026-10-29';
   faqs={faqs}
   related={['/tds-on-property-purchase-26qb/', '/guides/tds-on-property-purchase-50-lakh-step-by-step/', '/guides/late-tds-on-property-interest-late-fee/']}
   sources={[SRC.form141, SRC.itForms2026, SRC.itPortal, SRC.traces]}
-  guide={{ published: pub, modified: pub }}
+  guide={{ published: pub, modified: mod }}
 >
   <h2>Which form are you correcting?</h2>
   <p>Under the Income-tax Act, 1961, TDS on purchase of property from a resident seller was under section 194-IA and was paid and reported through Form 26QB. From 1 April 2026, the Income-tax Act, 2025 applies; the provision is section 393(1), and the challan-cum-statement is Form 141, Schedule B, which replaced Forms 26QB, 26QC, 26QD and 26QE. A deduction made on or before 31 March 2026 stays in Form 26QB. Either way, the corrections are made on the same portal: TRACES.</p>
@@ -65,6 +66,6 @@ const pub = '2026-10-29';
   </ul>
 
   <h2>Mistakes that cannot be fixed by correction</h2>
-  <p>If TDS was not deducted at all, there is nothing to correct; the TDS has to be paid with interest. If the seller is a non-resident, the TDS is under a different provision and needs a TAN and a quarterly return, not Form 141 Schedule B; see <a href="/guides/nri-selling-property-chennai-tds-lower-certificate/">NRI selling property in Chennai</a>. Filing the wrong form for an NRI seller usually needs fresh compliance under the correct provision, not a correction.</p>
+  <p>If TDS was not deducted at all, there is nothing to correct; the TDS has to be paid with interest. If the seller is a non-resident, the TDS is at a different rate and is not reported in Schedule B. From 1 October 2026 a resident individual or HUF buyer reports it in Form 141, Schedule E, without a TAN; before that date it needed a TAN and a quarterly statement; see <a href="/guides/nri-selling-property-chennai-tds-lower-certificate/">NRI selling property in Chennai</a>. Filing the wrong form for an NRI seller usually needs fresh compliance under the correct provision, not a correction.</p>
   <p>For help with a correction, see <a href="/tds-on-property-purchase-26qb/">TDS on property purchase</a>.</p>
 </Service>
