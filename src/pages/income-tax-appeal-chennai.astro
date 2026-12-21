@@ -3,67 +3,72 @@ import Service from '../layouts/Service.astro';
 import { SRC } from '../data/site';
 const faqs = [
   { q: 'What is the time limit to file an income tax appeal?', a: 'An appeal to the Commissioner of Income-tax (Appeals) is filed within 30 days from the date the order or demand notice is served. The official appeals help page states that this limitation period is unchanged under the Income-tax Act, 2025. A late appeal can be filed with a request for condonation of delay, giving the reason.' },
-  { q: 'What is the government fee for filing an appeal?', a: 'For appeals filed in Form 35, the fee depends on the total income assessed: Rs 250 up to Rs 1 lakh, Rs 500 above Rs 1 lakh up to Rs 2 lakh, and Rs 1,000 above Rs 2 lakh. Appeals on any other matter carry Rs 250. The fee is paid online and the challan is attached to the form.' },
-  { q: 'Do I have to pay the demand while the appeal is pending?', a: 'Filing an appeal does not by itself stop recovery of the demand. A separate request for stay of demand is made to the Assessing Officer. Under instructions issued under the earlier law, a stay was generally considered on payment of 20 percent of the disputed demand. Check the current instructions for your case.' },
+  { q: 'What is the government fee for filing an appeal?', a: 'For appeals filed in Form 35, the fee depends on total assessed income, Rs 250 up to Rs 1 lakh, Rs 500 above Rs 1 lakh up to Rs 2 lakh, and Rs 1,000 above Rs 2 lakh. Appeals on other matters carry Rs 250. The fee is paid online and attached to the form.' },
+  { q: 'Do I have to pay the demand while the appeal is pending?', a: 'Filing an appeal does not by itself stop recovery of the demand. A separate request for stay of demand is made to the Assessing Officer. Under Central Board of Direct Taxes instructions, a stay pending first appeal is generally considered on payment of 20 percent of the disputed demand, with exceptions for high-pitched or covered cases.' },
   { q: 'Can I file an appeal without visiting the tax office?', a: 'Yes. Appeals are filed online on the e-filing portal and are heard under the faceless appeal scheme, where written submissions and documents are uploaded on the portal. A personal hearing by video conference can be requested where the law allows. A Chartered Accountant can file and argue the appeal as your authorised representative.' },
+  { q: 'Can I submit new documents during a CIT(A) appeal that were not filed earlier?', a: 'Normally the appeal is decided on the assessment record, but additional evidence can be admitted under Rule 46A if you show sufficient cause, such as being prevented from filing it earlier or not getting enough opportunity during assessment. The CIT(A) generally seeks a remand report from the Assessing Officer before relying on the new records.' },
+  { q: 'What happens if the CIT(A) appeal order is still against me?', a: 'If the CIT(A) order does not give relief, a second appeal can be filed before the Income Tax Appellate Tribunal (ITAT), which has benches in Chennai. The appeal is filed electronically in Form 36 within the statutory time limit from communication of the order, along with the prescribed tribunal fee based on assessed income.' },
 ];
 ---
 <Service
-  title="Income Tax Appeal in Chennai: CIT(A) and Form 35"
-  description="Filing an income tax appeal before CIT(A) in Chennai: time limit, Form 35, government fee, grounds of appeal, stay of demand and the documents needed."
+  title="Income Tax Appeal in Chennai, CIT(A) and Form 35"
+  description="Income tax appeal before CIT(A) and ITAT in Chennai with 30 day Form 35 rules, faceless hearings, stay of demand, fees and documents needed."
   path="/income-tax-appeal-chennai/"
   h1="Income tax appeal before CIT(A) in Chennai"
   name="Income tax appeal"
   topic="an income tax appeal"
-  lead="An income tax appeal is a request to the Commissioner of Income-tax (Appeals), or CIT(A), to set aside or change an order of the Assessing Officer that you do not agree with, such as an addition to income, a disallowance, a penalty or a demand. The CA office in Adyar, Chennai, prepares the grounds of appeal and statement of facts, files the appeal online and represents you until the appeal is decided."
+  lead="An income tax appeal is a formal request to the Commissioner of Income-tax (Appeals), or CIT(A) and JCIT(A), to set aside or modify an assessment, reassessment, or penalty order passed by the Assessing Officer. The CA office in Adyar, Chennai, examines the order and assessment record, drafts the grounds of appeal and statement of facts, files Form 35 online, handles stay of demand requests, and represents you through faceless appeal submissions and hearings."
   faqs={faqs}
   related={['/income-tax-notice-reply-chennai/', '/guides/income-tax-notice-first-steps/', '/gst-notice-reply/', '/income-tax-return-filing-chennai/']}
   sources={[SRC.itPortal, SRC.itIndia]}
 >
-  <h2>Who needs this</h2>
-  <p>An appeal is usually considered when an order raises tax that you believe is not payable. Common situations are:</p>
+  <h2>When an income tax appeal is needed</h2>
+  <p>An appeal is considered when an order raises tax or penalty that you dispute on facts or law. Common situations include the following orders.</p>
   <ul>
-    <li><strong>Assessment orders with additions</strong>, for example where a cash deposit, a property purchase or a loan was treated as unexplained income.</li>
-    <li><strong>Disallowances</strong> of expenses, deductions or exemptions claimed in the return, such as a capital gains exemption on a new house.</li>
+    <li><strong>Assessment orders with additions</strong> where a cash deposit, property purchase, share sale, or unsecured loan was treated as unexplained income.</li>
+    <li><strong>Disallowances</strong> of business expenses, Chapter VI-A deductions, or capital gains exemptions claimed in the return.</li>
     <li><strong>Reassessment orders</strong> for earlier years where income was held to have escaped assessment.</li>
-    <li><strong>Penalty orders</strong> for under-reported income, late filing or other defaults.</li>
-    <li><strong>Intimations and rectification orders</strong> where a demand arises and a rectification request has not resolved it.</li>
-    <li><strong>TDS orders</strong> treating a deductor as in default, including orders after TDS on property was deducted short.</li>
+    <li><strong>Penalty orders</strong> levied for under-reported or misreported income, late filing, or other statutory defaults.</li>
+    <li><strong>Intimations and rectification orders</strong> where a demand remains unresolved even after a rectification request.</li>
+    <li><strong>TDS orders</strong> treating a deductor or property buyer as an assessee in default for short deduction or late deposit.</li>
   </ul>
-  <p>Before filing an appeal, check whether a simpler route fits. A mistake apparent from the record, such as a TDS credit not given, can often be corrected by a rectification request. An appeal suits disputes on facts or on how the law applies.</p>
+  <p>Before filing an appeal, check whether a simpler remedy applies. A mistake apparent from the record, such as a TDS credit mismatch or calculation error, can often be fixed through a rectification application under section 154 rather than a full appeal. For earlier assessment notices before an order is passed, see <a href="/income-tax-notice-reply-chennai/">income tax notice reply in Chennai</a>.</p>
 
   <h2>Documents usually needed</h2>
   <ul class="checklist">
-    <li>The assessment, penalty or other order appealed against, with its DIN</li>
-    <li>The demand notice and the date on which the order was received</li>
-    <li>The notices issued during the proceedings and every reply filed</li>
-    <li>The return, computation and acknowledgement for the year</li>
-    <li>Evidence for each point disputed: bank statements, sale or purchase deeds, loan papers, confirmations, invoices or investment proofs</li>
-    <li>Proof of payment of the appeal fee</li>
+    <li>The assessment, reassessment, or penalty order appealed against, showing its Document Identification Number (DIN)</li>
+    <li>The notice of demand and exact date on which the order was served or received on the portal</li>
+    <li>All notices issued during assessment proceedings and copies of every reply uploaded</li>
+    <li>The income tax return, computation of income, and acknowledgement for the relevant year</li>
+    <li>Documentary evidence for every disputed point such as bank statements, sale or purchase deeds, loan confirmations, invoices, and investment proofs</li>
+    <li>Challan proof of payment of the statutory appeal fee</li>
   </ul>
 
-  <h2>How it works</h2>
+  <h2>How faceless appeals and stay of demand work</h2>
   <ol>
-    <li>Share the order by WhatsApp or bring it to the office. The first task is to note the date of service, because the 30-day time limit runs from it.</li>
-    <li>The order is read with the assessment record to separate the additions you dispute from those you accept.</li>
-    <li>The grounds of appeal are drafted, one ground for each disputed addition, together with a statement of facts that sets out the background in plain terms.</li>
-    <li>The appeal fee is paid online and the appeal is filed in the form notified for the order (Form 35 for orders under the 1961 Act) on the e-filing portal.</li>
-    <li>If the demand is large, a request for stay of demand is filed with the Assessing Officer, with any part payment made.</li>
-    <li>When the CIT(A) issues notices, written submissions and evidence are uploaded on the portal. A hearing by video conference is requested where needed.</li>
-    <li>After the appeal order, the effect on the demand is checked. If the order is still not acceptable, a further appeal to the Income Tax Appellate Tribunal (ITAT), which has benches in Chennai, is considered.</li>
+    <li>The date of service of the order is verified first because the 30 day time limit to file Form 35 runs from that date.</li>
+    <li>The assessment order and earlier replies are reviewed line by line to separate disputed additions from accepted items.</li>
+    <li>Specific grounds of appeal and a factual statement of facts are drafted, along with a condonation petition if the 30 day period has passed for sufficient cause.</li>
+    <li>The government appeal fee is paid online and Form 35 (or the notified form for orders under the Income-tax Act, 2025) is uploaded and verified on incometax.gov.in.</li>
+    <li>Because filing Form 35 does not automatically stop tax recovery, a stay of demand application is filed with the Assessing Officer. Under Central Board of Direct Taxes guidelines, stay pending first appeal is generally considered on payment of 20 percent of the disputed demand, with lower or nil deposit considered in high-pitched or covered cases.</li>
+    <li>Under the Faceless Appeal Scheme managed by the National Faceless Appeal Centre (NFAC), written submissions, case law, and Rule 46A additional evidence requests are uploaded electronically. A personal hearing by video conference can be requested where permitted.</li>
+    <li>Once the appellate order is received, the appeal effect order and revised demand or refund are verified. If relief is still denied, a second appeal before the Income Tax Appellate Tribunal (ITAT) benches in Chennai is evaluated.</li>
   </ol>
 
-  <h2>Key dates and fees</h2>
+  <h2>Second appeal before ITAT Chennai</h2>
+  <p>Where a taxpayer disagrees with the order passed by CIT(A) or JCIT(A), a second appeal lies before the Income Tax Appellate Tribunal (ITAT), which has benches in Chennai. The appeal is filed electronically in Form 36 within the statutory time limit (60 days, or two months from the end of the month in which the order is communicated under the amended provision), accompanied by the statutory tribunal fee ranging from Rs 500 to Rs 10,000 depending on assessed income. A separate stay application before ITAT carries a Rs 500 fee.</p>
+
+  <h2>Key dates and statutory fees</h2>
   <div class="table-wrap"><table>
-    <thead><tr><th>What</th><th>Rule</th><th>Source</th></tr></thead>
+    <thead><tr><th>Stage</th><th>Rule and fee</th><th>Source</th></tr></thead>
     <tbody>
-      <tr><td>Appeal before CIT(A)</td><td>30 days from service of the order or demand notice; delay can be condoned for sufficient reason</td><td><a href="https://www.incometax.gov.in/" rel="noopener">incometax.gov.in</a></td></tr>
-      <tr><td>Appeal fee</td><td>Rs 250 (assessed income up to Rs 1 lakh), Rs 500 (above Rs 1 lakh up to Rs 2 lakh), Rs 1,000 (above Rs 2 lakh); Rs 250 for other matters</td><td><a href="https://www.incometax.gov.in/" rel="noopener">incometax.gov.in</a></td></tr>
-      <tr><td>Form</td><td>Form 35 for orders under the 1961 Act; for orders under the Income-tax Act, 2025, use the form named in the order or on the portal</td><td><a href="https://www.incometaxindia.gov.in/" rel="noopener">incometaxindia.gov.in</a></td></tr>
-      <tr><td>Further appeal to ITAT</td><td>Against the CIT(A) order, within the time limit stated in the law for the year concerned</td><td><a href="https://www.incometaxindia.gov.in/" rel="noopener">incometaxindia.gov.in</a></td></tr>
+      <tr><td>First appeal before CIT(A) or JCIT(A)</td><td>Within 30 days from service of order or demand notice; late filing needs a condonation request showing sufficient cause</td><td><a href="https://www.incometax.gov.in/" rel="noopener">IT Portal</a></td></tr>
+      <tr><td>CIT(A) appeal fee (Form 35)</td><td>Rs 250 (assessed income up to Rs 1 lakh), Rs 500 (above Rs 1 lakh up to Rs 2 lakh), Rs 1,000 (above Rs 2 lakh), or Rs 250 for other matters</td><td><a href="https://www.incometax.gov.in/" rel="noopener">IT Portal</a></td></tr>
+      <tr><td>Stay of demand pending first appeal</td><td>Separate application to the Assessing Officer; standard CBDT guideline is 20 percent of disputed demand, subject to exceptions</td><td><a href="https://www.incometaxindia.gov.in/" rel="noopener">IT India</a></td></tr>
+      <tr><td>Second appeal before ITAT (Form 36)</td><td>Within statutory window (60 days or 2 months from end of month of communication as applicable); fee Rs 500 to Rs 10,000</td><td><a href="https://www.incometaxindia.gov.in/" rel="noopener">IT India</a></td></tr>
     </tbody>
   </table></div>
 
   <h2>Points to keep in mind</h2>
-  <p>Write grounds that are specific to the order, not general statements. Raise every addition you dispute in the appeal itself, because new grounds later need permission. Keep copies of the filed appeal, the fee challan and every submission. Check the portal regularly, because notices in appeal proceedings are issued online and have their own reply dates. If the order relates to an earlier year started under the 1961 Act, the appeal refers to the old section numbers stated in the order.</p>
+  <p>Draft grounds that target each addition specifically instead of general objections. Include every disputed issue in the original Form 35 because adding new grounds later requires formal permission. Monitor your e-filing portal and registered email regularly because faceless appeal notices carry strict response dates. If the order relates to an earlier assessment year initiated under the Income-tax Act, 1961, the appeal cites the section numbers stated in that order.</p>
 </Service>

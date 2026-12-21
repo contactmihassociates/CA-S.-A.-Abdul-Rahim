@@ -2,73 +2,85 @@
 import Service from '../layouts/Service.astro';
 import { SRC } from '../data/site';
 const faqs = [
-  { q: 'Which is better for a small business: company, LLP or partnership firm?', a: 'It depends on the number of owners, the need for outside investment, the compliance you are willing to handle and how you plan to take money out of the business. A private limited company suits outside investment, an LLP offers limited liability with lighter compliance, and a partnership firm is the simplest to form.' },
+  { q: 'Which structure fits a small business among company, LLP or partnership firm?', a: 'It depends on the number of owners, the need for outside investment, the compliance you are willing to handle and how you plan to take money out of the business. A private limited company suits outside investment, an LLP offers limited liability with lighter compliance, and a partnership firm is the simplest to form.' },
   { q: 'How many people are needed to form a private limited company?', a: 'A private limited company needs at least two directors and two shareholders, who can be the same people, and at least one director must be resident in India. A one person company can be formed by a single individual who is an Indian citizen and resident in India.' },
   { q: 'Is a registered office in a residential house allowed?', a: 'Yes. A company or LLP can have its registered office at a residence, with proof of address such as a recent utility bill and a no-objection letter from the owner. The registered office must be able to receive communications, and its address must be shown on letterheads and invoices.' },
   { q: 'How is a partnership firm registered in Tamil Nadu?', a: 'A partnership deed is prepared on stamp paper and signed by the partners. The firm can be registered with the Registrar of Firms through the Tamil Nadu registration department portal tnreginet.gov.in. A PAN is then obtained for the firm, followed by a bank account and other registrations like GST.' },
-  { q: 'What yearly filings does a company need after registration?', a: 'Every company must hold Board meetings, get its accounts audited, hold an annual general meeting, file financial statements in AOC-4 and the annual return in MGT-7 or MGT-7A with the Registrar, file the director KYC, and file its income tax return. Missing these leads to late fees that add up daily.' },
+  { q: 'What yearly filings does a company need after registration?', a: 'Every company must hold Board meetings, get its accounts audited, hold an annual general meeting, file financial statements in AOC-4 and the annual return in MGT-7 or MGT-7A with the Registrar, complete director KYC when due, and file its income tax return. Missing these leads to late fees that add up daily.' },
+  { q: 'How often must directors file DIR-3 KYC now?', a: 'Under the revised Ministry of Corporate Affairs rule effective 31 March 2026, mandatory annual filing has been replaced with a simpler Form DIR-3 KYC-Web intimation once in every three years by 30 June. Existing compliant directors have their next regular filing due by 30 June 2028, and professional certification applies only when updating contact or address details.' },
+  { q: 'What must a new private limited company file right after incorporation?', a: 'Within 30 days of incorporation, the board must appoint the first statutory auditor and open a company bank account for share capital deposit. Within 180 days of incorporation, the company must file Form INC-20A confirming receipt of subscription money before starting business or borrowing, and register for GST or Udyam where applicable.' },
 ];
 ---
 <Service
   title="Company and LLP Registration in Chennai"
-  description="Private limited company, LLP and partnership firm registration in Chennai: documents, SPICe+ and FiLLiP steps, and yearly ROC/MCA compliance."
+  description="Private limited company, OPC, LLP and partnership firm registration in Chennai with SPICe+, FiLLiP, INC-20A, ROC filings and tri-annual director KYC."
   path="/company-llp-registration-chennai/"
   h1="Company, LLP and partnership firm registration in Chennai"
   name="Company and LLP registration"
   topic="registering your company, LLP or firm"
-  lead="Company registration creates a separate legal entity, such as a private limited company or a limited liability partnership (LLP), registered with the Ministry of Corporate Affairs (MCA). A partnership firm is registered with the Registrar of Firms in Tamil Nadu. The CA office in Adyar, Chennai, explains which structure fits, prepares the documents, files the forms online and handles the yearly ROC and MCA compliance."
+  lead="Company registration creates a separate legal entity, such as a private limited company, one person company (OPC), or limited liability partnership (LLP), registered with the Registrar of Companies (ROC) under the Ministry of Corporate Affairs (MCA). A partnership firm is registered with the Registrar of Firms in Tamil Nadu. The CA office in Adyar, Chennai, checks which structure fits your business, prepares the incorporation documents, files SPICe+ or FiLLiP online, and handles ongoing ROC, MCA, and audit compliance."
   faqs={faqs}
   related={['/statutory-audit/', '/gst-registration-chennai/', '/udyam-msme-registration/', '/accounting-bookkeeping/']}
   sources={[SRC.mca, SRC.tnreginet]}
 >
-  <h2>Who needs this</h2>
+  <h2>Who needs company or LLP registration</h2>
   <ul>
-    <li>Founders starting a new business with partners or investors.</li>
-    <li>Proprietors who want to convert their business into a company or LLP.</li>
-    <li>Families and friends starting a business together as a partnership firm.</li>
-    <li>Professionals forming an LLP for a joint practice where their professional rules allow it.</li>
+    <li>Founders starting a new business in Chennai with co-founders, angel investors, or bank credit requirements.</li>
+    <li>Proprietors who want limited liability protection and want to convert an existing proprietorship into a company or LLP.</li>
+    <li>Families and partners starting a trading, manufacturing, or service business together as a registered partnership firm.</li>
+    <li>Professionals forming an LLP for a joint practice where their professional body rules permit it.</li>
   </ul>
 
-  <h2>The main options</h2>
+  <h2>Comparing the main business structures</h2>
   <div class="table-wrap"><table>
-    <thead><tr><th>Structure</th><th>Registered with</th><th>Main form</th></tr></thead>
+    <thead><tr><th>Structure</th><th>Registered with</th><th>Main filing</th></tr></thead>
     <tbody>
-      <tr><td>Private limited company</td><td>Registrar of Companies, MCA</td><td>SPICe+ (INC-32), with e-MoA and e-AoA</td></tr>
-      <tr><td>One person company</td><td>Registrar of Companies, MCA</td><td>SPICe+ (INC-32)</td></tr>
-      <tr><td>Limited liability partnership</td><td>Registrar of Companies, MCA</td><td>FiLLiP, then LLP agreement in Form 3</td></tr>
-      <tr><td>Partnership firm</td><td>Registrar of Firms, Tamil Nadu</td><td>Partnership deed; registration of the firm is through the Registrar of Firms (see tnreginet.gov.in)</td></tr>
+      <tr><td>Private limited company</td><td>Registrar of Companies, MCA</td><td>SPICe+ (INC-32), e-MoA, e-AoA, and AGILE PRO S</td></tr>
+      <tr><td>One person company (OPC)</td><td>Registrar of Companies, MCA</td><td>SPICe+ (INC-32) with nominee consent in Form INC-3</td></tr>
+      <tr><td>Limited liability partnership (LLP)</td><td>Registrar of Companies, MCA</td><td>FiLLiP, followed by LLP agreement in Form 3 within 30 days</td></tr>
+      <tr><td>Partnership firm</td><td>Registrar of Firms, Tamil Nadu</td><td>Partnership deed on stamp paper and firm registration on TN RegiNet</td></tr>
     </tbody>
   </table></div>
 
   <h2>Documents usually needed</h2>
   <ul class="checklist">
-    <li>PAN and Aadhaar of each director, partner or designated partner</li>
-    <li>Address proof (recent bank statement or utility bill) and photograph of each person</li>
-    <li>Email and mobile number of each person, for OTP and digital signature</li>
-    <li>Registered office proof: electricity bill or property tax receipt, and owner's no-objection letter or rent agreement</li>
-    <li>Proposed names, in order of preference, and the main business activity</li>
-    <li>Capital or contribution amount and shareholding or profit-sharing ratio</li>
+    <li>PAN and Aadhaar of each proposed director, shareholder, partner, or designated partner</li>
+    <li>Identity and address proof such as a recent bank statement or utility bill (not older than two months) plus photograph</li>
+    <li>Active email address and mobile number of each person for OTP and Digital Signature Certificate (DSC)</li>
+    <li>Registered office proof in Chennai or Tamil Nadu such as latest electricity bill or property tax receipt, with owner no-objection letter or rent agreement</li>
+    <li>Proposed business names in order of preference and a clear description of the main business activity</li>
+    <li>Authorised and paid-up capital or LLP contribution amount and shareholding or profit-sharing ratio</li>
   </ul>
 
-  <h2>How it works</h2>
+  <h2>How incorporation works step by step</h2>
   <ol>
-    <li>The structure is chosen after discussing owners, investment and compliance.</li>
-    <li>Digital signature certificates are obtained for the directors or designated partners.</li>
-    <li>The name is checked against existing companies and trade marks, and reserved.</li>
-    <li>The incorporation forms are filed with the documents; PAN and TAN are issued with the certificate.</li>
-    <li>After incorporation: bank account, first auditor appointment, GST and other registrations.</li>
-    <li>Yearly compliance is set up with a calendar of Board meetings, audit and ROC filings.</li>
+    <li>The right structure is selected after reviewing ownership, outside funding plans, tax rates, and annual compliance needs.</li>
+    <li>Digital Signature Certificates (DSC) are issued for the directors or designated partners.</li>
+    <li>Proposed names are checked against existing company names, LLPs, and registered trade marks, then reserved on the MCA portal.</li>
+    <li>SPICe+ (for companies and OPCs) or FiLLiP (for LLPs) is filed with constitutional documents. Company PAN, TAN, and Certificate of Incorporation are issued together.</li>
+    <li>Post-incorporation registrations are completed, including a current bank account, <a href="/gst-registration-chennai/">GST registration</a> where required, and <a href="/udyam-msme-registration/">Udyam registration</a> for MSMEs.</li>
+    <li>A statutory compliance calendar is set up covering Board meetings, <a href="/statutory-audit/">statutory audit</a>, and ROC filings.</li>
   </ol>
 
-  <h2>Key yearly dates</h2>
+  <h2>First compliance steps after incorporation</h2>
+  <ul>
+    <li><strong>First auditor appointment.</strong> For a new company, the Board must appoint the first statutory auditor within 30 days of incorporation.</li>
+    <li><strong>Commencement of business (Form INC-20A).</strong> Every company with share capital must deposit subscriber money into the company bank account and file Form INC-20A within 180 days of incorporation before starting business or exercising borrowing powers.</li>
+    <li><strong>LLP Agreement (Form 3).</strong> A newly registered LLP must execute its LLP agreement on stamp paper and file Form 3 on the MCA portal within 30 days of incorporation to avoid daily late fees.</li>
+    <li><strong>Director KYC under the revised 2026 rule.</strong> Under MCA notification G.S.R. 943(E) effective 31 March 2026, mandatory annual DIR-3 KYC has been replaced by Form DIR-3 KYC-Web filed once in every three years by 30 June. Existing compliant directors have their next regular filing due by 30 June 2028, and professional certification is required only when updating mobile, email, or residential address.</li>
+  </ul>
+
+  <h2>Key ROC and MCA statutory dates</h2>
   <div class="table-wrap"><table>
     <thead><tr><th>Filing</th><th>Due date</th><th>Source</th></tr></thead>
     <tbody>
-      <tr><td>Company: AOC-4 financial statements</td><td>Within 30 days of the AGM</td><td><a href="https://www.mca.gov.in/" rel="noopener">mca.gov.in</a></td></tr>
-      <tr><td>Company: MGT-7 or MGT-7A annual return</td><td>Within 60 days of the AGM</td><td><a href="https://www.mca.gov.in/" rel="noopener">mca.gov.in</a></td></tr>
-      <tr><td>LLP: Form 11 annual return</td><td>30 May</td><td><a href="https://www.mca.gov.in/" rel="noopener">mca.gov.in</a></td></tr>
-      <tr><td>LLP: Form 8 statement of account and solvency</td><td>30 October</td><td><a href="https://www.mca.gov.in/" rel="noopener">mca.gov.in</a></td></tr>
-      <tr><td>Director KYC (DIR-3 KYC)</td><td>Every year by 30 September for the previous financial year; check mca.gov.in for any change</td><td><a href="https://www.mca.gov.in/" rel="noopener">mca.gov.in</a></td></tr>
+      <tr><td>Company Form INC-20A (commencement of business)</td><td>Within 180 days of incorporation</td><td><a href="https://www.mca.gov.in/" rel="noopener">MCA Portal</a></td></tr>
+      <tr><td>Company AOC-4 financial statements</td><td>Within 30 days of the AGM</td><td><a href="https://www.mca.gov.in/" rel="noopener">MCA Portal</a></td></tr>
+      <tr><td>Company MGT-7 or MGT-7A annual return</td><td>Within 60 days of the AGM</td><td><a href="https://www.mca.gov.in/" rel="noopener">MCA Portal</a></td></tr>
+      <tr><td>LLP Form 3 (LLP agreement)</td><td>Within 30 days of incorporation</td><td><a href="https://www.mca.gov.in/" rel="noopener">MCA Portal</a></td></tr>
+      <tr><td>LLP Form 11 annual return</td><td>30 May every year</td><td><a href="https://www.mca.gov.in/" rel="noopener">MCA Portal</a></td></tr>
+      <tr><td>LLP Form 8 statement of account and solvency</td><td>30 October every year</td><td><a href="https://www.mca.gov.in/" rel="noopener">MCA Portal</a></td></tr>
+      <tr><td>Director KYC (Form DIR-3 KYC Web)</td><td>Once in every three years by 30 June (effective 31 March 2026; existing compliant directors next due 30 June 2028)</td><td><a href="https://www.mca.gov.in/" rel="noopener">MCA Portal</a></td></tr>
     </tbody>
   </table></div>
 </Service>
