@@ -1,0 +1,84 @@
+---
+import Service from '../../layouts/Service.astro';
+import { SRC } from '../../data/site';
+const faqs = [
+  { q: 'Which updated returns close on 31 March 2027?', a: 'The one for financial year 2021-22, assessment year 2022-23. Its 48 months end on that date and no updated return can be filed afterwards. For the three later years the window stays open, but the additional tax moves to the next higher band from 1 April 2027.' },
+  { q: 'Can I file an updated return to claim a refund?', a: 'No. An updated return is not allowed if it results in a refund, increases a refund already claimed, or lowers the total tax liability shown in the earlier return. It is meant for declaring income that was left out or wrongly reported and paying the tax on it.' },
+  { q: 'Can I file it if I never filed a return for that year?', a: 'Yes. An updated return can be filed whether or not an original, belated or revised return was filed. Where none was filed, the late filing fee of Rs 5,000, or Rs 1,000 if total income does not exceed Rs 5 lakh, is added to the tax and interest.' },
+  { q: 'I have received a section 148 notice. Is an updated return still possible?', a: 'Yes, if it is filed within the period the notice allows. The additional income tax is then higher by 10 percent of the tax and interest, and a return cannot be filed in any other manner in response to that notice. Read the notice and its date before deciding.' },
+];
+const pub = '2026-12-23';
+---
+<Service
+  title="Updated Return (ITR-U): Time Limit and Extra Tax, 2027"
+  description="ITR-U before 31 March 2027: the 48 month limit, additional tax of 25 to 70 percent, who cannot file, and filing after a reassessment notice."
+  path="/guides/updated-return-itr-u-time-limit-additional-tax/"
+  h1="Updated return (ITR-U): time limit, additional tax and who can file"
+  name="Updated return ITR-U"
+  topic="an updated return"
+  lead="An updated return lets you declare income that was left out of an earlier year, or file a year you missed, within 48 months. It costs extra: additional income tax of 25, 50, 60 or 70 percent of the tax and interest payable, depending on how late it is filed. For financial year 2021-22 the last day is 31 March 2027, and the three later years move to a higher band on 1 April 2027."
+  faqs={faqs}
+  related={['/income-tax-return-filing-chennai/', '/income-tax-notice-reply-chennai/', '/guides/income-tax-notice-first-steps/']}
+  sources={[SRC.sec139, SRC.sec140b, SRC.sec263, SRC.sec267, SRC.itPortal]}
+  guide={{ published: pub, modified: pub }}
+>
+  <h2>What an updated return is for</h2>
+  <p>A belated or revised return has a short window. Once it closes, the updated return is the way to correct the year yourself. For years up to financial year 2025-26 it is filed under section 139(8A) of the Income-tax Act, 1961, in Form ITR-U. For the tax year 2026-27 onwards, the same facility is in section 263(6) of the Income-tax Act, 2025.</p>
+  <p>Common reasons are interest, rent or capital gains that show in the Annual Information Statement but not in the return, a wrong head of income or tax rate, and a year in which no return was filed at all.</p>
+
+  <h2>What closes on 31 March 2027</h2>
+  <p>The 48 months are counted from the end of the assessment year. The table shows where each open year stands.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Year of income</th><th>Additional tax up to 31 March 2027</th><th>From 1 April 2027</th></tr></thead>
+    <tbody>
+      <tr><td>FY 2021-22 (AY 2022-23)</td><td>70 percent</td><td>Closed</td></tr>
+      <tr><td>FY 2022-23 (AY 2023-24)</td><td>60 percent</td><td>70 percent</td></tr>
+      <tr><td>FY 2023-24 (AY 2024-25)</td><td>50 percent</td><td>60 percent</td></tr>
+      <tr><td>FY 2024-25 (AY 2025-26)</td><td>25 percent</td><td>50 percent</td></tr>
+    </tbody>
+  </table></div>
+  <p>For financial year 2025-26, a belated or revised return is the first route while its own time limit runs. Check that limit before thinking of an updated return.</p>
+
+  <h2>How the extra tax works</h2>
+  <p>The percentage is applied to the tax and interest payable on the updated return, not to the income left out. Tax here includes surcharge and cess. The bands under section 140B are:</p>
+  <ul>
+    <li>25 percent if filed within 12 months from the end of the assessment year.</li>
+    <li>50 percent after 12 months and within 24 months.</li>
+    <li>60 percent after 24 months and within 36 months.</li>
+    <li>70 percent after 36 months and within 48 months.</li>
+  </ul>
+  <p><strong>Example.</strong> A return for financial year 2023-24 was filed, but some income was missed. The extra tax on it, after credit for tax already paid, is Rs 1,00,000 and the interest is Rs 20,000. Filed up to 31 March 2027, the additional tax is 50 percent of Rs 1,20,000, which is Rs 60,000, so Rs 1,80,000 is paid. Filed in April 2027, the band is 60 percent and the additional tax becomes Rs 72,000, even before counting further interest.</p>
+  <p>You can put your own figures into the <a href="/tools/itru/">updated return calculator</a>.</p>
+
+  <h2>When an updated return cannot be filed</h2>
+  <ul>
+    <li>It is a return of loss, except where it follows a loss return filed by the due date and reduces that loss or declares income.</li>
+    <li>It lowers the total tax liability, creates a refund or increases one.</li>
+    <li>An updated return has already been filed for that year. Only one is allowed.</li>
+    <li>An assessment, reassessment, recomputation or revision is pending or completed for that year, except where it is filed in response to a section 148 notice within the time the notice allows.</li>
+    <li>A search or survey has taken place. This also bars earlier years.</li>
+    <li>A show cause notice under section 148A was issued more than 36 months after the end of the assessment year, unless the officer has held that it is not a fit case for reassessment.</li>
+    <li>The officer holds information under the Black Money Act, the Benami law or the money laundering law, or received under a tax treaty, and has told you before you file.</li>
+    <li>Prosecution has been started for that year.</li>
+  </ul>
+
+  <h2>Keep these ready</h2>
+  <ul class="checklist">
+    <li>The Annual Information Statement, Taxpayer Information Summary and Form 26AS for the year</li>
+    <li>The return filed earlier, if any, and the intimation received for it</li>
+    <li>Bank statements, capital gain statements, interest and rent details</li>
+    <li>Any notice received for that year, with its date</li>
+    <li>Challans for tax already paid</li>
+  </ul>
+
+  <h2>Order of work</h2>
+  <ol>
+    <li>Match the statements with the earlier return and list what was left out.</li>
+    <li>Check that nothing in the list above bars the year.</li>
+    <li>Compute tax, interest, any late fee and the additional tax.</li>
+    <li>Pay the full amount before filing. Proof of payment goes with the return.</li>
+    <li>File the updated return on the income tax portal and verify it.</li>
+    <li>If a loss or unabsorbed depreciation carried to later years changes, file updated returns for those years too.</li>
+  </ol>
+  <p>If a notice has already arrived, read <a href="/guides/income-tax-notice-first-steps/">the first steps on an income tax notice</a> before filing anything. For help with the computation and filing, see <a href="/income-tax-return-filing-chennai/">income tax return filing</a>.</p>
+</Service>

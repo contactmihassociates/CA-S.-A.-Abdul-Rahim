@@ -98,6 +98,7 @@ export const GUIDES = [
   { href: '/guides/professional-tax-chennai-rates-due-dates/', title: 'Professional tax in Chennai: rates, due dates and how to pay', published: '2026-11-01' },
   { href: '/guides/msme-45-days-payment-rule-43bh/', title: 'MSME 45 days payment rule: section 43B(h) and section 37(2)(g)', published: '2026-11-20' },
   { href: '/guides/schedule-fa-foreign-assets-itr-fast-ds/', title: 'Schedule FA reporting of foreign assets in the ITR, and FAST-DS 2026', published: '2026-12-16' },
+  { href: '/guides/updated-return-itr-u-time-limit-additional-tax/', title: 'Updated return (ITR-U): time limit, additional tax and who can file', published: '2026-12-23' },
 ];
 
 // Official sources used across pages
@@ -106,6 +107,10 @@ export const SRC = {
   fastDsFaq: { href: 'https://www.incometax.gov.in/iec/foportal/newdownloads/form1/of%20fast-ds-faq', label: 'FAQs on FAST-DS, 2026, incometax.gov.in' },
   fastDsRules: { href: 'https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-08/Notification%20114.pdf', label: 'Notification No. 114/2026: Foreign Assets of Small Taxpayers Disclosure Scheme Rules, 2026' },
   belatedFaq: { href: 'https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/income-tax-returns', label: 'Income tax return FAQs, incometax.gov.in' },
+  sec139: { href: 'https://incometaxindia.gov.in/w/section-139-93', label: 'Section 139 of the Income-tax Act, 1961, incometaxindia.gov.in' },
+  sec140b: { href: 'https://incometaxindia.gov.in/w/section-140b-5', label: 'Section 140B of the Income-tax Act, 1961, incometaxindia.gov.in' },
+  sec263: { href: 'https://incometaxindia.gov.in/w/section-263-74', label: 'Section 263 of the Income-tax Act, 2025, incometaxindia.gov.in' },
+  sec267: { href: 'https://incometaxindia.gov.in/w/section-267-74', label: 'Section 267 of the Income-tax Act, 2025, incometaxindia.gov.in' },
   itPortal: { href: 'https://www.incometax.gov.in/', label: 'Income Tax Department e-filing portal (incometax.gov.in)' },
   itIndia: { href: 'https://www.incometaxindia.gov.in/', label: 'Income Tax Department (incometaxindia.gov.in)' },
   form141: { href: 'https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/form-141-faqs', label: 'FAQs on Form 141, incometax.gov.in' },

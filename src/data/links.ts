@@ -38,6 +38,7 @@ export const TOOL_GUIDES: Record<string, string[]> = {
   audit: [g('tax-audit-who-needs-it-what-to-prepare')],
   penalty: [g('income-tax-notice-first-steps')],
   schedfa: [g('schedule-fa-foreign-assets-itr-fast-ds')],
+  itru: [g('updated-return-itr-u-time-limit-additional-tax')],
 };
 
 // Guides that share a service page with this guide, most shared first (used as "Related guides" on guide pages).
