@@ -16,8 +16,7 @@ const crumbs = [{ name: 'Guides', path: '/guides/' }];
     <div class="wrap">
       <div class="cards cards-3">
         {GUIDES.map((g) => (
-          <a class="card reveal" href={g.href}>
-            <span class="card-icon"><Icon name="book" /></span>
+          <a class="card" href={g.href}>
             <h2 class="card-title">{g.title}</h2>
             <p><time datetime={g.published}>29 October 2026</time></p>
             <span class="more">Read the guide</span>

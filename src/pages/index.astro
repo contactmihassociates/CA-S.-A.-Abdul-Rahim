@@ -6,9 +6,6 @@ import { TOOLS, CATEGORIES } from '../data/tools';
 import { faqPage } from '../data/schema';
 
 const groups = [...new Set(SERVICES.map((s) => s.group))];
-const groupIcon: Record<string, 'doc' | 'receipt' | 'percent' | 'audit' | 'building'> = {
-  'Income tax': 'doc', TDS: 'receipt', GST: 'percent', 'Audit and accounts': 'audit', Registrations: 'building',
-};
 const popular = ['it', 'hra', 'capgains', 'sec194ia', 'advtax', 'gst', 'emi', 'gratuity', 'tds', 'rentreceipt']
   .map((k) => TOOLS.find((t) => t.key === k)!).filter(Boolean);
 const years = 2026 - NAP.sinceYear;
@@ -79,8 +76,7 @@ const homeFaqs = [
           <h3>{g}</h3>
           <div class="cards">
             {SERVICES.filter((s) => s.group === g).map((s) => (
-              <a class="card reveal" href={s.href}>
-                <span class="card-icon"><Icon name={groupIcon[g] ?? 'doc'} /></span>
+              <a class="card" href={s.href}>
                 <h3>{s.label}</h3>
                 <p>{s.blurb}</p>
                 <span class="more">Read more</span>
@@ -117,12 +113,12 @@ const homeFaqs = [
         </div>
       </div>
       <div class="audience">
-        <div class="reveal"><h3><Icon name="user" /> Salaried and pensioners</h3><p>Salaried employees, pensioners and senior citizens filing their income tax returns.</p></div>
-        <div class="reveal"><h3><Icon name="home" /> Property buyers and sellers</h3><p>People buying or selling a house, flat or land, including TDS and capital gains.</p></div>
-        <div class="reveal"><h3><Icon name="globe" /> Non-resident Indians</h3><p>NRIs with property or income in Chennai, including lower TDS certificates.</p></div>
-        <div class="reveal"><h3><Icon name="briefcase" /> Shops, traders and professionals</h3><p>Shopkeepers, traders and service businesses under GST, and professionals such as doctors, lawyers and consultants.</p></div>
-        <div class="reveal"><h3><Icon name="building" /> Companies and LLPs</h3><p>Private limited companies and LLPs that need a statutory audit and annual filings with the Registrar of Companies.</p></div>
-        <div class="reveal"><h3><Icon name="heart" /> Trusts and societies</h3><p>Charitable trusts and societies that need registration, returns and audit.</p></div>
+        <div><h3><Icon name="user" /> Salaried and pensioners</h3><p>Salaried employees, pensioners and senior citizens filing their income tax returns.</p></div>
+        <div><h3><Icon name="home" /> Property buyers and sellers</h3><p>People buying or selling a house, flat or land, including TDS and capital gains.</p></div>
+        <div><h3><Icon name="globe" /> Non-resident Indians</h3><p>NRIs with property or income in Chennai, including lower TDS certificates.</p></div>
+        <div><h3><Icon name="briefcase" /> Shops, traders and professionals</h3><p>Shopkeepers, traders and service businesses under GST, and professionals such as doctors, lawyers and consultants.</p></div>
+        <div><h3><Icon name="building" /> Companies and LLPs</h3><p>Private limited companies and LLPs that need a statutory audit and annual filings with the Registrar of Companies.</p></div>
+        <div><h3><Icon name="heart" /> Trusts and societies</h3><p>Charitable trusts and societies that need registration, returns and audit.</p></div>
       </div>
     </div>
   </section>
@@ -137,10 +133,10 @@ const homeFaqs = [
         </div>
       </div>
       <ol class="steps">
-        <li class="reveal"><h3>Call or WhatsApp</h3><p>Explain the task in a short call. The office tells you which documents to bring or send.</p></li>
-        <li class="reveal"><h3>Share documents</h3><p>Bring them to Shastri Nagar, Adyar, or share them on WhatsApp or by email.</p></li>
-        <li class="reveal"><h3>Working and checks</h3><p>Figures are worked out and checked against the portal data, such as AIS and Form 26AS.</p></li>
-        <li class="reveal"><h3>Filing and records</h3><p>The return or form is filed and the acknowledgement and working are shared with you.</p></li>
+        <li><h3>Call or WhatsApp</h3><p>Explain the task in a short call. The office tells you which documents to bring or send.</p></li>
+        <li><h3>Share documents</h3><p>Bring them to Shastri Nagar, Adyar, or share them on WhatsApp or by email.</p></li>
+        <li><h3>Working and checks</h3><p>Figures are worked out and checked against the portal data, such as AIS and Form 26AS.</p></li>
+        <li><h3>Filing and records</h3><p>The return or form is filed and the acknowledgement and working are shared with you.</p></li>
       </ol>
     </div>
   </section>
@@ -157,8 +153,7 @@ const homeFaqs = [
       </div>
       <div class="cards cards-3">
         {GUIDES.map((g) => (
-          <a class="card reveal" href={g.href}>
-            <span class="card-icon"><Icon name="book" /></span>
+          <a class="card" href={g.href}>
             <h3>{g.title}</h3>
             <span class="more">Read the guide</span>
           </a>

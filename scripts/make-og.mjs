@@ -1,17 +1,25 @@
-// Builds public/og-image.png (1200x630) in the site's navy/gold style, with the CA India logo on its white background.
-import sharp from 'sharp';
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0c1a36"/><stop offset="1" stop-color="#13254a"/></linearGradient></defs>
-  <rect width="1200" height="630" fill="url(#g)"/>
-  <rect x="0" y="606" width="1200" height="24" fill="#b8924f"/>
-  <rect x="80" y="262" width="110" height="5" fill="#b8924f"/>
-  <text x="80" y="150" font-family="'Segoe UI', Arial, sans-serif" font-size="24" letter-spacing="5" fill="#d9bd86">CHARTERED ACCOUNTANT · SINCE 1985</text>
-  <text x="80" y="232" font-family="Georgia, 'Times New Roman', serif" font-size="64" font-weight="600" fill="#ffffff">CA S. A. Abdul Rahim</text>
-  <text x="80" y="330" font-family="'Segoe UI', Arial, sans-serif" font-size="36" fill="#cdd4e2">Income tax · TDS · GST · Audit · Registrations</text>
-  <text x="80" y="384" font-family="'Segoe UI', Arial, sans-serif" font-size="36" fill="#cdd4e2">Shastri Nagar, Adyar, Chennai</text>
-  <text x="80" y="530" font-family="'Segoe UI', Arial, sans-serif" font-size="30" fill="#d9bd86">casaabdulrahim.in</text>
-  <rect x="880" y="165" width="260" height="260" rx="26" fill="#ffffff"/>
-</svg>`;
-const logo = await sharp('public/ca-logo.png').resize(224, 224, { fit: 'contain', background: '#ffffff' }).flatten({ background: '#ffffff' }).png().toBuffer();
-await sharp(Buffer.from(svg)).composite([{ input: logo, left: 898, top: 183 }]).png({ compressionLevel: 9 }).toFile('public/og-image.png');
+// Builds public/og-image.png (1200x630) in the site's green and blue style, with the CA India logo on its white background.
+// Uses the site font through a local Chrome; set CHROME if it is installed elsewhere.
+import fs from 'node:fs';
+import { chromium } from 'playwright-core';
+const b64 = (f) => fs.readFileSync(f).toString('base64');
+const html = `<style>
+@font-face { font-family: A; src: url(data:font/woff2;base64,${b64('public/fonts/anek-latin.woff2')}); font-weight: 400 700; font-stretch: 75% 100%; }
+* { margin: 0; box-sizing: border-box; }
+body { width: 1200px; height: 630px; background: #e6efe3; font-family: A; color: #14181d; padding: 64px 72px 0; position: relative; }
+p { font-size: 34px; line-height: 1.35; }
+.k { color: #1b3fae; font-weight: 650; font-size: 30px; }
+h1 { font-size: 112px; line-height: .95; white-space: nowrap; font-stretch: 78%; font-weight: 700; letter-spacing: -.018em; margin: 48px 0 48px; }
+.l { position: absolute; right: 72px; top: 72px; width: 280px; height: 280px; background: #fff; border-top: 6px solid #1b3fae; display: grid; place-items: center; }
+.l img { width: 226px; }
+.f { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-top: 12px double #1b3fae; padding: 20px 72px 18px; color: #1b3fae; font-weight: 650; font-size: 32px; }
+</style><p class="k">Chartered Accountant · Since 1985</p><h1>CA S. A. Abdul Rahim</h1>
+<p>Income tax · TDS · GST · Audit · Registrations</p><p>Shastri Nagar, Adyar, Chennai</p>
+<div class="l"><img src="data:image/png;base64,${b64('public/ca-logo.png')}"></div><div class="f">casaabdulrahim.in</div>`;
+const browser = await chromium.launch({ executablePath: process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe' });
+const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+await page.setContent(html);
+await page.evaluate(() => document.fonts.ready);
+await page.screenshot({ path: 'public/og-image.png' });
+await browser.close();
 console.log('og-image.png written');

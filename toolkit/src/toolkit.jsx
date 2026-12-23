@@ -862,7 +862,7 @@
               </div>
               {/* Visual regime comparison */}
               <div style={{marginTop:"14px",padding:"14px",borderRadius:"10px",background:"rgba(255,255,255,0.04)",border:"1px solid var(--line-soft)"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"10px",letterSpacing:"0.12em",textTransform:"uppercase",color:"var(--fg-soft)",fontWeight:700,marginBottom:"8px"}}>◆ Visual comparison</div>
+                <div style={{fontFamily:"var(--mono)",fontSize:"10px",letterSpacing:"0.12em",textTransform:"uppercase",color:"var(--fg-soft)",fontWeight:700,marginBottom:"8px"}}>Visual comparison</div>
                 <RegimeChart data={[
                   { label:"New regime", value: newReg.totalTax, sub:`Take-home ₹${fmt(newReg.takeHome)}` },
                   { label:"Old regime", value: oldReg.totalTax, sub:`Take-home ₹${fmt(oldReg.takeHome)}` },
@@ -1849,13 +1849,13 @@
           <div className="grid-2">
             <div className="form-group">
               <div className="field-row">
-                <div className="field"><label>Invoice no.</label><input value={invNo} readOnly style={{background:"oklch(0.15 0.015 250 / 0.6)"}}/></div>
+                <div className="field"><label>Invoice no.</label><input value={invNo} readOnly style={{background:"var(--bg-input)"}}/></div>
                 <div className="field"><label>Date</label><input type="date" value={invDate} onChange={e=>setInvDate(e.target.value)}/></div>
               </div>
               <button style={btnS} onClick={()=>setInvSeq(invSeq+1)}>Auto-increment → #{invSeq+1}</button>
               <div style={{fontFamily:"var(--mono)",fontSize:"10px",letterSpacing:"0.1em",color:"var(--fg-soft)",textTransform:"uppercase",display:"flex",alignItems:"center",gap:"10px"}}>
                 Seller
-                {savedSellers.length>0 && <select style={{fontSize:"11px",padding:"2px 6px",borderRadius:"6px",background:"oklch(0.18 0.02 250)",border:"1px solid var(--line-soft)",color:"var(--fg)"}} onChange={e=>{ const s=savedSellers[parseInt(e.target.value)]; if(s)setSeller(s); }}><option value="">Load saved</option>{savedSellers.map((s,i)=><option key={i} value={i}>{s.name}</option>)}</select>}
+                {savedSellers.length>0 && <select style={{fontSize:"11px",padding:"2px 6px",borderRadius:"6px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",color:"var(--fg)"}} onChange={e=>{ const s=savedSellers[parseInt(e.target.value)]; if(s)setSeller(s); }}><option value="">Load saved</option>{savedSellers.map((s,i)=><option key={i} value={i}>{s.name}</option>)}</select>}
                 <button style={btnS} onClick={saveSeller}>Save</button>
               </div>
               <div className="field"><label>Name</label><input value={seller.name} onChange={e=>setSeller({...seller,name:e.target.value})}/></div>
@@ -1865,7 +1865,7 @@
               </div>
               <div style={{fontFamily:"var(--mono)",fontSize:"10px",letterSpacing:"0.1em",color:"var(--fg-soft)",textTransform:"uppercase",display:"flex",alignItems:"center",gap:"10px"}}>
                 Buyer
-                {savedBuyers.length>0 && <select style={{fontSize:"11px",padding:"2px 6px",borderRadius:"6px",background:"oklch(0.18 0.02 250)",border:"1px solid var(--line-soft)",color:"var(--fg)"}} onChange={e=>{ const b=savedBuyers[parseInt(e.target.value)]; if(b)setBuyer(b); }}><option value="">Load saved</option>{savedBuyers.map((b,i)=><option key={i} value={i}>{b.name}</option>)}</select>}
+                {savedBuyers.length>0 && <select style={{fontSize:"11px",padding:"2px 6px",borderRadius:"6px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",color:"var(--fg)"}} onChange={e=>{ const b=savedBuyers[parseInt(e.target.value)]; if(b)setBuyer(b); }}><option value="">Load saved</option>{savedBuyers.map((b,i)=><option key={i} value={i}>{b.name}</option>)}</select>}
                 <button style={btnS} onClick={saveBuyer}>Save</button>
               </div>
               <div className="field"><label>Name</label><input value={buyer.name} onChange={e=>setBuyer({...buyer,name:e.target.value})}/></div>
@@ -1876,13 +1876,13 @@
               <div style={{fontFamily:"var(--mono)",fontSize:"10px",letterSpacing:"0.1em",color:"var(--fg-soft)",textTransform:"uppercase"}}>Line items (Desc · HSN · Qty · Rate · GST% · Disc% · Cess%)</div>
               {items.map((it,i)=>(
                 <div key={i} style={{display:"grid",gridTemplateColumns:"2fr 1fr 0.6fr 1fr 0.6fr 0.6fr 0.6fr auto",gap:"6px",alignItems:"center",padding:"6px 0",borderBottom:"1px dashed var(--line-soft)"}}>
-                  <input value={it.desc} onChange={e=>setItem(i,"desc",e.target.value)} placeholder="Description" style={{padding:"7px 9px",fontSize:"12px",borderRadius:"8px",background:"oklch(0.18 0.02 250 / 0.7)",border:"1px solid var(--line-soft)",color:"var(--fg)",fontFamily:"var(--mono)"}}/>
-                  <input value={it.hsn} onChange={e=>setItem(i,"hsn",e.target.value)} placeholder="HSN" style={{padding:"7px 9px",fontSize:"12px",borderRadius:"8px",background:"oklch(0.18 0.02 250 / 0.7)",border:"1px solid var(--line-soft)",color:"var(--fg)",fontFamily:"var(--mono)"}}/>
-                  <input type="number" value={it.qty} onChange={e=>setItem(i,"qty",parseFloat(e.target.value)||0)} placeholder="Qty" style={{padding:"7px 9px",fontSize:"12px",borderRadius:"8px",background:"oklch(0.18 0.02 250 / 0.7)",border:"1px solid var(--line-soft)",color:"var(--fg)",fontFamily:"var(--mono)"}}/>
-                  <input type="number" value={it.rate} onChange={e=>setItem(i,"rate",parseFloat(e.target.value)||0)} placeholder="Rate" style={{padding:"7px 9px",fontSize:"12px",borderRadius:"8px",background:"oklch(0.18 0.02 250 / 0.7)",border:"1px solid var(--line-soft)",color:"var(--fg)",fontFamily:"var(--mono)"}}/>
-                  <input type="number" value={it.gst} onChange={e=>setItem(i,"gst",parseFloat(e.target.value)||0)} placeholder="GST%" style={{padding:"7px 9px",fontSize:"12px",borderRadius:"8px",background:"oklch(0.18 0.02 250 / 0.7)",border:"1px solid var(--line-soft)",color:"var(--fg)",fontFamily:"var(--mono)"}}/>
-                  <input type="number" value={it.disc||0} onChange={e=>setItem(i,"disc",parseFloat(e.target.value)||0)} placeholder="Disc%" style={{padding:"7px 9px",fontSize:"12px",borderRadius:"8px",background:"oklch(0.18 0.02 250 / 0.7)",border:"1px solid var(--line-soft)",color:"var(--fg)",fontFamily:"var(--mono)"}}/>
-                  <input type="number" value={it.cess||0} onChange={e=>setItem(i,"cess",parseFloat(e.target.value)||0)} placeholder="Cess%" style={{padding:"7px 9px",fontSize:"12px",borderRadius:"8px",background:"oklch(0.18 0.02 250 / 0.7)",border:"1px solid var(--line-soft)",color:"var(--fg)",fontFamily:"var(--mono)"}}/>
+                  <input value={it.desc} onChange={e=>setItem(i,"desc",e.target.value)} placeholder="Description" style={{padding:"7px 9px",fontSize:"12px",borderRadius:"8px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",color:"var(--fg)",fontFamily:"var(--mono)"}}/>
+                  <input value={it.hsn} onChange={e=>setItem(i,"hsn",e.target.value)} placeholder="HSN" style={{padding:"7px 9px",fontSize:"12px",borderRadius:"8px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",color:"var(--fg)",fontFamily:"var(--mono)"}}/>
+                  <input type="number" value={it.qty} onChange={e=>setItem(i,"qty",parseFloat(e.target.value)||0)} placeholder="Qty" style={{padding:"7px 9px",fontSize:"12px",borderRadius:"8px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",color:"var(--fg)",fontFamily:"var(--mono)"}}/>
+                  <input type="number" value={it.rate} onChange={e=>setItem(i,"rate",parseFloat(e.target.value)||0)} placeholder="Rate" style={{padding:"7px 9px",fontSize:"12px",borderRadius:"8px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",color:"var(--fg)",fontFamily:"var(--mono)"}}/>
+                  <input type="number" value={it.gst} onChange={e=>setItem(i,"gst",parseFloat(e.target.value)||0)} placeholder="GST%" style={{padding:"7px 9px",fontSize:"12px",borderRadius:"8px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",color:"var(--fg)",fontFamily:"var(--mono)"}}/>
+                  <input type="number" value={it.disc||0} onChange={e=>setItem(i,"disc",parseFloat(e.target.value)||0)} placeholder="Disc%" style={{padding:"7px 9px",fontSize:"12px",borderRadius:"8px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",color:"var(--fg)",fontFamily:"var(--mono)"}}/>
+                  <input type="number" value={it.cess||0} onChange={e=>setItem(i,"cess",parseFloat(e.target.value)||0)} placeholder="Cess%" style={{padding:"7px 9px",fontSize:"12px",borderRadius:"8px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",color:"var(--fg)",fontFamily:"var(--mono)"}}/>
                   <button style={{background:"oklch(0.72 0.18 25 / 0.15)",color:"var(--danger)",width:"26px",height:"26px",borderRadius:"7px",display:"inline-flex",alignItems:"center",justifyContent:"center",fontWeight:"600",border:"none",cursor:"pointer"}} onClick={()=>setItems(items.filter((_,j)=>j!==i))}>×</button>
                 </div>
               ))}
@@ -2116,8 +2116,8 @@
             </div>
           </div>
           {/* CTC composition donut */}
-          <div style={{marginTop:"28px",padding:"20px",borderRadius:"14px",background:"oklch(0.22 0.03 250 / 0.3)",border:"1px solid var(--line-soft)"}}>
-            <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"10px",fontWeight:700}}>◆ CTC composition</div>
+          <div style={{marginTop:"28px",padding:"20px",borderRadius:"14px",background:"var(--surface-2)",border:"1px solid var(--line-soft)"}}>
+            <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"10px",fontWeight:700}}>CTC composition</div>
             <DonutChart
               segments={[
                 { label: "Basic salary", value: r.basicAnn, color: "#FFB400" },
@@ -2337,7 +2337,7 @@
                 <div style={{fontFamily:"var(--mono)",fontSize:"10px",letterSpacing:"0.1em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"6px"}}>Goods carriages owned (not more than 10 at any time)</div>
                 {vehicles44AE.map((v,i)=>(
                   <div key={i} style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr auto",gap:"8px",alignItems:"center",marginBottom:"6px"}}>
-                    <div className="field" style={{marginBottom:0}}><label>Type</label><select value={v.type} onChange={e=>setVeh(i,"type",e.target.value)} style={{padding:"8px",borderRadius:"8px",background:"oklch(0.18 0.02 250 / 0.7)",border:"1px solid var(--line-soft)",color:"var(--fg)",fontSize:"12px"}}><option value="small">Up to 12,000 kg (₹7,500 a month)</option><option value="heavy">Heavy, above 12,000 kg (₹1,000 a ton a month)</option></select></div>
+                    <div className="field" style={{marginBottom:0}}><label>Type</label><select value={v.type} onChange={e=>setVeh(i,"type",e.target.value)} style={{padding:"8px",borderRadius:"8px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",color:"var(--fg)",fontSize:"12px"}}><option value="small">Up to 12,000 kg (₹7,500 a month)</option><option value="heavy">Heavy, above 12,000 kg (₹1,000 a ton a month)</option></select></div>
                     {v.type==="heavy" ? <NumInput label="Weight (tonnes)" value={v.tonnes} setValue={n=>setVeh(i,"tonnes",n)} suffix="T" max={60}/> : <div/>}
                     <NumInput label="Months owned" value={v.months||12} setValue={n=>setVeh(i,"months",n)} suffix="" max={12}/>
                     <button onClick={()=>setVehicles44AE(vehicles44AE.filter((_,j)=>j!==i))} style={{alignSelf:"flex-end",marginBottom:"0",background:"oklch(0.72 0.18 25 / 0.15)",color:"var(--danger)",width:"28px",height:"28px",borderRadius:"8px",border:"none",cursor:"pointer",fontSize:"16px"}}>×</button>
@@ -2349,7 +2349,7 @@
               <div style={{borderTop:"1px solid var(--line-soft)",paddingTop:"14px",marginTop:"4px"}}>
                 <div style={{fontFamily:"var(--mono)",fontSize:"10px",letterSpacing:"0.1em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px"}}>Five-year bar ({S.lock})</div>
                 <label style={{display:"flex",alignItems:"center",gap:"10px",fontSize:"13px"}}><input type="checkbox" checked={optedOut} onChange={e=>setOptedOut(e.target.checked)}/>Declared business profit below the presumptive rate within five years of using the scheme</label>
-                {optedOut && <div className="field" style={{marginTop:"8px"}}><label>Year in which the lower profit was declared</label><select value={lowYear} onChange={e=>setLowYear(parseInt(e.target.value))} style={{padding:"8px",borderRadius:"8px",background:"oklch(0.18 0.02 250 / 0.7)",border:"1px solid var(--line-soft)",color:"var(--fg)"}}>{[2020,2021,2022,2023,2024,2025].map(s=><option key={s} value={s}>FY {s}-{String((s+1)%100).padStart(2,"0")}</option>)}</select></div>}
+                {optedOut && <div className="field" style={{marginTop:"8px"}}><label>Year in which the lower profit was declared</label><select value={lowYear} onChange={e=>setLowYear(parseInt(e.target.value))} style={{padding:"8px",borderRadius:"8px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",color:"var(--fg)"}}>{[2020,2021,2022,2023,2024,2025].map(s=><option key={s} value={s}>FY {s}-{String((s+1)%100).padStart(2,"0")}</option>)}</select></div>}
                 {isLocked && <div className="verdict warn" style={{marginTop:"8px"}}><div className="ic">!</div><div>The business scheme is barred for {fyLabel(barFrom)} to {fyLabel(barTo)}, which includes {y.label}. Books of account are needed and, if total income exceeds the amount not chargeable to tax, an audit ({S.audit}).</div></div>}
                 {!isLocked && optedOut && <div className="verdict ok" style={{marginTop:"8px"}}><div className="ic">✓</div><div>The bar covers {fyLabel(barFrom)} to {fyLabel(barTo)}, so it does not apply to {y.label}. The scheme is available again from {fyLabel(barTo+1)}.</div></div>}
               </div>
@@ -2620,7 +2620,7 @@
       const grandNext = computed.reduce((a,c)=>a+c.addlNext,0);
       const outside = blocks.map((b,i)=>({b,c:computed[i],i})).filter(x=>x.c && Number(x.b.addCost)>0 && !x.c.inYear);
       const gains = computed.filter(c=>c.gain>0);
-      const cell = {width:"90px",padding:"4px 6px",fontSize:"12px",borderRadius:"6px",background:"oklch(0.18 0.02 250 / 0.7)",border:"1px solid var(--line-soft)",color:"var(--fg)",textAlign:"right",fontFamily:"var(--mono)"};
+      const cell = {width:"90px",padding:"4px 6px",fontSize:"12px",borderRadius:"6px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",color:"var(--fg)",textAlign:"right",fontFamily:"var(--mono)"};
 
       return (
         <div className="panel">
@@ -2641,12 +2641,12 @@
                   const c = computed[i];
                   if (!c) return null;
                   return (<tr key={i}>
-                    <td><select value={b.blockKey} onChange={e=>setBlockField(i,"blockKey",e.target.value)} style={{fontSize:"11px",padding:"4px",background:"oklch(0.18 0.02 250)",border:"1px solid var(--line-soft)",color:"var(--fg)",borderRadius:"6px",minWidth:"150px"}}>
+                    <td><select value={b.blockKey} onChange={e=>setBlockField(i,"blockKey",e.target.value)} style={{fontSize:"11px",padding:"4px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",color:"var(--fg)",borderRadius:"6px",minWidth:"150px"}}>
                       {IT_BLOCKS.map(bl=><option key={bl.k} value={bl.k}>{bl.label} ({(bl.rate*100).toFixed(0)}%)</option>)}
                     </select></td>
                     <td className="r"><input type="number" value={b.openWdv} onChange={e=>setBlockField(i,"openWdv",parseFloat(e.target.value)||0)} style={cell}/></td>
                     <td className="r"><input type="number" value={b.addCost} onChange={e=>setBlockField(i,"addCost",parseFloat(e.target.value)||0)} style={cell}/></td>
-                    <td><input type="date" value={b.purchaseDate} onChange={e=>setBlockField(i,"purchaseDate",e.target.value)} style={{fontSize:"11px",padding:"4px",background:"oklch(0.18 0.02 250)",border:"1px solid var(--line-soft)",color:"var(--fg)",borderRadius:"6px"}}/>{c.halfRule && <div style={{fontSize:"10px",color:"var(--warn)"}}>{c.days} days: half rate</div>}</td>
+                    <td><input type="date" value={b.purchaseDate} onChange={e=>setBlockField(i,"purchaseDate",e.target.value)} style={{fontSize:"11px",padding:"4px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",color:"var(--fg)",borderRadius:"6px"}}/>{c.halfRule && <div style={{fontSize:"10px",color:"var(--warn)"}}>{c.days} days: half rate</div>}</td>
                     <td className="r"><input type="number" value={b.sale||0} onChange={e=>setBlockField(i,"sale",parseFloat(e.target.value)||0)} style={cell}/></td>
                     <td style={{textAlign:"center"}}>{c.def.addlDepEligible?<input type="checkbox" checked={b.addlDep||false} onChange={e=>setBlockField(i,"addlDep",e.target.checked)} title="New plant and machinery used in manufacture or power"/>:<span style={{color:"var(--fg-soft)",fontSize:"10px"}}>N/A</span>}</td>
                     <td className="r" style={{fontFamily:"var(--mono)",fontSize:"12px"}}>₹{fmt(c.normalDep)}</td>
@@ -2657,7 +2657,7 @@
                     <td><button onClick={()=>setBlocks(blocks.filter((_,j)=>j!==i))} style={{background:"oklch(0.72 0.18 25 / 0.15)",color:"var(--danger)",width:"24px",height:"24px",borderRadius:"6px",border:"none",cursor:"pointer"}}>×</button></td>
                   </tr>);
                 })}
-                <tr style={{background:"oklch(0.25 0.04 250 / 0.3)"}}>
+                <tr style={{background:"var(--surface-2)"}}>
                   <td colSpan={8} style={{fontFamily:"var(--serif)",fontSize:"15px",paddingTop:"10px"}}><b>Grand total</b></td>
                   <td className="r" style={{fontFamily:"var(--serif)",fontSize:"16px",color:"var(--accent)",fontWeight:700}}>₹{fmt(grandTotal)}</td>
                   <td className="r" style={{fontFamily:"var(--mono)",fontSize:"13px"}}>₹{fmt(grandClosing)}</td>
@@ -3130,9 +3130,9 @@
               <div style={{fontSize:"12px",color:"var(--fg-soft)",marginBottom:"10px"}}>
                 Sec 43B(h): amounts payable to Micro/Small suppliers must be paid within 15 days (no agreement) or the agreed period, not more than 45 days (written agreement), counted from the date of acceptance (or deemed acceptance) of the goods or services. A late amount still unpaid at the end of the financial year is disallowed in that year and allowed in the year of actual payment. MSMED Sec 16: compound interest with monthly rests at three times the RBI bank rate ({(rbiRate*3).toFixed(2)}% = 3×{rbiRate}%) on breach.
               </div>
-              <div style={{display:"flex",alignItems:"center",gap:"10px",marginBottom:"14px",padding:"10px 14px",background:"var(--bg-card,oklch(0.18 0.02 250 / 0.4))",border:"1px solid var(--line-soft)",borderRadius:"10px"}}>
+              <div style={{display:"flex",alignItems:"center",gap:"10px",marginBottom:"14px",padding:"10px 14px",background:"var(--bg-card)",border:"1px solid var(--line-soft)",borderRadius:"10px"}}>
                 <label style={{fontFamily:"var(--mono)",fontSize:"10px",letterSpacing:"0.12em",textTransform:"uppercase",color:"var(--fg-soft)"}}>RBI bank rate (%)</label>
-                <input type="number" step="0.05" min="0" max="20" value={rbiRate} onChange={e=>setRbiRate(clampNum(parseFloat(e.target.value)||0,0,20))} style={{width:"80px",padding:"6px 10px",borderRadius:"6px",background:"var(--bg-input,oklch(0.18 0.02 250 / 0.7))",border:"1px solid var(--line-soft)",color:"var(--fg)",fontFamily:"var(--mono)",fontSize:"13px"}}/>
+                <input type="number" step="0.05" min="0" max="20" value={rbiRate} onChange={e=>setRbiRate(clampNum(parseFloat(e.target.value)||0,0,20))} style={{width:"80px",padding:"6px 10px",borderRadius:"6px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",color:"var(--fg)",fontFamily:"var(--mono)",fontSize:"13px"}}/>
                 <span style={{fontSize:"11px",color:"var(--fg-soft)"}}>5.75% as shown on rbi.org.in in November 2026; use the rate in force for the period of delay. Interest = 3× this rate, monthly rests.</span>
               </div>
               <div style={{overflowX:"auto"}}>
@@ -3341,7 +3341,7 @@
                   );
                 })}
               </div>
-              <div style={{marginTop:"20px",padding:"18px",border:"1px solid var(--line-soft)",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.3)"}}>
+              <div style={{marginTop:"20px",padding:"18px",border:"1px solid var(--line-soft)",borderRadius:"12px",background:"var(--surface-2)"}}>
                 <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"12px"}}>Add custom deadline</div>
                 <div style={{display:"grid",gridTemplateColumns:"2fr 1fr 1fr auto",gap:"10px"}}>
                   <input type="text" placeholder="e.g. GSTR-9C annual return" value={newTitle} onChange={e=>setNewTitle(e.target.value)}/>
@@ -4251,7 +4251,7 @@
         return { additionalTaxThisYear, spreadTax, relief, yearDetails, missing, shared };
       }, [salaryThisYear, arrears, curRegime, prevYears]);
 
-      const sel = {width:"100%",padding:"8px 10px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"};
+      const sel = {width:"100%",padding:"8px 10px",background:"var(--bg-input)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"};
       return (
         <div className="panel">
           <PanelHead title="Sec 89(1) Relief" em="— salary arrears" sub="Spread arrears back to relevant years and claim the difference as relief. Requires Form 39 (Form 10E under the earlier law) to be filed before the return." meta={`Sec 89(1) · now section 157(1)<br/>Current year TY ${rulesFor(curKey).fy}`}/>
@@ -4804,7 +4804,7 @@
       const maxTax = Math.max(...slabs.map(s => s.tax || 0), 1);
       return (
         <div style={{margin:"14px 0",fontFamily:"var(--mono)"}}>
-          <div style={{fontFamily:"var(--mono)",fontSize:"10px",letterSpacing:"0.12em",textTransform:"uppercase",color:"var(--fg-soft)",fontWeight:700,marginBottom:"10px"}}>◆ Slab-by-slab tax breakdown</div>
+          <div style={{fontFamily:"var(--mono)",fontSize:"10px",letterSpacing:"0.12em",textTransform:"uppercase",color:"var(--fg-soft)",fontWeight:700,marginBottom:"10px"}}>Slab-by-slab tax breakdown</div>
           {slabs.map((s,i)=>{
             const w = (s.tax / maxTax) * 100;
             const label = formatLabel ? formatLabel(s) : `${(s.rate*100).toFixed(0)}% · ₹${fmt(s.from)} – ${s.to===Infinity?"∞":"₹"+fmt(s.to)}`;
@@ -4814,7 +4814,7 @@
                 <div style={{height:"8px",background:"rgba(255,255,255,0.08)",borderRadius:"100px",overflow:"hidden"}}>
                   <div style={{height:"100%",width:`${Math.max(2,w)}%`,background:"linear-gradient(90deg,var(--gold,#FFB400),var(--orange,#FF6B00))",borderRadius:"100px",transition:"width .3s"}}/>
                 </div>
-                <span style={{color:"#fff",textAlign:"right",fontWeight:700}}>₹{fmt(s.tax)}</span>
+                <span style={{color:"var(--fg)",textAlign:"right",fontWeight:700}}>₹{fmt(s.tax)}</span>
               </div>
             );
           })}
@@ -4880,7 +4880,7 @@
               <div key={i} style={{display:"grid",gridTemplateColumns:"14px 1fr auto auto",gap:"8px",alignItems:"center",padding:"5px 0",fontSize:"12px",borderBottom:"1px dashed rgba(255,255,255,0.1)"}}>
                 <span style={{width:"10px",height:"10px",background:seg.color,borderRadius:"2px",display:"inline-block"}}/>
                 <span style={{color:"var(--fg-dim)"}}>{seg.label}</span>
-                <span style={{color:"#fff",fontWeight:700}}>₹{fmt(seg.value)}</span>
+                <span style={{color:"var(--fg)",fontWeight:700}}>₹{fmt(seg.value)}</span>
                 <span style={{color:"var(--fg-soft)",fontSize:"10.5px",minWidth:"36px",textAlign:"right"}}>{((seg.value/sum)*100).toFixed(1)}%</span>
               </div>
             ))}
@@ -4984,12 +4984,12 @@
 
       return (
         <div className="quick-action-bar" style={wrap}>
-          <span style={{fontSize:"11px",fontWeight:700,color:"var(--fg-soft)",letterSpacing:"0.06em",textTransform:"uppercase",marginRight:"4px",paddingLeft:"6px"}}>◆ Actions</span>
-          <button style={btn} onClick={handleShare} title="Copy URL with current inputs encoded">🔗 Share URL</button>
-          <button style={btn} onClick={()=>{setShowSave(v=>!v);setShowLoad(false);}} title="Save current inputs as a named scenario">💾 Save scenario</button>
-          <button style={btn} onClick={()=>{setShowLoad(v=>!v);setShowSave(false);}} title="Load a previously-saved scenario">📂 Load ({scenarios.length})</button>
-          <button style={pdfBtn} onClick={handlePrint} title="PDF of this computation — pick 'Save as PDF' in the dialog">🖨 Download PDF</button>
-          <button style={btn} onClick={handleClear} title="Clear all inputs for this tool">↺ Reset</button>
+          <span style={{fontSize:"11px",fontWeight:700,color:"var(--fg-soft)",letterSpacing:"0.06em",textTransform:"uppercase",marginRight:"4px",paddingLeft:"6px"}}>Actions</span>
+          <button style={btn} onClick={handleShare} title="Copy URL with current inputs encoded">Share URL</button>
+          <button style={btn} onClick={()=>{setShowSave(v=>!v);setShowLoad(false);}} title="Save current inputs as a named scenario">Save scenario</button>
+          <button style={btn} onClick={()=>{setShowLoad(v=>!v);setShowSave(false);}} title="Load a previously-saved scenario">Load ({scenarios.length})</button>
+          <button style={pdfBtn} onClick={handlePrint} title="PDF of this computation — pick 'Save as PDF' in the dialog">Download PDF</button>
+          <button style={btn} onClick={handleClear} title="Clear all inputs for this tool">Reset</button>
           {showSave && (
             <div style={{display:"flex",gap:"6px",marginLeft:"auto",alignItems:"center"}}>
               <input style={inp} placeholder="Scenario name…" value={scenarioName} onChange={e=>setScenarioName(e.target.value)} onKeyDown={e=>e.key==="Enter"&&handleSave()} autoFocus/>
@@ -5092,7 +5092,7 @@
               </div>
               <div className="field">
                 <label>Donee</label>
-                <select value={cat.k} onChange={e=>setDoneeCategory(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={cat.k} onChange={e=>setDoneeCategory(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   {CATS.map(c => <option key={c.k} value={c.k}>{c.label}</option>)}
                 </select>
               </div>
@@ -5113,7 +5113,7 @@
                 </div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)",lineHeight:1.55}}>{result.reason}</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"10px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"10px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Deduction</span><b>₹{fmt(result.ded)}</b></div>
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"10px",display:"flex",justifyContent:"space-between",fontSize:"15px"}}><span style={{fontWeight:700}}>Tax saved at {Number(taxRate)||0}%</span><b style={{fontFamily:"var(--mono)",color:"var(--gold,#FFB400)"}}>₹{fmt(result.taxSaved)}</b></div>
               </div>
@@ -5156,7 +5156,7 @@
               <NumInput label="Interest paid (this FY)" value={interestPaid} setValue={setInterestPaid}/>
               <div className="field">
                 <label>Loan sanctioned in</label>
-                <select value={sanctionFY} onChange={e=>setSanctionFY(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={sanctionFY} onChange={e=>setSanctionFY(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="2016-17">FY 2016-17 (eligible)</option>
                   <option value="other">Other FY (not Sec 80EE)</option>
                 </select>
@@ -5181,7 +5181,7 @@
                   {!result.isFirstHome && <div>• Not a first-time buyer.</div>}
                 </div>
               </div>
-              <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"16px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Sec 24(b) interest (₹2L cap)</span><b>₹{fmt(result.sec24b)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Sec 80EE additional (₹50K cap)</span><b style={{color:result.sec80EE>0?"var(--ok,#16a34a)":"var(--fg-soft)"}}>₹{fmt(result.sec80EE)}</b></div>
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"10px",display:"flex",justifyContent:"space-between",fontSize:"15px"}}><span style={{fontWeight:700}}>Total interest deduction</span><b style={{fontFamily:"var(--mono)",color:"var(--gold,#FFB400)"}}>₹{fmt(result.totalDed)}</b></div>
@@ -5224,19 +5224,19 @@
             <div>
               <div className="field">
                 <label>Levy category</label>
-                <select value={levyType} onChange={e=>setLevyType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={levyType} onChange={e=>setLevyType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="e-commerce-2">2% — E-com supply by non-resident operator (Sec 165A)</option>
                   <option value="online-ad-6">6% — Online ad to non-resident (Sec 165)</option>
                 </select>
               </div>
               <NumInput label={levyType === "online-ad-6" ? "Annual ad payment to non-resident" : "Annual e-commerce receipts (consideration)"} value={grossReceipts} setValue={setGrossReceipts}/>
-              <div style={{padding:"12px",borderRadius:"10px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px dashed var(--line-soft)",fontSize:"11.5px",color:"var(--fg-dim)",marginTop:"10px",lineHeight:1.55}}>
+              <div style={{padding:"12px",borderRadius:"10px",background:"var(--surface-2)",border:"1px dashed var(--line-soft)",fontSize:"11.5px",color:"var(--fg-dim)",marginTop:"10px",lineHeight:1.55}}>
                 {levyType === "online-ad-6" ? "Examples: Google Ads, Facebook Ads, LinkedIn Ads, Twitter Ads paid by Indian advertiser." : "Examples: Netflix subs, Spotify, Shopify, Atlassian, Zoom paid by Indian users when operator has no PE in India."}
               </div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:result.exempt?"oklch(0.55 0.15 150 / 0.1)":"oklch(0.22 0.03 250 / 0.5)",border:`1px solid ${result.exempt?"var(--ok,#16a34a)":"var(--gold,#FFB400)"}`,marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"8px"}}>◆ Levy due</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:result.exempt?"oklch(0.55 0.15 150 / 0.1)":"var(--bg-input)",border:`1px solid ${result.exempt?"var(--ok,#16a34a)":"var(--gold,#FFB400)"}`,marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"8px"}}>Levy due</div>
                 <div style={{fontSize:"26px",fontWeight:900,color:result.exempt?"var(--ok,#16a34a)":"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"6px"}}>₹{fmt(result.levy)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.name} · {result.section}</div>
                 {result.exempt && <div style={{fontSize:"11.5px",color:"var(--ok,#16a34a)",marginTop:"6px"}}>Receipts ₹{fmt(grossReceipts)} below threshold ₹{fmt(result.threshold)} — no levy.</div>}
@@ -5287,7 +5287,7 @@
             <div>
               <div className="field">
                 <label>Country of retirement account</label>
-                <select value={countryCode} onChange={e=>setCountryCode(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={countryCode} onChange={e=>setCountryCode(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="US">United States</option>
                   <option value="UK">United Kingdom</option>
                   <option value="Canada">Canada</option>
@@ -5296,7 +5296,7 @@
               </div>
               <div className="field">
                 <label>Account type</label>
-                <select value={accountType} onChange={e=>setAccountType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={accountType} onChange={e=>setAccountType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="401k">401(k)</option>
                   <option value="ira">IRA / Roth IRA</option>
                   <option value="pension">UK pension / Canada RRSP</option>
@@ -5322,8 +5322,8 @@
                   {result.eligible ? "Form 10-EE must be filed by ITR due date in the FY you become resident OR first FY of accrual. Once opted, irrevocable for that account." : "Only US, UK and Canada are CBDT-notified. Other countries' retirement accounts remain taxable on accrual."}
                 </div>
               </div>
-              <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>◆ Tax outcome (30% slab assumed)</div>
+              <div style={{padding:"16px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>Tax outcome (30% slab assumed)</div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Without Sec 89A (tax on accrual)</span><b>₹{fmt(result.withoutRelief)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>With Sec 89A (tax on withdrawal)</span><b>₹{fmt(result.withRelief)}</b></div>
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"10px",display:"flex",justifyContent:"space-between",fontSize:"15px"}}><span style={{fontWeight:700,color:result.savings>0?"var(--ok,#16a34a)":"var(--fg-dim)"}}>Tax deferral this year</span><b style={{fontFamily:"var(--mono)",color:result.savings>0?"var(--ok,#16a34a)":"var(--fg-soft)"}}>₹{fmt(result.savings)}</b></div>
@@ -5424,8 +5424,8 @@
               </div>
             </div>
             <div>
-              <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>◆ Recommended allocation</div>
+              <div style={{padding:"16px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>Recommended allocation</div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:"var(--fg-dim)"}}>Sec 80C — ELSS (equity, 3-yr lock)</span><b>₹{fmt(result.elss)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:"var(--fg-dim)"}}>Sec 80C — PPF (interest exempt)</span><b>₹{fmt(result.ppf)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:"var(--fg-dim)"}}>Sec 80C — Term/life insurance</span><b>₹{fmt(result.lifeInsurance)}</b></div>
@@ -5438,7 +5438,7 @@
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:"var(--fg-dim)"}}>Standard deduction Sec 16(ia)</span><b>₹{fmt(result.stdDed)}</b></div>
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"8px",display:"flex",justifyContent:"space-between",fontSize:"14px"}}><span style={{fontWeight:700}}>Total deductions</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.totalDeductions)}</b></div>
               </div>
-              <div style={{padding:"16px",borderRadius:"12px",background:result.recommendedRegime==="old"?"oklch(0.55 0.15 150 / 0.12)":"oklch(0.22 0.03 250 / 0.5)",border:`1px solid ${result.recommendedRegime==="old"?"var(--ok,#16a34a)":"var(--gold,#FFB400)"}`,marginBottom:"10px"}}>
+              <div style={{padding:"16px",borderRadius:"12px",background:result.recommendedRegime==="old"?"oklch(0.55 0.15 150 / 0.12)":"var(--bg-input)",border:`1px solid ${result.recommendedRegime==="old"?"var(--ok,#16a34a)":"var(--gold,#FFB400)"}`,marginBottom:"10px"}}>
                 <div style={{fontSize:"11px",letterSpacing:"0.1em",textTransform:"uppercase",color:"var(--fg-soft)",fontWeight:700,marginBottom:"6px"}}>Recommended regime</div>
                 <div style={{fontSize:"20px",fontWeight:900,color:result.recommendedRegime==="old"?"var(--ok,#16a34a)":"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",marginBottom:"4px"}}>
                   {result.recommendedRegime === "old" ? "Old regime" : "New regime (default)"}
@@ -5510,8 +5510,8 @@
               </div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>◆ {result.section} computation</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>{result.section} computation</div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Eligible interest</span><b>₹{fmt(result.eligible)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Cap</span><b>₹{fmt(result.cap)}</b></div>
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"10px",display:"flex",justifyContent:"space-between",fontSize:"15px"}}><span style={{fontWeight:700}}>Deduction allowed</span><b style={{fontFamily:"var(--mono)",color:"var(--gold,#FFB400)"}}>₹{fmt(result.deduction)}</b></div>
@@ -5592,7 +5592,7 @@
               </div>
               <div className="field">
                 <label>Movement type</label>
-                <select value={movementType} onChange={e=>setMovementType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={movementType} onChange={e=>setMovementType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="supply">Outward supply (sale)</option>
                   <option value="job-work">Sent to a job worker</option>
                   <option value="branch-transfer">Stock / branch transfer (own GSTIN)</option>
@@ -5602,7 +5602,7 @@
               </div>
               <div className="field">
                 <label>Goods category</label>
-                <select value={hsnCategory} onChange={e=>setHsnCategory(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={hsnCategory} onChange={e=>setHsnCategory(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="general">General taxable goods</option>
                   <option value="exempted">Goods listed in the Annexure to Rule 138(14)</option>
                   <option value="personal-use">Used personal and household effects</option>
@@ -5626,9 +5626,9 @@
               </div>
               )}
               {result.required && (
-                <div style={{padding:"14px",borderRadius:"10px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
-                  <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.12em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"6px"}}>◆ Validity</div>
-                  <div style={{fontSize:"15px",fontWeight:700,color:"#fff"}}>{result.validityDays} day{result.validityDays>1?"s":""}</div>
+                <div style={{padding:"14px",borderRadius:"10px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+                  <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.12em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"6px"}}>Validity</div>
+                  <div style={{fontSize:"15px",fontWeight:700,color:"var(--fg)"}}>{result.validityDays} day{result.validityDays>1?"s":""}</div>
                   <div style={{fontSize:"11.5px",color:"var(--fg-dim)",marginTop:"3px"}}>1 day for every {result.perDay} km or part of it ({distance} km). Each day ends at midnight of the following day.</div>
                 </div>
               )}
@@ -5689,7 +5689,7 @@
             <div>
               <div className="field">
                 <label>Supply type</label>
-                <select value={supplyType} onChange={e=>setSupplyType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={supplyType} onChange={e=>setSupplyType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="goods-domestic">Goods (domestic)</option>
                   <option value="service-domestic">Services (domestic)</option>
                   <option value="goods-export">Goods export</option>
@@ -5698,7 +5698,7 @@
               </div>
               <div className="field">
                 <label>Supplier state</label>
-                <select value={supplierState} onChange={e=>setSupplierState(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={supplierState} onChange={e=>setSupplierState(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   {states.map(s=>(<option key={s}>{s}</option>))}
                 </select>
               </div>
@@ -5706,14 +5706,14 @@
                 <>
                   <div className="field">
                     <label>Recipient state (billed)</label>
-                    <select value={recipientState} onChange={e=>setRecipientState(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                    <select value={recipientState} onChange={e=>setRecipientState(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                       {states.map(s=>(<option key={s}>{s}</option>))}
                     </select>
                   </div>
                   {supplyType === "goods-domestic" && (
                     <div className="field">
                       <label>Delivery state (goods drop)</label>
-                      <select value={deliveryState} onChange={e=>setDeliveryState(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                      <select value={deliveryState} onChange={e=>setDeliveryState(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                         {states.map(s=>(<option key={s}>{s}</option>))}
                       </select>
                     </div>
@@ -5722,7 +5722,7 @@
                     <>
                       <div className="field">
                         <label>Service category</label>
-                        <select value={serviceCategory} onChange={e=>setServiceCategory(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                        <select value={serviceCategory} onChange={e=>setServiceCategory(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                           <option value="general">General (consulting, IT, design)</option>
                           <option value="immovable-property">Immovable property related</option>
                           <option value="passenger-transport">Passenger transport</option>
@@ -5743,8 +5743,8 @@
               )}
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"8px"}}>◆ Result</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"8px"}}>Result</div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Place of Supply</span><b>{result.pos}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Nature</span><b>{result.intraState ? "Intra-state" : "Inter-state"}</b></div>
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"10px",display:"flex",justifyContent:"space-between",fontSize:"16px"}}><span style={{fontWeight:700}}>Tax nature</span><b style={{fontFamily:"var(--mono)",color:"var(--gold,#FFB400)"}}>{result.taxNature}</b></div>
@@ -5843,8 +5843,8 @@
               )}
             </div>
             <div>
-              <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>◆ Computation chain</div>
+              <div style={{padding:"16px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>Computation chain</div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Expected rent</span><b>₹{fmt(result.expected)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Gross Annual Value</span><b>₹{fmt(result.gav)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>(−) Municipal taxes paid</span><b>−₹{fmt(municipalTaxesPaid)}</b></div>
@@ -5854,7 +5854,7 @@
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"10px",display:"flex",justifyContent:"space-between",fontSize:"16px"}}><span style={{fontWeight:700}}>{result.hpIncome>=0?"HP income":"HP loss"}</span><b style={{fontFamily:"var(--mono)",color:result.hpIncome<0?"var(--danger,#C0392B)":"var(--gold,#FFB400)"}}>₹{fmt(Math.abs(result.hpIncome))}</b></div>
               </div>
               {result.hpIncome < 0 && (
-                <div style={{padding:"14px",borderRadius:"10px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+                <div style={{padding:"14px",borderRadius:"10px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                   <div style={{fontSize:"11px",letterSpacing:"0.1em",textTransform:"uppercase",color:"var(--fg-soft)",fontWeight:700,marginBottom:"6px"}}>Loss treatment, Sec 109 and Sec 110</div>
                   <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Available this year (cap ₹2L)</span><b>₹{fmt(result.lossUseable)}</b></div>
                   {result.lossCarried > 0 && <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Carried forward (8 yrs vs HP only)</span><b>₹{fmt(result.lossCarried)}</b></div>}
@@ -5902,7 +5902,7 @@
             <div>
               <div className="field">
                 <label>Service / supply type</label>
-                <select value={serviceKey} onChange={e=>setServiceKey(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={serviceKey} onChange={e=>setServiceKey(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   {services.map(s=>(<option key={s.k} value={s.k}>{s.label}</option>))}
                 </select>
               </div>
@@ -5917,8 +5917,8 @@
                 <div style={{fontSize:"11.5px",color:"var(--fg-dim)",lineHeight:1.55}}>{result.section} · Rate: {result.rate}</div>
               </div>
               {result.rcm && (
-                <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
-                  <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>◆ Tax payable by you (recipient)</div>
+                <div style={{padding:"16px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+                  <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>Tax payable by you (recipient)</div>
                   <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>CGST</span><b>₹{fmt(result.cgst)}</b></div>
                   <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>SGST</span><b>₹{fmt(result.sgst)}</b></div>
                   <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>or IGST</span><b>₹{fmt(result.tax)}</b></div>
@@ -5990,7 +5990,7 @@
                   {result.useAgreementSdv ? "SDV on the agreement date used. " : ""}Gap ₹{fmt(result.diff)} vs tolerance ₹{fmt(Math.round(result.safeHarbour))} (10% of the agreement value; {y.kind==="TY" ? "Sec 78(1)(b)" : "third proviso to Sec 50C(1)"}).
                 </div>
               </div>
-              <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"16px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Deemed consideration</span><b>₹{fmt(result.deemedConsideration)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>(−) Acquisition cost</span><b>₹{fmt(acquisitionCost)}</b></div>
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"10px",display:"flex",justifyContent:"space-between",fontSize:"14px"}}><span style={{fontWeight:700}}>LTCG (post FA-2024)</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.ltcg)}</b></div>
@@ -6065,7 +6065,7 @@
             <div>
               <div className="field">
                 <label>Year of the income</label>
-                <select value={incomeFY} onChange={e=>setIncomeFY(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={incomeFY} onChange={e=>setIncomeFY(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   {ITRU_YEARS.map(f => { const s = parseInt(f.slice(0,4),10); return <option key={f} value={f}>{s >= 2026 ? `Tax year ${f}` : `FY ${f} (AY ${s+1}-${String((s+2)%100).padStart(2,"0")})`}</option>; })}
                 </select>
               </div>
@@ -6080,8 +6080,8 @@
               <label style={{display:"flex",alignItems:"center",gap:"10px",fontSize:"13px"}}><input type="checkbox" checked={notice280} onChange={e=>setNotice280(e.target.checked)}/>{newAct ? "Filed within the time allowed by a reassessment notice under Sec 280 (10% more, Sec 267(5)(ii))" : "Filed within the time allowed by a reassessment notice under Sec 148 (10% more, Sec 140B(3A))"}</label>
             </div>
             <div>
-              <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"8px"}}>◆ {S.upd} · {fyLabel}</div>
+              <div style={{padding:"16px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"8px"}}>{S.upd} · {fyLabel}</div>
                 {r.stage === "ok" && <>
                   <div style={{fontSize:"11.5px",color:"var(--fg-dim)",marginBottom:"10px"}}>Filed in the band ending {d(r.ends[r.band])}: additional tax at {Math.round(r.pct*100)}% of tax and interest ({S.addl})</div>
                   {row("Tax payable", `₹${fmt(r.tax)}`, true)}
@@ -6094,7 +6094,7 @@
                 {r.stage === "late" && <div style={{fontSize:"13px",color:"var(--danger,#C0392B)",lineHeight:1.55}}>The 48 months ended on {d(r.ends[3])}. An updated return can no longer be filed for {fyLabel}.</div>}
                 {r.stage === "nodate" && <div style={{fontSize:"13px",color:"var(--fg-dim)"}}>Enter the date of filing.</div>}
               </div>
-              <div style={{padding:"12px",borderRadius:"10px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px",fontSize:"12px",lineHeight:1.6,color:"var(--fg-dim)"}}>
+              <div style={{padding:"12px",borderRadius:"10px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px",fontSize:"12px",lineHeight:1.6,color:"var(--fg-dim)"}}>
                 <div style={{fontWeight:700,color:"var(--fg)",marginBottom:"6px"}}>Additional tax bands for {fyLabel}</div>
                 <div>25%: {d(`${start+2}-01-01`)} to {d(r.ends[0])}</div>
                 <div>50%: up to {d(r.ends[1])}</div>
@@ -6167,13 +6167,13 @@
               </div>
               <div className="field">
                 <label>Purchase FY</label>
-                <select value={purchaseFY} onChange={e=>setPurchaseFY(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={purchaseFY} onChange={e=>setPurchaseFY(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   {Object.keys(cii).map(fy=>(<option key={fy} value={fy}>FY {fy} (CII {cii[fy]})</option>))}
                 </select>
               </div>
               <div className="field">
                 <label>Sale FY</label>
-                <select value={saleFY} onChange={e=>setSaleFY(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={saleFY} onChange={e=>setSaleFY(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   {Object.keys(cii).map(fy=>(<option key={fy} value={fy}>FY {fy} (CII {cii[fy]})</option>))}
                 </select>
               </div>
@@ -6193,14 +6193,14 @@
               <NumInput label="Sale value (net)" value={saleValue} setValue={setSaleValue}/>
             </div>
             <div>
-              <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>◆ Indexed cost</div>
+              <div style={{padding:"16px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>Indexed cost</div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Original cost × (sell CII / buy CII)</span><b>₹{fmt(result.indexedCost)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"12px",color:"var(--fg-dim)"}}><span>Factor</span><span>{result.sellIdx} / {result.buyIdx} = {fmt2(result.sellIdx/result.buyIdx)}×</span></div>
                 {improvement > 0 && <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Indexed improvement</span><b>₹{fmt(result.indexedImprove)}</b></div>}
               </div>
-              <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>◆ Tax comparison</div>
+              <div style={{padding:"16px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>Tax comparison</div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>{result.oldLaw ? "Un-indexed (12.5%, for comparison only)" : "Un-indexed LTCG (12.5%)"}</span><b>₹{fmt(result.taxNoIndex)} <span style={{fontSize:"10.5px",color:"var(--fg-soft)"}}>on ₹{fmt(Math.max(0,result.unindexedGain))}</span></b></div>
                 {(result.isGrandfathered || result.oldLaw) && <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Indexed LTCG (20%)</span><b>₹{fmt(result.taxWithIndex)} <span style={{fontSize:"10.5px",color:"var(--fg-soft)"}}>on ₹{fmt(Math.max(0,result.indexedGain))}</span></b></div>}
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"10px",display:"flex",justifyContent:"space-between",fontSize:"15px"}}><span style={{fontWeight:700}}>Optimal route</span><b style={{fontFamily:"var(--mono)",color:"var(--gold,#FFB400)"}}>₹{fmt(result.optimal)}</b></div>
@@ -6274,7 +6274,7 @@
               <NumInput label="Contribution" value={amount} setValue={setAmount}/>
               <div className="field">
                 <label>Mode of payment</label>
-                <select value={mode === "cash" ? "cash" : "digital"} onChange={e=>setMode(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={mode === "cash" ? "cash" : "digital"} onChange={e=>setMode(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="digital">Cheque / bank transfer / UPI / card</option>
                   <option value="cash">Cash</option>
                 </select>
@@ -6296,7 +6296,7 @@
                 <div style={{fontSize:"12px",color:"var(--fg-dim)",lineHeight:1.55}}>{result.reason}</div>
               </div>
               {result.eligible && (
-                <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+                <div style={{padding:"16px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                   <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Deduction</span><b>₹{fmt(result.ded)}</b></div>
                   <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"10px",display:"flex",justifyContent:"space-between",fontSize:"14px"}}><span style={{fontWeight:700}}>Estimated tax saving @ {result.rate}%</span><b style={{fontFamily:"var(--mono)",color:"var(--gold,#FFB400)"}}>₹{fmt(result.taxSaved)}</b></div>
                 </div>
@@ -6365,7 +6365,7 @@
             <div>
               <div className="field">
                 <label>Type of winning</label>
-                <select value={winType} onChange={e=>setWinType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={winType} onChange={e=>setWinType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="online-game">Online games: net winnings — Sec 194 serial number 5 (earlier 115BBJ)</option>
                   <option value="lottery">Lottery / crossword puzzle — Sec 194 serial number 1 (earlier 115BB)</option>
                   <option value="horse-race">Horse racing</option>
@@ -6379,20 +6379,20 @@
               <NumInput label="Other income (FY total)" value={otherIncome} setValue={setOtherIncome} hint="Salary / business — taxed separately at slab"/>
             </div>
             <div>
-              <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>◆ Tax on winnings · {result.section}</div>
+              <div style={{padding:"16px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>Tax on winnings · {result.section}</div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Taxable {winType === "online-game" ? "net winnings" : "winnings"}</span><b>₹{fmt(result.base)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Tax @ 30%</span><b>₹{fmt(result.tax)}</b></div>
                 {result.surcharge > 0 && <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Surcharge (on total income band)</span><b>₹{fmt(result.surcharge)}</b></div>}
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Cess 4%</span><b>₹{fmt(result.cess)}</b></div>
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"10px",display:"flex",justifyContent:"space-between",fontSize:"15px"}}><span style={{fontWeight:700}}>Total tax on winnings</span><b style={{fontFamily:"var(--mono)",color:"var(--gold,#FFB400)"}}>₹{fmt(result.totalTaxOnWin)}</b></div>
               </div>
-              <div style={{padding:"14px",borderRadius:"10px",background:"oklch(0.18 0.02 250 / 0.6)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"10px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>TDS deducted</span><b>₹{fmt(tdsDeducted)}</b></div>
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"8px",display:"flex",justifyContent:"space-between",fontSize:"14px"}}>
                   {result.refundDue > 0 ? <><span style={{fontWeight:700,color:"var(--ok,#16a34a)"}}>Refund due</span><b style={{fontFamily:"var(--mono)",color:"var(--ok,#16a34a)"}}>₹{fmt(result.refundDue)}</b></> : <><span style={{fontWeight:700}}>Balance payable</span><b style={{fontFamily:"var(--mono)",color:"var(--gold,#FFB400)"}}>₹{fmt(result.netDue)}</b></>}
                 </div>
-                <div style={{borderTop:"1px solid var(--line-soft)",marginTop:"8px",paddingTop:"8px",fontSize:"12.5px",color:"var(--fg-dim)"}}>Net cash from winnings: <b style={{color:"#fff"}}>₹{fmt(result.netReceived)}</b> ({fmt2((result.netReceived/result.base)*100)}% take-home)</div>
+                <div style={{borderTop:"1px solid var(--line-soft)",marginTop:"8px",paddingTop:"8px",fontSize:"12.5px",color:"var(--fg-dim)"}}>Net cash from winnings: <b style={{color:"var(--fg)"}}>₹{fmt(result.netReceived)}</b> ({fmt2((result.netReceived/result.base)*100)}% take-home)</div>
               </div>
               <div className="verdict ok"><div className="ic">⚠</div><div><b>No basic exemption applies</b> — flat 30% from rupee one. Salary up to ₹4L is exempt under new regime, but ₹1 of lottery winning incurs 31.2% tax (30% + 4% cess).</div></div>
               <div className="verdict" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>No deductions, no setoff</b> — losses from gambling/online games cannot reduce winnings. Cannot claim Sec 80C, Sec 80D against these. Cost of tickets/entry-fees not deductible.</div></div>
@@ -6482,8 +6482,8 @@
                   {result.eligible && <div>To opt in from the next financial year, file CMP-02 before it begins.</div>}
                 </div>
               </div>
-              <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>◆ GST paid to the Government</div>
+              <div style={{padding:"16px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>GST paid to the Government</div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Composition at {Math.round(result.rate*100)}% of turnover</span><b>₹{fmt(result.compositionTax)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Regular: output tax at {regRate}% ₹{fmt(result.outputGST)} less credit</span><b>₹{fmt(result.regularNet)}</b></div>
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"10px",display:"flex",justifyContent:"space-between",fontSize:"14px"}}><span style={{fontWeight:700}}>{result.diff>=0?"Composition pays less by":"Regular pays less by"}</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(Math.abs(result.diff))}</b></div>
@@ -6577,13 +6577,13 @@
               </div>
             </div>
             <div>
-              <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>◆ Gross maturity</div>
-                <div style={{fontSize:"22px",fontWeight:900,color:"#fff",fontFamily:"var(--head,inherit)"}}>₹{fmt(Math.round(result.maturity))}</div>
+              <div style={{padding:"16px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>Gross maturity</div>
+                <div style={{fontSize:"22px",fontWeight:900,color:"var(--fg)",fontFamily:"var(--head,inherit)"}}>₹{fmt(Math.round(result.maturity))}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)",marginTop:"4px"}}>Interest earned ₹{fmt(Math.round(result.totalInterest))} · Annual ₹{fmt(Math.round(result.annualInterest))}</div>
               </div>
-              <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>◆ Tax impact</div>
+              <div style={{padding:"16px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>Tax impact</div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>TDS @{(hasPAN?10:20)}% (if &gt;₹{fmt(result.tdsThreshold)})</span><b>₹{fmt(Math.round(result.tdsTotal))}</b></div>
                 {result.sec80TTBDed > 0 && <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>(−) Sec 80TTB deduction (senior, old regime)</span><b>₹{fmt(result.sec80TTBDed)}</b></div>}
                 {age !== "under60" && regime !== "old" && <div style={{padding:"4px 0",fontSize:"12px",color:"var(--fg-dim)"}}>Senior citizen deduction on interest not applied: it is available only under the old regime.</div>}
@@ -6592,7 +6592,7 @@
                   {result.refundDue > 0 ? <><span style={{fontWeight:700,color:"var(--ok,#16a34a)"}}>Refund due</span><b style={{fontFamily:"var(--mono)",color:"var(--ok,#16a34a)"}}>₹{fmt(result.refundDue)}</b></> : <><span style={{fontWeight:700}}>Net tax (over TDS)</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.netTax)}</b></>}
                 </div>
               </div>
-              <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.18 0.02 250 / 0.6)",border:"1px solid var(--gold,#FFB400)",marginBottom:"12px"}}>
+              <div style={{padding:"16px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--gold,#FFB400)",marginBottom:"12px"}}>
                 <div style={{fontSize:"11px",letterSpacing:"0.1em",textTransform:"uppercase",color:"var(--fg-soft)",fontWeight:700,marginBottom:"6px"}}>Post-tax yield</div>
                 <div style={{fontSize:"22px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)"}}>{fmt2(result.postTaxYield)}% p.a.</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)",marginTop:"4px"}}>Net maturity ₹{fmt(Math.round(result.postTaxMaturity))} · Headline {interestRate}% → effective {fmt2(result.postTaxYield)}%</div>
@@ -6641,7 +6641,7 @@
               <NumInput label="Annual interest paid (this FY)" value={interestPaid} setValue={setInterestPaid}/>
               <div className="field">
                 <label>Loan sanctioned in FY</label>
-                <select value={loanSanctionFY} onChange={e=>setLoanSanctionFY(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={loanSanctionFY} onChange={e=>setLoanSanctionFY(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="2019-20">FY 2019-20</option>
                   <option value="2020-21">FY 2020-21</option>
                   <option value="2021-22">FY 2021-22</option>
@@ -6668,8 +6668,8 @@
                   {result.eligible && <div>All three conditions met. You can claim the additional ₹1.5L beyond Sec 24(b).</div>}
                 </div>
               </div>
-              <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>◆ Deduction breakdown</div>
+              <div style={{padding:"16px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>Deduction breakdown</div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Sec 24(b) — interest (max ₹2L)</span><b>₹{fmt(result.sec24b)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Sec 80EEA — additional (max ₹1.5L)</span><b style={{color:result.sec80EEA>0?"var(--ok,#16a34a)":"var(--fg-soft)"}}>₹{fmt(result.sec80EEA)}</b></div>
                 {result.lostBenefit > 0 && <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"12.5px"}}><span style={{color:"var(--danger,#C0392B)"}}>Foregone (ineligible)</span><b style={{color:"var(--danger,#C0392B)"}}>₹{fmt(result.lostBenefit)}</b></div>}
@@ -6718,8 +6718,8 @@
               <NumInput label="Anti-dumping duty (%)" value={antiDumping} setValue={setAntiDumping} suffix="%" hint="Country-specific, time-bound"/>
             </div>
             <div>
-              <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>◆ Duty cascade</div>
+              <div style={{padding:"16px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>Duty cascade</div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Assessable Value</span><b>₹{fmt(assessableValue)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>+ BCD ({bcdRate}%)</span><b>₹{fmt(result.bcd)}</b></div>
                 {result.aidc > 0 && <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>+ AIDC ({agriCess}%)</span><b>₹{fmt(result.aidc)}</b></div>}
@@ -6812,7 +6812,7 @@
             <div>
               <div className="field">
                 <label>Date of issue of the policy</label>
-                <select value={period} onChange={e=>setPeriod(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={period} onChange={e=>setPeriod(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   {ULIP_PERIODS.map(p => <option key={p.k} value={p.k}>{p.label}</option>)}
                 </select>
               </div>
@@ -6840,7 +6840,7 @@
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:r.exempt?"oklch(0.55 0.15 150 / 0.1)":"oklch(0.72 0.18 25 / 0.1)",border:`1px solid ${r.exempt?"var(--ok,#16a34a)":"var(--danger,#C0392B)"}`,marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"8px"}}>◆ Verdict</div>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"8px"}}>Verdict</div>
                 <div style={{fontSize:"20px",fontWeight:900,color:r.exempt?"var(--ok,#16a34a)":"var(--danger,#C0392B)",fontFamily:"var(--head,inherit)",marginBottom:"6px"}}>
                   {r.exempt ? "Fully exempt" : label}
                 </div>
@@ -6908,10 +6908,10 @@
           <PanelHead title="Loss Setoff & Carry Forward" em="— cross-head + multi-year planner" sub="Losses are set off within the same head (Sec 108 of the Income-tax Act, 2025, earlier Sec 70) and then against other heads (Sec 109, earlier Sec 71), and the balance is carried forward under Sec 110 to Sec 113 (earlier Sec 71B to Sec 74). This tool runs the cascade for the year, capping the house property loss at ₹2 lakh against other heads and keeping speculative and capital losses apart." meta={`FY ${currentFY()}<br/>Sec 108 to 113`}/>
           <div className="grid-2col">
             <div>
-              <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>◆ Income</div>
+              <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>Income</div>
               <NumInput label="Salary income" value={salaryInc} setValue={setSalaryInc}/>
               <NumInput label="Other sources (interest, dividend)" value={othInc} setValue={setOthInc}/>
-              <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginTop:"14px",marginBottom:"10px"}}>◆ Losses</div>
+              <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginTop:"14px",marginBottom:"10px"}}>Losses</div>
               <NumInput label="House property loss" value={hpLoss} setValue={setHpLoss} hint="Sec 109 and 110 — capped at ₹2L vs other heads; 8 years"/>
               <NumInput label="Business / professional loss (non-spec)" value={bizLoss} setValue={setBizLoss} hint="Sec 112 — not against salary; carry 8 yrs"/>
               <NumInput label="Speculative loss (intraday)" value={specLoss} setValue={setSpecLoss} hint="Sec 113 — vs speculative only; 4 yrs"/>
@@ -6919,15 +6919,15 @@
               <NumInput label="Long-term capital loss" value={ltcLoss} setValue={setLtcLoss} hint="Sec 111 — vs long-term gains only; 8 yrs"/>
             </div>
             <div>
-              <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>◆ This year — setoff used</div>
+              <div style={{padding:"16px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>This year — setoff used</div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>HP loss vs salary</span><b>−₹{fmt(result.hpVsSalary)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>HP loss vs other sources</span><b>−₹{fmt(result.hpVsOth)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Business loss vs other</span><b>−₹{fmt(result.bizVsOth)}</b></div>
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"10px",display:"flex",justifyContent:"space-between",fontSize:"15px"}}><span style={{fontWeight:700}}>Net taxable income</span><b style={{fontFamily:"var(--mono)",color:"var(--gold,#FFB400)"}}>₹{fmt(result.taxableIncome)}</b></div>
               </div>
-              <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>◆ Carried forward</div>
+              <div style={{padding:"16px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>Carried forward</div>
                 {result.hpCarried > 0 && <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:"var(--fg-dim)"}}>HP loss → 8 yrs (vs HP only)</span><b>₹{fmt(result.hpCarried)}</b></div>}
                 {result.bizCarried > 0 && <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:"var(--fg-dim)"}}>Business loss → 8 yrs</span><b>₹{fmt(result.bizCarried)}</b></div>}
                 {result.specCarried > 0 && <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:"var(--fg-dim)"}}>Speculative → 4 yrs</span><b>₹{fmt(result.specCarried)}</b></div>}
@@ -6969,7 +6969,7 @@
             <div>
               <div className="field">
                 <label>Purpose of remittance</label>
-                <select value={purpose} onChange={e=>setPurpose(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={purpose} onChange={e=>setPurpose(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="investment">Investment / property / maintenance abroad</option>
                   <option value="gift">Gift to non-resident relative</option>
                   <option value="education-own">Education abroad, own funds</option>
@@ -6989,11 +6989,11 @@
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:result.tcs>0?"oklch(0.72 0.18 25 / 0.1)":"oklch(0.55 0.15 150 / 0.1)",border:`1px solid ${result.tcs>0?"var(--danger,#C0392B)":"var(--ok,#16a34a)"}`,marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"8px"}}>◆ TCS payable</div>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"8px"}}>TCS payable</div>
                 <div style={{fontSize:"26px",fontWeight:900,color:result.tcs>0?"var(--danger,#C0392B)":"var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",lineHeight:1}}>₹{fmt(result.tcs)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)",marginTop:"6px"}}>Rate: {+(result.rate*100).toFixed(2)}% on ₹{fmt(result.tcsBase)} {result.threshold > 0 ? `(above ₹${fmt(result.threshold)})` : "(no threshold)"}</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"10px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px",fontSize:"12px",color:"var(--fg-dim)",lineHeight:1.55}}>{result.reason}</div>
+              <div style={{padding:"14px",borderRadius:"10px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"10px",fontSize:"12px",color:"var(--fg-dim)",lineHeight:1.55}}>{result.reason}</div>
               {!hasPAN && <div className="verdict warn"><div className="ic">!</div><div><b>No PAN, Sec 397(2)(b)(ii) (earlier 206CC):</b> TCS is collected at the higher of twice the normal rate or 5%, but not more than 20%.</div></div>}
               <div className="verdict ok" style={{marginTop:"8px"}}><div className="ic">✓</div><div><b>TCS is a credit, not a cost:</b> it appears in your annual tax statement and is set off against your tax, or refunded, when you file the return.</div></div>
               <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Tour package:</b> the seller of the package collects the 2%. The bank does not collect TCS again on an amount on which the seller has already collected it (Sec 394(4)(a)).</div></div>
@@ -7038,16 +7038,16 @@
             <div>
               <div className="field">
                 <label>Document</label>
-                <select value={instruments[instrument] ? instrument : "sale"} onChange={e=>setInstrument(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={instruments[instrument] ? instrument : "sale"} onChange={e=>setInstrument(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   {Object.entries(instruments).map(([k,v])=>(<option key={k} value={k}>{v.label}</option>))}
                 </select>
               </div>
               <NumInput label={`Value (${result.s.base})`} value={propValue} setValue={setPropValue} hint="For property, the market value is the guideline value or the value in the document, as the sub-registrar adopts it"/>
-              <div style={{fontSize:"11.5px",color:"var(--fg-soft)",padding:"10px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px dashed var(--line-soft)",borderRadius:"8px",marginTop:"10px"}}><b>{result.s.label}:</b> stamp duty {result.s.sd}%{capText(result.s.sdCap)}; registration fee {result.s.reg}%{capText(result.s.regCap)}, on the {result.s.base}.</div>
+              <div style={{fontSize:"11.5px",color:"var(--fg-soft)",padding:"10px",background:"var(--surface-2)",border:"1px dashed var(--line-soft)",borderRadius:"8px",marginTop:"10px"}}><b>{result.s.label}:</b> stamp duty {result.s.sd}%{capText(result.s.sdCap)}; registration fee {result.s.reg}%{capText(result.s.regCap)}, on the {result.s.base}.</div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>◆ Cost breakdown</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>Cost breakdown</div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Stamp duty ({result.s.sd}%{capText(result.s.sdCap)})</span><b>₹{fmt(result.sd)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Registration fee ({result.s.reg}%{capText(result.s.regCap)})</span><b>₹{fmt(result.regFee)}</b></div>
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"10px",display:"flex",justifyContent:"space-between",fontSize:"16px"}}><span style={{fontWeight:700}}>Total</span><b style={{fontFamily:"var(--mono)",color:"var(--gold,#FFB400)"}}>₹{fmt(result.total)}</b></div>
@@ -7114,8 +7114,8 @@
               </div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:result.applies==="none"?"oklch(0.55 0.15 150 / 0.1)":"oklch(0.22 0.03 250 / 0.5)",border:`1px solid ${result.applies==="none"?"var(--ok,#16a34a)":"var(--line-soft)"}`,marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>◆ Applies</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:result.applies==="none"?"oklch(0.55 0.15 150 / 0.1)":"var(--bg-input)",border:`1px solid ${result.applies==="none"?"var(--ok,#16a34a)":"var(--line-soft)"}`,marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>Applies</div>
                 <div style={{fontSize:"18px",fontWeight:900,color:result.applies==="none"?"var(--ok,#16a34a)":"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",marginBottom:"6px"}}>{result.section}</div>
                 {result.amount > 0 && (
                   <>
@@ -7170,23 +7170,23 @@
               <NumInput label="Gross Total Income (GTI)" value={gti} setValue={setGti}/>
               <NumInput label="Other deductions (Sec 80C-Sec 80U except Sec 80G)" value={otherDeductions} setValue={setOtherDeductions}/>
               <NumInput label="LTCG / STCG-111A (excluded from AGTI)" value={ltcg} setValue={setLtcg}/>
-              <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginTop:"14px",marginBottom:"10px"}}>◆ Donations made</div>
+              <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginTop:"14px",marginBottom:"10px"}}>Donations made</div>
               <NumInput label="100%, no qualifying limit (PM CARES, NDF, etc.)" value={d100noLimit} setValue={setD100NoLimit}/>
               <NumInput label="50%, no qualifying limit (PM Drought Relief, etc.)" value={d50noLimit} setValue={setD50NoLimit}/>
               <NumInput label="100%, with qualifying limit (Govt for family planning)" value={d100Limit} setValue={setD100Limit}/>
               <NumInput label="50%, with qualifying limit (most charities/trusts)" value={d50Limit} setValue={setD50Limit}/>
             </div>
             <div>
-              <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>◆ Adjusted GTI computation</div>
+              <div style={{padding:"16px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>Adjusted GTI computation</div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span>GTI</span><b>₹{fmt(gti)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span>(−) Other deductions</span><b>₹{fmt(otherDeductions)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span>(−) LTCG / STCG 111A</span><b>₹{fmt(ltcg)}</b></div>
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"10px",display:"flex",justifyContent:"space-between",fontSize:"13px"}}><span style={{fontWeight:700}}>Adjusted GTI</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.agi)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px",color:"var(--fg-dim)"}}><span>10% qualifying cap</span><b>₹{fmt(result.qualifyingCap)}</b></div>
               </div>
-              <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>◆ Bucket-wise deduction</div>
+              <div style={{padding:"16px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>Bucket-wise deduction</div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>A · 100% no-limit</span><b>₹{fmt(result.dedCatA)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>B · 50% no-limit</span><b>₹{fmt(result.dedCatB)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>C · 100% w/ limit</span><b>₹{fmt(result.dedCatC)}{result.dedCatCForegone>0?` (₹${fmt(result.dedCatCForegone)} foregone)`:""}</b></div>
@@ -7264,19 +7264,19 @@
               {regime === "old" && <NumInput label="Sec 80C investments" value={deductions} setValue={setDeductions} max={150000}/>}
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--gold,#FFB400)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>◆ Required gross</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--gold,#FFB400)",marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>Required gross</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1}}>₹{fmt(result.gross)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)",marginTop:"6px"}}>Monthly gross ≈ ₹{fmt(Math.round(result.gross/12))}</div>
               </div>
-              <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"16px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Gross income</span><b>₹{fmt(result.gross)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>(−) Standard deduction</span><b>₹{fmt(result.finalCalc.stdDed)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>(−) Income tax</span><b>₹{fmt(result.finalCalc.totalTax)}</b></div>
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"10px",display:"flex",justifyContent:"space-between",fontSize:"14px"}}><span style={{fontWeight:700}}>Take-home</span><b style={{fontFamily:"var(--mono)",color:"var(--ok,#16a34a)"}}>₹{fmt(result.gross - result.finalCalc.totalTax)}</b></div>
               </div>
-              <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.18 0.02 250 / 0.6)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"8px"}}>◆ Indicative CTC</div>
+              <div style={{padding:"16px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"8px"}}>Indicative CTC</div>
                 <div style={{display:"flex",justifyContent:"space-between",fontSize:"13px",padding:"3px 0"}}><span style={{color:"var(--fg-dim)"}}>Gross</span><b>₹{fmt(result.gross)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",fontSize:"13px",padding:"3px 0"}}><span style={{color:"var(--fg-dim)"}}>+ Employer EPF (12% of Basic)</span><b>₹{fmt(result.epfEmployer)}</b></div>
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"8px",display:"flex",justifyContent:"space-between",fontSize:"14px"}}><span style={{fontWeight:700}}>CTC (approx)</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.ctc)}</b></div>
@@ -7383,7 +7383,7 @@
             <div>
               <div className="field">
                 <label>Entity type</label>
-                <select value={entity} onChange={e=>setEntity(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={entity} onChange={e=>setEntity(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="domestic-private">Domestic Pvt Ltd</option>
                   <option value="domestic-public">Domestic Public Ltd</option>
                   <option value="foreign">Foreign company</option>
@@ -7406,8 +7406,8 @@
               )}
             </div>
             <div>
-              <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>◆ Tax under each regime</div>
+              <div style={{padding:"16px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>Tax under each regime</div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"6px 0",fontSize:"13px",borderBottom:"1px dashed var(--line-soft)"}}><span><b>Normal</b> @ {(result.normalRate*100)}%</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.normalTotal)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"6px 0",fontSize:"13px",borderBottom:"1px dashed var(--line-soft)"}}><span>{isCompany ? `MAT @ ${(matRate*100).toFixed(0)}% (book)` : "AMT not computed (LLP / co-operative)"}</span><b style={{fontFamily:"var(--mono)",color:"var(--fg-soft)"}}>₹{fmt(result.matTotal)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"6px 0",fontSize:"13px",borderBottom:"1px dashed var(--line-soft)"}}><span style={{color:"var(--fg-dim)"}}>Normal effective (max of above)</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.normalEffective)}</b></div>
@@ -7495,12 +7495,12 @@
               {regime === "old" && <NumInput label="HUF — Sec 80C investments" value={hufDeductions} setValue={setHUFDeductions} max={150000} hint="HUF gets its own 80C — separate ₹1.5L limit"/>}
             </div>
             <div>
-              <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>◆ Without HUF (karta only)</div>
+              <div style={{padding:"16px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>Without HUF (karta only)</div>
                 <div style={{display:"flex",justifyContent:"space-between",fontSize:"14px"}}><span>Total tax</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.indvFull.totalTax)}</b></div>
               </div>
-              <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>◆ With HUF (split)</div>
+              <div style={{padding:"16px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>With HUF (split)</div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Karta tax on ₹{fmt(result.kartaIncome)}</span><b>₹{fmt(result.kartaTax.totalTax)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>HUF tax on ₹{fmt(result.hufTax.taxableIncome)}{result.hufDed > 0 ? ` (after ₹${fmt(result.hufDed)} 80C)` : ""} · no rebate</span><b>₹{fmt(result.hufTax.totalTax)}</b></div>
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"10px",display:"flex",justifyContent:"space-between",fontSize:"14px"}}><span style={{fontWeight:700}}>Combined</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.totalSplit)}</b></div>
@@ -7589,19 +7589,19 @@
           <PanelHead title="F&O / Derivatives Tax" em="— non-speculative business income" sub="Futures and options income is non-speculative business income (earlier Sec 43(5)(d)), taxed at slab rates, not as capital gains. Intraday equity trading is speculative. Turnover for audit is the total of profits and losses, without sign. The presumptive scheme and its low-profit audit test use Sec 58 and 63 of the Income-tax Act 2025 (earlier Sec 44AD and 44AB). Reported in ITR-3, Schedule BP." meta={y.kind==="TY" ? `${y.label}<br/>earlier Sec 43(5)(d) · Sec 58 / 63` : `${y.label}<br/>Sec 43(5)(d) · ITR-3`}/>
           <div className="grid-2col">
             <div>
-              <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>◆ F&amp;O (non-speculative)</div>
+              <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>F&amp;O (non-speculative)</div>
               <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"8px"}}>
                 <NumInput label="Futures — gross profit" value={futProfit} setValue={setFutProfit}/>
                 <NumInput label="Futures — gross loss" value={futLoss} setValue={setFutLoss}/>
                 <NumInput label="Options — gross profit" value={optProfit} setValue={setOptProfit}/>
                 <NumInput label="Options — gross loss" value={optLoss} setValue={setOptLoss}/>
               </div>
-              <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginTop:"14px",marginBottom:"10px"}}>◆ Intraday equity (speculative)</div>
+              <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginTop:"14px",marginBottom:"10px"}}>Intraday equity (speculative)</div>
               <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"8px"}}>
                 <NumInput label="Intraday — gross profit" value={intraProfit} setValue={setIntraProfit}/>
                 <NumInput label="Intraday — gross loss" value={intraLoss} setValue={setIntraLoss}/>
               </div>
-              <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginTop:"14px",marginBottom:"10px"}}>◆ STT base (sell side) — optional</div>
+              <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginTop:"14px",marginBottom:"10px"}}>STT base (sell side) — optional</div>
               <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"8px"}}>
                 <NumInput label={`Futures sell value @ ${(y.sttFutures*100).toFixed(3)}%`} value={futSell} setValue={setFutSell}/>
                 <NumInput label={`Options sell premium @ ${(y.sttOptions*100).toFixed(3)}%`} value={optSellPrem} setValue={setOptSellPrem}/>
@@ -7627,8 +7627,8 @@
               </div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>◆ Income classification</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>Income classification</div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>F&amp;O net P/L (non-spec)</span><b style={{color:result.nonSpecPnL>=0?"var(--ok,#16a34a)":"var(--danger,#C0392B)"}}>{result.nonSpecPnL>=0?"+":"−"}₹{fmt(Math.abs(result.nonSpecPnL))}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Intraday net P/L (spec)</span><b style={{color:result.specPnL>=0?"var(--ok,#16a34a)":"var(--danger,#C0392B)"}}>{result.specPnL>=0?"+":"−"}₹{fmt(Math.abs(result.specPnL))}</b></div>
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"10px",display:"flex",justifyContent:"space-between",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>F&amp;O turnover (|P| + |L|)</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.turnover)}</b></div>
@@ -7646,13 +7646,13 @@
                 </div>
               </div>
 
-              <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.18 0.02 250 / 0.6)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
+              <div style={{padding:"16px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
                 <div style={{fontSize:"11px",letterSpacing:"0.1em",textTransform:"uppercase",color:"var(--fg-soft)",fontWeight:700,marginBottom:"6px"}}>Total tax payable</div>
                 <div style={{fontSize:"22px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)"}}>₹{fmt(result.tax.totalTax)}</div>
                 <div style={{fontSize:"11.5px",color:"var(--fg-dim)",marginTop:"4px"}}>New regime · on gross total income ₹{fmt(result.totalIncome)}{result.specIncome > 0 ? ` (includes intraday profit ₹${fmt(result.specIncome)})` : ""} · standard deduction ₹{fmt(result.stdCap)} against the salary only</div>
               </div>
 
-              {(result.lossVsSpec + result.lossVsOther + result.nonSpecLossCF + result.specLossCF) > 0 && <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.18 0.02 250 / 0.6)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
+              {(result.lossVsSpec + result.lossVsOther + result.nonSpecLossCF + result.specLossCF) > 0 && <div style={{padding:"16px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
                 <div style={{fontSize:"11px",letterSpacing:"0.1em",textTransform:"uppercase",color:"var(--fg-soft)",fontWeight:700,marginBottom:"6px"}}>Loss set-off</div>
                 {result.lossVsSpec > 0 && <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:"var(--fg-dim)"}}>F&amp;O loss set off against intraday profit</span><b>₹{fmt(result.lossVsSpec)}</b></div>}
                 {result.lossVsOther > 0 && <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:"var(--fg-dim)"}}>F&amp;O loss set off against other income</span><b>₹{fmt(result.lossVsOther)}</b></div>}
@@ -7660,7 +7660,7 @@
                 {result.specLossCF > 0 && <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:"var(--fg-dim)"}}>Intraday loss carried forward (4 years)</span><b>₹{fmt(result.specLossCF)}</b></div>}
               </div>}
 
-              {result.sttTotal > 0 && <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.18 0.02 250 / 0.6)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
+              {result.sttTotal > 0 && <div style={{padding:"16px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
                 <div style={{fontSize:"11px",letterSpacing:"0.1em",textTransform:"uppercase",color:"var(--fg-soft)",fontWeight:700,marginBottom:"6px"}}>Securities Transaction Tax · {y.label}</div>
                 <div style={{fontSize:"22px",fontWeight:900,color:"var(--orange)",fontFamily:"var(--head,inherit)"}}>₹{fmt(result.sttTotal)}</div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"6px 0 0",fontSize:"12px"}}><span style={{color:"var(--fg-dim)"}}>Futures @ {(y.sttFutures*100).toFixed(3)}%</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.sttFut)}</b></div>
@@ -7721,18 +7721,18 @@
             <div>
               <div className="field">
                 <label>State</label>
-                <select value={state} onChange={e=>setState(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={state} onChange={e=>setState(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   {Object.entries(states).map(([k,v])=>(<option key={k} value={k}>{v.name}</option>))}
                 </select>
               </div>
               <NumInput label="Monthly gross salary" value={monthlySalary} setValue={setMonthlySalary} hint={result.unit==="half-yearly" ? "Six months of this salary is the half-yearly salary used for the slab" : "Basic + DA + allowances (pre-deduction)"}/>
-              <div style={{padding:"12px",borderRadius:"10px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginTop:"10px"}}>
+              <div style={{padding:"12px",borderRadius:"10px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginTop:"10px"}}>
                 <div style={{fontFamily:"var(--mono)",fontSize:"10.5px",letterSpacing:"0.12em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"8px"}}>{result.name} slabs ({result.unit})</div>
                 <div style={{fontSize:"11.5px",lineHeight:1.7}}>
                   {result.slabs.map((s,i)=>(
                     <div key={i} style={{display:"flex",justifyContent:"space-between",borderBottom:i<result.slabs.length-1?"1px dashed var(--line-soft)":"none",padding:"3px 0",color:"var(--fg-dim)"}}>
                       <span>₹{fmt(s[0])} − {s[1]===Infinity?"above":`₹${fmt(s[1])}`}</span>
-                      <span style={{fontFamily:"var(--mono)",color:"#fff"}}>{s[2]===0?"Nil":`₹${fmt(s[2])}`}</span>
+                      <span style={{fontFamily:"var(--mono)",color:"var(--fg)"}}>{s[2]===0?"Nil":`₹${fmt(s[2])}`}</span>
                     </div>
                   ))}
                 </div>
@@ -7740,8 +7740,8 @@
               </div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>◆ Professional tax</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>Professional tax</div>
                 {result.unit==="half-yearly"
                   ? <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Per half-year (on ₹{fmt(monthlySalary*6)})</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.halfYear)}</b></div>
                   : <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Monthly deduction</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.monthly)}</b></div>}
@@ -7791,7 +7791,7 @@
             <div>
               <div className="field">
                 <label>Profession</label>
-                <select value={profession} onChange={e=>setProfession(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={profession} onChange={e=>setProfession(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   {["CA / Cost Accountant","Medical / Doctor","Legal / Advocate","Architect","Engineer","Interior Designer","Technical Consultancy","Film Artist","Company Secretary","Information Technology","Authorised Representative"].map(p=>(<option key={p}>{p}</option>))}
                 </select>
               </div>
@@ -7809,7 +7809,7 @@
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:result.eligible?"oklch(0.55 0.15 150 / 0.1)":"oklch(0.72 0.18 25 / 0.1)",border:`1px solid ${result.eligible?"var(--ok,#16a34a)":"var(--danger,#C0392B)"}`,marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"8px"}}>◆ Eligibility</div>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"8px"}}>Eligibility</div>
                 <div style={{fontSize:"15px",fontWeight:700,color:result.eligible?"var(--ok,#16a34a)":"var(--danger,#C0392B)",marginBottom:"4px"}}>
                   {result.eligible ? `✓ Within the limit for ${sec}` : "✗ Receipts exceed the presumptive limit"}
                 </div>
@@ -7818,8 +7818,8 @@
                 </div>
               </div>
 
-              <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"12px"}}>◆ Deemed income</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"12px"}}>Deemed income</div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>50% of gross receipts</span><b>₹{fmt(result.deemedAt50)}</b></div>
                 {declaredHigher > result.deemedAt50 && <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Higher income declared</span><b>₹{fmt(declaredHigher)}</b></div>}
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"10px",display:"flex",justifyContent:"space-between",fontSize:"15px"}}><span style={{fontWeight:700}}>Deemed income (taxable)</span><b style={{fontFamily:"var(--mono)",color:"var(--gold,#FFB400)"}}>₹{fmt(result.deemedIncome)}</b></div>
@@ -7894,7 +7894,7 @@
               </div>
               <div className="field">
                 <label>Occasion</label>
-                <select value={occasion} onChange={e=>setOccasion(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={occasion} onChange={e=>setOccasion(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="regular">Regular (no special occasion)</option>
                   <option value="marriage">On marriage of recipient</option>
                   <option value="will-inheritance">Via will / inheritance</option>
@@ -7903,7 +7903,7 @@
               </div>
               <div className="field">
                 <label>Gift type</label>
-                <select value={giftType} onChange={e=>setGiftType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={giftType} onChange={e=>setGiftType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="money">Money (cash / cheque / e-transfer)</option>
                   <option value="immovable-no-consideration">Immovable property — without consideration</option>
                   <option value="immovable-inadequate">Immovable property — inadequate consideration</option>
@@ -7925,7 +7925,7 @@
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:result.exempt?"oklch(0.55 0.15 150 / 0.1)":(result.taxable>0?"oklch(0.72 0.18 25 / 0.1)":"oklch(0.55 0.15 150 / 0.1)"),border:`1px solid ${result.exempt||result.taxable===0?"var(--ok,#16a34a)":"var(--danger,#C0392B)"}`,marginBottom:"14px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>◆ Verdict</div>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",fontWeight:700,marginBottom:"10px"}}>Verdict</div>
                 <div style={{fontSize:"22px",fontWeight:900,color:result.taxable>0?"var(--danger,#C0392B)":"var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",marginBottom:"6px"}}>
                   {result.taxable > 0 ? `Taxable: ₹${fmt(result.taxable)}` : "Fully Exempt"}
                 </div>
@@ -8046,7 +8046,7 @@
               const r = results[i];
               const isWinner = i === winnerIdx;
               return (
-                <div key={i} style={{background:isWinner?"oklch(0.25 0.05 100 / 0.45)":"oklch(0.22 0.03 250 / 0.4)",border:`1px solid ${isWinner?"var(--gold,#FFB400)":"var(--line-soft)"}`,borderRadius:"14px",padding:"16px",position:"relative",minWidth:"240px"}}>
+                <div key={i} style={{background:isWinner?"var(--surface-2)":"var(--surface-2)",border:`1px solid ${isWinner?"var(--gold,#FFB400)":"var(--line-soft)"}`,borderRadius:"14px",padding:"16px",position:"relative",minWidth:"240px"}}>
                   {isWinner && <div style={{position:"absolute",top:"-10px",left:"14px",background:"var(--gold,#FFB400)",color:"var(--bg-deep,#041A4C)",padding:"3px 10px",borderRadius:"100px",fontSize:"10px",fontWeight:800,letterSpacing:"0.06em",textTransform:"uppercase"}}>★ Lowest tax</div>}
                   <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"10px",gap:"6px"}}>
                     <input value={s.name} onChange={e=>updateScenario(i,"name",e.target.value)} style={{flex:1,background:"transparent",border:"none",color:"#fff",fontWeight:700,fontSize:"14px",padding:"4px 0",borderBottom:"1px dashed var(--line-soft)"}}/>
@@ -8073,7 +8073,7 @@
                   <NumInput label="Employer NPS" value={s.nps80CCD2} setValue={v=>updateScenario(i,"nps80CCD2",v)}/>
                   {s.nps80CCD2 > 0 && <NumInput label="Basic pay plus DA (employer NPS limit)" value={s.basicDA ?? s.gross * 0.5} setValue={v=>updateScenario(i,"basicDA",v)} hint="Limit: 10% of this under the old regime, 14% under the new"/>}
 
-                  <div style={{marginTop:"14px",padding:"12px",background:"oklch(0.18 0.02 250 / 0.6)",borderRadius:"10px",border:`1px solid ${isWinner?"var(--gold,#FFB400)":"var(--line-soft)"}`}}>
+                  <div style={{marginTop:"14px",padding:"12px",background:"var(--bg-input)",borderRadius:"10px",border:`1px solid ${isWinner?"var(--gold,#FFB400)":"var(--line-soft)"}`}}>
                     <div style={{fontSize:"10px",color:"var(--fg-soft)",letterSpacing:"0.1em",textTransform:"uppercase",fontWeight:700,marginBottom:"4px"}}>Total tax payable</div>
                     <div style={{fontSize:"24px",fontWeight:900,color:isWinner?"var(--gold,#FFB400)":"#fff",fontFamily:"var(--head,inherit)",lineHeight:1}}>₹{fmt(r.totalTax)}</div>
                     <div style={{fontSize:"11px",color:"var(--fg-dim)",marginTop:"3px"}}>Effective {fmt2(r.effRate)}% · Take-home ₹{fmt(r.takeHome)}</div>
@@ -8093,8 +8093,8 @@
           <button className="btn btn-ghost" onClick={addScenario} style={{marginBottom:"18px"}}>+ Add scenario</button>
 
           {/* Visual comparison */}
-          <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.35)",border:"1px solid var(--line-soft)"}}>
-            <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"12px",fontWeight:700}}>◆ Visual comparison</div>
+          <div style={{padding:"18px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)"}}>
+            <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"12px",fontWeight:700}}>Visual comparison</div>
             <RegimeChart data={results.map(r => ({ label: r.name.slice(0,18), value: r.totalTax, sub: `Effective ${fmt2(r.effRate)}%` }))}/>
           </div>
 
@@ -8107,7 +8107,7 @@
 
           <div className="verdict" style={{marginTop:"8px"}}>
             <div className="ic">i</div>
-            <div>Save this set as a named scenario via the <b>💾 Save scenario</b> button in the quick-action bar above to return later. Or copy the <b>🔗 Share URL</b> to send this comparison to a client.</div>
+            <div>Save this set as a named scenario via the <b>Save scenario</b> button in the quick-action bar above to return later. Or copy the <b>Share URL</b> to send this comparison to a client.</div>
           </div>
           <RulesSource/>
         </div>
@@ -8169,8 +8169,8 @@
               <NumInput label="Marginal tax slab %" value={taxSlab} setValue={setTaxSlab} hint="For tax-saving estimate" suffix="" max={42}/>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Corpus at age {retireAge}</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Corpus at age {retireAge}</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"10px"}}>₹{fmt(Math.round(result.corpus))}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>Invested ₹{fmt(Math.round(result.invested))} · Returns ₹{fmt(Math.round(result.returns))} over {Math.round(result.months/12)} years</div>
               </div>
@@ -8179,7 +8179,7 @@
                 <div style={{display:"flex",justifyContent:"space-between",padding:"4px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Annuity corpus ({Math.min(100,Math.max(40,annuityPct))}%)</span><b>₹{fmt(Math.round(result.annuityCorpus))}</b></div>
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"8px",display:"flex",justifyContent:"space-between",fontSize:"14px"}}><span style={{fontWeight:700}}>Monthly pension @ {annuityRate}%</span><b style={{fontFamily:"var(--mono)",color:"var(--ok,#16a34a)"}}>₹{fmt(Math.round(result.monthlyPension))}</b></div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{fontSize:"11.5px",color:"var(--fg-soft)",fontWeight:700,marginBottom:"6px"}}>ANNUAL TAX BREAK (this year)</div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:"var(--fg-dim)"}}>Employee · Sec 80CCD(1) within 80C</span><b>₹{fmt(result.eePart)}</b></div>
                 {regime==="old" && <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:"var(--fg-dim)"}}>Extra · Sec 80CCD(1B) (₹50K cap)</span><b style={{color:"var(--ok,#16a34a)"}}>₹{fmt(result.xtraNPS)}</b></div>}
@@ -8231,8 +8231,8 @@
               <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Partial withdrawal:</b> from year 7 onwards, up to 50% of balance at end of year 4 prior, once a year. <b>Loan facility:</b> available between years 3-6, up to 25% of year-2 balance.</div></div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Maturity after {years} years</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Maturity after {years} years</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(Math.round(result.maturity))}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>Invested ₹{fmt(result.invested)} · Interest ₹{fmt(Math.round(result.interest))} — all tax-free under Sec 10(11).</div>
               </div>
@@ -8241,7 +8241,7 @@
                 <div style={{display:"flex",justifyContent:"space-between",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Tax saved annually @ {taxSlab}% (old)</span><b>₹{fmt(Math.round(result.taxSavedAnnualOld))}</b></div>
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"6px",display:"flex",justifyContent:"space-between",fontSize:"14px"}}><span style={{fontWeight:700}}>Total tax saved · {years} yrs (old)</span><b style={{fontFamily:"var(--mono)",color:"var(--ok,#16a34a)"}}>₹{fmt(Math.round(result.taxSavedTotalOld))}</b></div>
               </div>
-              <details style={{padding:"12px",borderRadius:"10px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)"}}>
+              <details style={{padding:"12px",borderRadius:"10px",background:"var(--surface-2)",border:"1px solid var(--line-soft)"}}>
                 <summary style={{cursor:"pointer",fontWeight:700,fontSize:"12.5px"}}>Year-by-year schedule</summary>
                 <div style={{maxHeight:"260px",overflow:"auto",marginTop:"8px"}}>
                   <table className="tbl" style={{width:"100%",fontSize:"12px"}}>
@@ -8313,7 +8313,7 @@
             <div>
               <div className="field">
                 <label>Asset type</label>
-                <select value={assetType} onChange={e=>setAssetType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={assetType} onChange={e=>setAssetType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="equity">Listed equity share (STT paid on purchase and sale)</option>
                   <option value="mf">Equity-oriented fund unit (STT paid on sale)</option>
                   <option value="trust">Business trust unit, REIT or InvIT (STT paid on sale)</option>
@@ -8370,13 +8370,13 @@
               </>)}
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Tax on {sec} LTCG</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Tax on {sec} LTCG</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"10px"}}>₹{fmt(result.total)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{(result.rate*100).toFixed(1)}% on ₹{fmt(result.taxable)} + 4% cess</div>
               </div>
               {!sttOk && <div className="verdict warn" style={{marginBottom:"10px"}}><div className="ic">!</div><div><b>STT condition not met:</b> the gain is taxed under {isTY ? "Sec 197 (earlier Sec 112)" : "Sec 112"} at {(result.rate*100).toFixed(1)}% without the ₹1.25L exemption and without the 31-Jan-2018 cost step-up. Some purchases without STT, such as IPO allotments and bonus or rights shares, are notified exceptions; mark Yes for those.</div></div>}
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Sale consideration</span><b>₹{fmt(sale)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Stepped-up cost</span><b>₹{fmt(result.grandCost)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Gross LTCG</span><b>₹{fmt(result.gain)}</b></div>
@@ -8467,12 +8467,12 @@
               <NumInput label="Other slab-rate income (FY)" value={otherIncome} setValue={setOtherIncome} hint="Salary, business, interest. Basic exemption first consumed against this."/>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Tax on {sec} STCG</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Tax on {sec} STCG</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"10px"}}>₹{fmt(result.total)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{(result.rate*100).toFixed(0)}% on ₹{fmt(result.adjustedGain)} + 4% cess</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Gross STCG (sale − cost)</span><b>₹{fmt(result.gain)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Unused basic exemption</span><b>₹{fmt(result.headroom)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Adjusted against headroom</span><b style={{color:"var(--ok,#16a34a)"}}>−₹{fmt(result.headroomUsed)}</b></div>
@@ -8543,13 +8543,13 @@
               <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Difference from the rule for specified persons (Sl. No. 2(ii), earlier Sec 194I):</b> that rule needs a TAN, deducts on each credit or payment above ₹50,000 for a month or part of a month, and uses 10% for land or building (2% for plant and machinery). This rule is the simpler individual route: no TAN, deduct once a year.</div></div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:result.liable?"oklch(0.22 0.03 250 / 0.5)":"oklch(0.55 0.15 150 / 0.1)",border:`1px solid ${result.liable?"var(--line-soft)":"var(--ok,#16a34a)"}`,marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ TDS to deduct</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:result.liable?"var(--bg-input)":"oklch(0.55 0.15 150 / 0.1)",border:`1px solid ${result.liable?"var(--line-soft)":"var(--ok,#16a34a)"}`,marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>TDS to deduct</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:result.liable?"var(--gold,#FFB400)":"var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"10px"}}>₹{fmt(result.tds)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.liable ? `${(result.rate*100).toFixed(0)}% on ₹${fmt(result.totalRent)}` : `Rent ≤ ₹50K/month — Sec 194IB not applicable`}</div>
               </div>
               {result.capped && <div className="verdict warn"><div className="ic">⚠</div><div><b>Capped to last month's rent (Sec 397(2)(e), earlier Sec 194IB):</b> the TDS amount cannot exceed the rent paid for the last month. Original calc ₹{fmt(Math.round(result.totalRent*result.rate))} → capped to ₹{fmt(result.cap)}.</div></div>}
-              <div style={{padding:"12px",borderRadius:"10px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginTop:"10px",fontSize:"12px",lineHeight:1.6,color:"var(--fg-dim)"}}>
+              <div style={{padding:"12px",borderRadius:"10px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginTop:"10px",fontSize:"12px",lineHeight:1.6,color:"var(--fg-dim)"}}>
                 <div style={{fontWeight:700,color:"var(--fg)",marginBottom:"6px"}}>Deductor's checklist</div>
                 <div>1. Deduct in March (or exit month) — single shot for the FY.</div>
                 <div>2. Pay and report through Form 141 (earlier Form 26QC) on the income tax e-filing portal within 30 days from the end of the month of deduction.</div>
@@ -8753,7 +8753,7 @@
                 <div style={{fontSize:"26px",fontWeight:900,color:result.ok?"var(--ok,#16a34a)":"var(--danger,#C0392B)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>{result.ok ? "₹0 penalty" : `₹${fmt(result.penalty)} penalty`}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.ok ? (result.reason || `Amount ₹${fmt(amount)} below the ${result.section} limit of ₹${fmt(result.limit)}.`) : `Amount ₹${fmt(amount)} reaches the ${result.section} limit of ₹${fmt(result.limit)}. ${result.penaltySection}: ${result.penaltyText}`}</div>
               </div>
-              <div style={{padding:"12px",borderRadius:"10px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px",fontSize:"12px",lineHeight:1.6,color:"var(--fg-dim)"}}>
+              <div style={{padding:"12px",borderRadius:"10px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px",fontSize:"12px",lineHeight:1.6,color:"var(--fg-dim)"}}>
                 <div style={{fontWeight:700,color:"var(--fg)",marginBottom:"6px"}}>Modes that are <em>always</em> safe</div>
                 <div>• Account-payee cheque / account-payee bank draft</div>
                 <div>• Electronic clearing through a bank account</div>
@@ -8824,7 +8824,7 @@
               <NumInput label="Marginal tax slab %" value={taxSlab} setValue={setTaxSlab} hint="Effective firm/individual rate" suffix="" max={42}/>
               <div className="field">
                 <label>{isTY ? "Prescribed exception (earlier Rule 6DD)" : "Rule 6DD exception"}</label>
-                <select value={exKey} onChange={e=>setExemption(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={exKey} onChange={e=>setExemption(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="none">None, the normal rule applies</option>
                   {Object.entries(EXCEPTIONS).map(([k,v])=>(<option key={k} value={k}>{v}</option>))}
                 </select>
@@ -8837,7 +8837,7 @@
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.ok ? (result.reason || `Within the ₹${fmt(result.limit)} limit for a person in a day.`) : (mode==="prior" ? `₹${fmt(amount)} is taxed as business income this year under ${sec3A}.` : `The whole ₹${fmt(amount)} is disallowed under ${sec3}, not only the part above ₹${fmt(result.limit)}.`)}</div>
               </div>
               {!result.ok && (
-                <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+                <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                   <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Disallowed expense</span><b>₹{fmt(result.disallowed)}</b></div>
                   <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Tax cost @ {taxSlab}%</span><b style={{color:"var(--danger,#C0392B)"}}>₹{fmt(result.taxImpact)}</b></div>
                 </div>
@@ -8891,8 +8891,8 @@
               <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Premature exit:</b> 50% of prior-year balance can be withdrawn after the girl turns 18 — for higher education or marriage (after 18). Full closure on death of holder or extreme hardship (with affidavit).</div></div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Maturity at year 21</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Maturity at year 21</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(Math.round(result.maturity))}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>Invested ₹{fmt(result.invested)} (15 years) · Interest ₹{fmt(Math.round(result.interest))} — all tax-free Sec 10(11A).</div>
               </div>
@@ -8901,7 +8901,7 @@
                 <div style={{display:"flex",justifyContent:"space-between",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Tax saved annually @ {taxSlab}% (old)</span><b>₹{fmt(Math.round(result.taxSavedAnnualOld))}</b></div>
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"6px",display:"flex",justifyContent:"space-between",fontSize:"14px"}}><span style={{fontWeight:700}}>Total tax saved · 15 yrs (old)</span><b style={{fontFamily:"var(--mono)",color:"var(--ok,#16a34a)"}}>₹{fmt(Math.round(result.taxSavedTotalOld))}</b></div>
               </div>
-              <details style={{padding:"12px",borderRadius:"10px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)"}}>
+              <details style={{padding:"12px",borderRadius:"10px",background:"var(--surface-2)",border:"1px solid var(--line-soft)"}}>
                 <summary style={{cursor:"pointer",fontWeight:700,fontSize:"12.5px"}}>Year-by-year schedule</summary>
                 <div style={{maxHeight:"260px",overflow:"auto",marginTop:"8px"}}>
                   <table className="tbl" style={{width:"100%",fontSize:"12px"}}>
@@ -8973,12 +8973,12 @@
               <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Premature closure:</b> after 1 year — 1.5% deduction; after 2 yrs — 1%; after 5 yrs — no charge. Joint accounts only with spouse.</div></div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Quarterly payout</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Quarterly payout</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(Math.round(result.quarterlyInterest))}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>Annual ₹{fmt(Math.round(result.annualInterest))} · Over {tenure} yrs total interest ₹{fmt(Math.round(result.totalInterest))}.</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{fontSize:"11.5px",color:"var(--fg-soft)",fontWeight:700,marginBottom:"6px"}}>TAX VIEW</div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:"var(--fg-dim)"}}>Deduction on deposit, old regime (earlier Sec 80C)</span><b>₹{fmt(result.sec80C)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:"var(--fg-dim)"}}>Tax saved on deposit @ {taxSlab}% + cess</span><b style={{color:"var(--ok,#16a34a)"}}>₹{fmt(Math.round(result.taxSavedOnDeposit))}</b></div>
@@ -9137,12 +9137,12 @@
               )}
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ {result.mode}</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>{result.mode}</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"10px"}}>₹{fmt(result.company + result.shareholder)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{effScenario==="pre" ? `Company DDT-style @ 23.296% on distributed income ₹${fmt(result.distributedIncome)}` : effScenario==="capgains" ? `${(result.cgRate*100).toFixed(1)}% on net capital gain ₹${fmt(result.capitalGain)}` : `Slab/special rate on deemed dividend ₹${fmt(result.shareholderTaxableDividend)}`}</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Total buyback consideration</span><b>₹{fmt(result.totalConsideration)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Distributed income (buyback − issue)</span><b>₹{fmt(result.distributedIncome)}</b></div>
                 {effScenario==="post" && <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Capital loss to carry-forward</span><b style={{color:"var(--ok,#16a34a)"}}>₹{fmt(result.lossSetoff)}</b></div>}
@@ -9234,12 +9234,12 @@
               </div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Total tax cost</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Total tax cost</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"10px"}}>₹{fmt(result.tax)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>Effective {result.effRate.toFixed(1)}% on dividend ₹{fmt(annualDividend)}</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>TDS u/s Sec 393{shareholderType==="nri"?"(2) (earlier 195)":"(1) (earlier 194)"} @ {result.tds>0?`${+(result.tdsRate*100).toFixed(2)}%`:"—"}{shareholderType==="nri"?" (before surcharge and cess)":""}</span><b>₹{fmt(result.tds)}</b></div>
                 {shareholderType==="company" && result.sec80M>0 && <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Less: Sec 80M deduction</span><b style={{color:"var(--ok,#16a34a)"}}>−₹{fmt(result.sec80M)}</b></div>}
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Taxable dividend</span><b>₹{fmt(result.taxableDividend)}</b></div>
@@ -9327,12 +9327,12 @@
               <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>No TDS on cash paid to:</b> the Government, a bank, co-operative bank or post office, a banking correspondent or white-label ATM operator of a bank, and persons notified by the Central Government.</div></div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:result.totalTDS>0?"oklch(0.22 0.03 250 / 0.5)":"oklch(0.55 0.15 150 / 0.1)",border:`1px solid ${result.totalTDS>0?"var(--gold,#FFB400)":"var(--ok,#16a34a)"}`,marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ {period==="new" ? "Sec 393(3) TDS" : "Sec 194N TDS"}</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:result.totalTDS>0?"var(--bg-input)":"oklch(0.55 0.15 150 / 0.1)",border:`1px solid ${result.totalTDS>0?"var(--gold,#FFB400)":"var(--ok,#16a34a)"}`,marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>{period==="new" ? "Sec 393(3) TDS" : "Sec 194N TDS"}</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:result.totalTDS>0?"var(--gold,#FFB400)":"var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.totalTDS)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>On total cash withdrawal of ₹{fmt(withdrawal)} in the year.</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{fontSize:"11.5px",color:"var(--fg-soft)",fontWeight:700,marginBottom:"6px"}}>BAND-WISE BREAKDOWN</div>
                 {result.layers.map((l,i)=>(
                   <div key={i} style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}>
@@ -9401,7 +9401,7 @@
             <div>
               <div className="field">
                 <label>Asset type</label>
-                <select value={assetType} onChange={e=>setAssetType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={assetType} onChange={e=>setAssetType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="debtMF">Mutual fund units (debt, hybrid, gold, international)</option>
                   <option value="mld">Market-linked debenture (MLD)</option>
                   <option value="unlisted">Unlisted bond or debenture</option>
@@ -9428,12 +9428,12 @@
               <NumInput label="Marginal tax slab %" value={taxSlab} setValue={setTaxSlab} suffix="" max={42}/>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:`1px solid ${result.captured50AA?"var(--danger,#C0392B)":"var(--line-soft)"}`,marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Tax on gain</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:"var(--bg-input)",border:`1px solid ${result.captured50AA?"var(--danger,#C0392B)":"var(--line-soft)"}`,marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Tax on gain</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.total)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.regime} · {result.rate}% on ₹{fmt(result.gain)} + 4% cess</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Sale or redemption value</span><b>₹{fmt(sale)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Cost of acquisition</span><b>₹{fmt(cost)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Gain</span><b>₹{fmt(result.gain)}</b></div>
@@ -9545,12 +9545,12 @@
               <NumInput label="Marginal tax slab %" value={slab} setValue={setSlab} suffix="" max={42}/>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ {result.mode}</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>{result.mode}</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:result.totalCapTax===0?"var(--ok,#16a34a)":"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>{result.totalCapTax===0?"Tax-free":`₹${fmt(result.totalCapTax)}`}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.note}</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Cost ({fmt(grams)} g)</span><b>₹{fmt(result.cost)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Proceeds</span><b>₹{fmt(result.proceeds)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Capital gain</span><b>₹{fmt(result.gain)}</b></div>
@@ -9654,7 +9654,7 @@
               <NumInput label="Return of capital per unit paid in earlier years since issue" value={earlierRoc} setValue={setEarlierRoc} hint="To you and earlier holders, from the trust's statements"/>
             </div>
             <div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{fontSize:"11.5px",color:"var(--fg-soft)",fontWeight:700,marginBottom:"6px"}}>DISTRIBUTION TAX (this year)</div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:"var(--fg-dim)"}}>Interest portion ₹{fmt(Math.round(result.intPart))}</span><b>tax ₹{fmt(result.intTax)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:"var(--fg-dim)"}}>·· TDS on interest @ 10% (earlier 194LBA)</span><b>−₹{fmt(result.intTDS)}</b></div>
@@ -9664,7 +9664,7 @@
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12px",color:"var(--fg-dim)"}}><span>Return of capital per unit since issue</span><b>₹{(Math.round(result.cumulativeRoc*100)/100).toLocaleString("en-IN")} of ₹{fmt(issueValue)}</b></div>
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"6px",display:"flex",justifyContent:"space-between",fontSize:"14px"}}><span style={{fontWeight:700}}>Total annual tax</span><b style={{fontFamily:"var(--mono)",color:"var(--gold,#FFB400)"}}>₹{fmt(result.totalAnnualTax)}</b></div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{fontSize:"11.5px",color:"var(--fg-soft)",fontWeight:700,marginBottom:"6px"}}>CAPITAL-GAIN ON UNIT SALE</div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:"var(--fg-dim)"}}>Adjusted cost (after RoC)</span><b>₹{fmt(Math.round(result.adjustedCost))}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:"var(--fg-dim)"}}>Proceeds</span><b>₹{fmt(result.totalProceeds)}</b></div>
@@ -9722,7 +9722,7 @@
               <NumInput label="Bond investment" value={investAmount} setValue={setInvestAmount} hint={isTY ? "Up to ₹50 lakh in all (Sec 85(2))" : "Up to ₹50 lakh in all (provisos to Sec 54EC(1))"} max={5000000}/>
               <div className="field">
                 <label>Issuer</label>
-                <select value={issuer} onChange={e=>setIssuer(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={issuer} onChange={e=>setIssuer(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="rec">REC</option>
                   <option value="nhai">NHAI</option>
                   <option value="pfc">PFC (notified)</option>
@@ -9749,11 +9749,11 @@
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.55 0.15 150 / 0.1)",border:"1px solid var(--ok,#16a34a)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ LTCG tax saved</div>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>LTCG tax saved</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.taxSaved)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>Without the bonds: ₹{fmt(result.taxWithoutSec54EC)} → With the bonds: ₹{fmt(result.totalLtcgTax)}</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Eligible investment</span><b>₹{fmt(result.eligibleInvest)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Exemption ({isTY ? "Sec 85, earlier 54EC" : "Sec 54EC"})</span><b style={{color:"var(--ok,#16a34a)"}}>₹{fmt(result.sec54ECExemption)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Taxable LTCG remaining</span><b>₹{fmt(result.taxableLTCG)}</b></div>
@@ -9831,12 +9831,12 @@
               <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Uncommuted pension</b> (monthly pension still received after commutation) is always fully taxable as salary income — subject to standard deduction (₹75K new / ₹50K old) and slabs.</div></div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Tax on commutation</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Tax on commutation</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:result.total===0?"var(--ok,#16a34a)":"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>{result.total===0?"Tax-free":`₹${fmt(result.total)}`}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.exemptFraction}</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Commuted lump-sum received</span><b>₹{fmt(result.commutedReceived)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Less: exemption (Sec 19, earlier 10(10A))</span><b style={{color:"var(--ok,#16a34a)"}}>−₹{fmt(Math.round(result.exemption))}</b></div>
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"6px",display:"flex",justifyContent:"space-between",fontSize:"14px"}}><span style={{fontWeight:700}}>Taxable amount</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(Math.round(result.taxable))}</b></div>
@@ -9890,7 +9890,7 @@
               </div>
               <div className="field">
                 <label>Nature of the addition</label>
-                <select value={trigger} onChange={e=>setTrigger(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={trigger} onChange={e=>setTrigger(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="68">Sec 102 (earlier 68) — Unexplained credit in the books</option>
                   <option value="69">Sec 103 (earlier 69, 69B) — Unexplained or unrecorded investment</option>
                   <option value="69A">Sec 104 (earlier 69A) — Unexplained money, bullion, jewellery or other asset</option>
@@ -9910,11 +9910,11 @@
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.72 0.18 25 / 0.1)",border:"1px solid var(--danger,#C0392B)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Tax + penalty</div>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Tax + penalty</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--danger,#C0392B)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.grandTotal)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>Effective {result.effectiveRate.toFixed(1)}% on ₹{fmt(amount)}</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Tax @ {result.baseRate*100}% (base)</span><b>₹{fmt(result.baseTax)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>+ 25% surcharge on tax</span><b>₹{fmt(result.withSc - result.baseTax)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>+ 4% health &amp; education cess</span><b>₹{fmt(result.totalTax - result.withSc)}</b></div>
@@ -9990,11 +9990,11 @@
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:result.cost===0?"oklch(0.55 0.15 150 / 0.1)":"oklch(0.72 0.18 25 / 0.1)",border:`1px solid ${result.cost===0?"var(--ok,#16a34a)":"var(--danger,#C0392B)"}`,marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ {result.waived && result.addlTax > 0 ? "Additional income-tax in lieu of penalty" : `${sec} penalty`}</div>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>{result.waived && result.addlTax > 0 ? "Additional income-tax in lieu of penalty" : `${sec} penalty`}</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:result.cost===0?"var(--ok,#16a34a)":"var(--danger,#C0392B)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.cost)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.waived ? (result.addlTax > 0 ? `${(result.addlRate*100).toFixed(0)}% of ₹${fmt(result.taxOnUnderReported)} instead of a ₹${fmt(result.fullPenalty)} penalty` : `Penalty of ₹${fmt(result.fullPenalty)} waived`) : `${(result.rate*100).toFixed(0)}% of ₹${fmt(result.taxOnUnderReported)} tax on under-reported income`}</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Tax including the under-reported income</span><b>₹{fmt(revisedTax)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>− Tax on income processed or last assessed</span><b>−₹{fmt(reportedTax)}</b></div>
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"6px",display:"flex",justifyContent:"space-between",fontSize:"13.5px"}}><span style={{fontWeight:700}}>Tax payable on under-reported income ({isTY ? "Sec 439(12)" : "Sec 270A(10)"})</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.taxOnUnderReported)}</b></div>
@@ -10069,7 +10069,7 @@
                 <div style={{fontSize:"30px",fontWeight:900,color:result.eligible?"var(--ok,#16a34a)":"var(--danger,#C0392B)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.deductionThisYear)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.yearNo >= 1 ? `${y.label} is year ${result.yearNo} from incorporation` : "Incorporation year is after the selected year"} · turnover limit {capLabel}</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Tax saved this year @ {taxRate}%</span><b style={{color:"var(--ok,#16a34a)"}}>₹{fmt(result.taxSavedThisYear)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>If repeated × {result.yrs} years (same profit)</span><b style={{color:"var(--ok,#16a34a)"}}>₹{fmt(result.taxOverThreeYrs)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12px",color:"var(--fg-dim)"}}><span>Incorporated 1-Apr-2016 to 31-Mar-2030</span><b>{result.inWindow?"✓":"✗"}</b></div>
@@ -10133,11 +10133,11 @@
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:result.exemption>0?"oklch(0.55 0.15 150 / 0.1)":"oklch(0.72 0.18 25 / 0.1)",border:`1px solid ${result.exemption>0?"var(--ok,#16a34a)":"var(--danger,#C0392B)"}`,marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Sec 54GB exemption</div>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Sec 54GB exemption</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:result.exemption>0?"var(--ok,#16a34a)":"var(--danger,#C0392B)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.exemption)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.holdingOk?`Holding ${holdingPct}% > 25%`:`Holding ${holdingPct}% is not more than 25%`} · {result.usageOk?"new asset bought":"new asset not bought"}</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Cost of new asset ÷ net consideration</span><b>{(result.proportion*100).toFixed(1)}%</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Gain covered by the proportion</span><b>₹{fmt(Math.round(result.grossEligible))}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Taxable gain</span><b>₹{fmt(result.taxable)}</b></div>
@@ -10193,7 +10193,7 @@
             <div>
               <div className="field">
                 <label>Refund category</label>
-                <select value={refundType} onChange={e=>setRefundType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={refundType} onChange={e=>setRefundType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="export">Zero-rated supply under LUT (Rule 89(4))</option>
                   <option value="exportigst">Export of goods with IGST payment (Rule 96)</option>
                   <option value="inverted">Inverted duty structure (Rule 89(5))</option>
@@ -10222,11 +10222,11 @@
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.55 0.15 150 / 0.1)",border:"1px solid var(--ok,#16a34a)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Maximum refund</div>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Maximum refund</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.refund)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.form}</div>
               </div>
-              <div style={{padding:"12px",borderRadius:"10px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px",fontSize:"11.5px",color:"var(--fg-dim)",lineHeight:1.55}}>
+              <div style={{padding:"12px",borderRadius:"10px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px",fontSize:"11.5px",color:"var(--fg-dim)",lineHeight:1.55}}>
                 <div style={{fontWeight:700,color:"var(--fg)",marginBottom:"6px",fontSize:"12px"}}>Formula applied</div>
                 <code style={{fontSize:"10.5px",color:"var(--gold,#FFB400)"}}>{result.formula}</code>
                 {refundType === "inverted" && result.share !== undefined && (
@@ -10279,7 +10279,7 @@
               </div>
               <div className="field">
                 <label>Registration category</label>
-                <select value={registrationCat} onChange={e=>setRegistrationCat(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={registrationCat} onChange={e=>setRegistrationCat(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="regular">Regular taxpayer</option>
                   <option value="sez">SEZ unit / developer</option>
                   <option value="bank">Bank / NBFC</option>
@@ -10304,7 +10304,7 @@
                 <div style={{fontSize:"22px",fontWeight:900,color:result.requiresEInvoice?"var(--danger,#C0392B)":"var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",lineHeight:1.1,marginBottom:"8px"}}>{result.requiresEInvoice?"Generate IRN from IRP for every invoice":"Continue regular tax invoice"}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>AATO ₹{fmt(aggregateTO)} {result.aboveThreshold?"above":"below"} threshold of ₹{fmt(result.threshold)} {result.isExempt && "· exempt category"}</div>
               </div>
-              <div style={{padding:"12px",borderRadius:"10px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px",fontSize:"12px",lineHeight:1.6,color:"var(--fg-dim)"}}>
+              <div style={{padding:"12px",borderRadius:"10px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px",fontSize:"12px",lineHeight:1.6,color:"var(--fg-dim)"}}>
                 <div style={{fontWeight:700,color:"var(--fg)",marginBottom:"6px"}}>Checklist if mandatory</div>
                 <div>1. Generate IRN + QR within the prescribed window (30 days for AATO ≥ ₹100cr; "before/at issue" for others).</div>
                 <div>2. Push JSON to IRP (NIC, Cygnet etc.). Receive IRN, signed QR &amp; Ack No.</div>
@@ -10356,11 +10356,11 @@
             <div>
               <div className="field">
                 <label>Full legal name (as on TRC)</label>
-                <input type="text" value={name} onChange={e=>setName(e.target.value)} placeholder="Acme International Ltd / John Doe" style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}/>
+                <input type="text" value={name} onChange={e=>setName(e.target.value)} placeholder="Acme International Ltd / John Doe" style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}/>
               </div>
               <div className="field">
                 <label>Status</label>
-                <select value={status} onChange={e=>setStatus(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={status} onChange={e=>setStatus(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="individual">Individual</option>
                   <option value="company">Foreign company</option>
                   <option value="firm">Partnership / LLP</option>
@@ -10369,23 +10369,23 @@
               </div>
               <div className="field">
                 <label>Nationality / Country of incorporation</label>
-                <input type="text" value={country} onChange={e=>setCountry(e.target.value)} placeholder="e.g. USA, UK, Singapore" style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}/>
+                <input type="text" value={country} onChange={e=>setCountry(e.target.value)} placeholder="e.g. USA, UK, Singapore" style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}/>
               </div>
               <div className="field">
                 <label>Foreign Tax ID (TIN / SSN / UTR / NRIC)</label>
-                <input type="text" value={tin} onChange={e=>setTin(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}/>
+                <input type="text" value={tin} onChange={e=>setTin(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}/>
               </div>
               <div className="field">
                 <label>Address in residence country</label>
-                <input type="text" value={address} onChange={e=>setAddress(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}/>
+                <input type="text" value={address} onChange={e=>setAddress(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}/>
               </div>
               <div className="field">
                 <label>Period of residence — from</label>
-                <input type="text" value={periodFrom} onChange={e=>setPeriodFrom(e.target.value)} placeholder="01-Apr-2025" style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}/>
+                <input type="text" value={periodFrom} onChange={e=>setPeriodFrom(e.target.value)} placeholder="01-Apr-2025" style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}/>
               </div>
               <div className="field">
                 <label>Period — to</label>
-                <input type="text" value={periodTo} onChange={e=>setPeriodTo(e.target.value)} placeholder="31-Mar-2026" style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}/>
+                <input type="text" value={periodTo} onChange={e=>setPeriodTo(e.target.value)} placeholder="31-Mar-2026" style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}/>
               </div>
               <div className="field">
                 <label>Indian PAN held?</label>
@@ -10403,12 +10403,12 @@
               </div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:checklist.ready?"oklch(0.55 0.15 150 / 0.1)":"oklch(0.22 0.03 250 / 0.5)",border:`1px solid ${checklist.ready?"var(--ok,#16a34a)":"var(--line-soft)"}`,marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Filing readiness</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:checklist.ready?"oklch(0.55 0.15 150 / 0.1)":"var(--bg-input)",border:`1px solid ${checklist.ready?"var(--ok,#16a34a)":"var(--line-soft)"}`,marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Filing readiness</div>
                 <div style={{fontSize:"20px",fontWeight:900,color:checklist.ready?"var(--ok,#16a34a)":"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1.1,marginBottom:"8px"}}>{checklist.ready ? "Ready to file" : "Complete required fields"}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{checklist.items.filter(i=>i.ok).length} of {checklist.items.length} items ready.</div>
               </div>
-              <div style={{padding:"12px",borderRadius:"10px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"12px",borderRadius:"10px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 {checklist.items.map((it,i)=>(
                   <div key={i} style={{display:"flex",alignItems:"center",gap:"8px",padding:"3px 0",fontSize:"12.5px"}}>
                     <span style={{width:"16px",height:"16px",borderRadius:"50%",background:it.ok?"var(--ok,#16a34a)":"var(--danger,#C0392B)",color:"#fff",display:"flex",alignItems:"center",justifyContent:"center",fontSize:"10px",fontWeight:900}}>{it.ok?"✓":"!"}</span>
@@ -10481,7 +10481,7 @@
             <div>
               <div className="field">
                 <label>Payment type</label>
-                <select value={paymentType} onChange={e=>setPaymentType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={paymentType} onChange={e=>setPaymentType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="fts">Fees for Technical Services</option>
                   <option value="royalty">Royalty</option>
                   <option value="interest">Interest</option>
@@ -10496,7 +10496,7 @@
               <NumInput label="Gross amount payable" value={amount} setValue={setAmount}/>
               <div className="field">
                 <label>Payee (for surcharge)</label>
-                <select value={payee} onChange={e=>setPayee(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={payee} onChange={e=>setPayee(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="fco">Foreign company · 2% above ₹1 crore, 5% above ₹10 crore</option>
                   <option value="firm">Non-resident firm · 12% above ₹1 crore</option>
                   <option value="ind">Individual, HUF, AOP or BOI (new regime) · 10% / 15% / 25%</option>
@@ -10528,12 +10528,12 @@
               </div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ TDS to deduct</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>TDS to deduct</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.totalTDS)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>Effective {result.chosenRate}% · rate applied: {result.rateApplied}{result.useSurcharge?" (+SC+cess)":""}</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Gross payable to NR</span><b>₹{fmt(amount)}</b></div>
                 {grossUp && <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Income grossed up (Sec 393(10))</span><b>₹{fmt(result.gross)}</b></div>}
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>TDS base @ {result.chosenRate}%</span><b>₹{fmt(result.baseTDS)}</b></div>
@@ -10595,7 +10595,7 @@
             <div>
               <div className="field">
                 <label>Application stage</label>
-                <select value={trustStage} onChange={e=>setTrustStage(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={trustStage} onChange={e=>setTrustStage(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="new">Newly formed (provisional)</option>
                   <option value="existing">Existing as on 1-Apr-2021 (migration)</option>
                   <option value="convert">Provisional → Final conversion</option>
@@ -10605,7 +10605,7 @@
               </div>
               <div className="field">
                 <label>Reference / registration date</label>
-                <input type="text" value={registrationDate} onChange={e=>setRegistrationDate(e.target.value)} placeholder="01-Apr-2024" style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}/>
+                <input type="text" value={registrationDate} onChange={e=>setRegistrationDate(e.target.value)} placeholder="01-Apr-2024" style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}/>
               </div>
               <div className="field">
                 <label>Also applying for Sec 80G(5) approval?</label>
@@ -10617,12 +10617,12 @@
               <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Registration and donor approval are separate applications.</b> The same form is filed once for registration and again for approval under earlier Sec 80G(5), and each gets its own acknowledgement.</div></div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ {result.badge}</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>{result.badge}</div>
                 <div style={{fontSize:"18px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1.1,marginBottom:"8px"}}>{result.form}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.deadline} Validity: {result.validityText}.</div>
               </div>
-              <div style={{padding:"12px",borderRadius:"10px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px",fontSize:"12px",lineHeight:1.6,color:"var(--fg-dim)"}}>
+              <div style={{padding:"12px",borderRadius:"10px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px",fontSize:"12px",lineHeight:1.6,color:"var(--fg-dim)"}}>
                 <div style={{fontWeight:700,color:"var(--fg)",marginBottom:"6px"}}>Documents required (Form 10A/10AB)</div>
                 <div>• Self-certified copies of registration certificate (society/trust/Sec 8 co.)</div>
                 <div>• Self-certified deed/MoA &amp; AoA</div>
@@ -10703,7 +10703,7 @@
                 <div style={{fontSize:"22px",fontWeight:900,color:result.meetsTest?"var(--ok,#16a34a)":"var(--danger,#C0392B)",fontFamily:"var(--head,inherit)",lineHeight:1.1,marginBottom:"8px"}}>{result.meetsTest && result.taxAnon===0 ? "No tax on these figures" : `₹${fmt(result.totalTax)} tax`}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>Applied and accumulated: {result.totalAvailableApplication >= result.requiredApplication ? "100%" : ((result.totalAvailableApplication / Math.max(1, result.requiredApplication)) * 100).toFixed(1) + "%"} of the required ₹{fmt(Math.round(result.requiredApplication))}</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>{isTY ? "Regular income" : "Income for the year"}</span><b>₹{fmt(result.includibleIncome)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Required application (85%)</span><b>₹{fmt(Math.round(result.requiredApplication))}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>15% that may be kept</span><b>₹{fmt(Math.round(result.accumulation15))}</b></div>
@@ -10778,11 +10778,11 @@
               </div>
               <div className="field">
                 <label>Date of acceptance (or deemed acceptance) of goods / services</label>
-                <input type="text" value={billDate} onChange={e=>setBillDate(e.target.value)} placeholder="2025-04-15" style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}/>
+                <input type="text" value={billDate} onChange={e=>setBillDate(e.target.value)} placeholder="2025-04-15" style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}/>
               </div>
               <div className="field">
                 <label>Actual payment date</label>
-                <input type="text" value={paymentDate} onChange={e=>setPaymentDate(e.target.value)} placeholder="2025-06-30" style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}/>
+                <input type="text" value={paymentDate} onChange={e=>setPaymentDate(e.target.value)} placeholder="2025-06-30" style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}/>
               </div>
               <NumInput label="Bill amount" value={billAmount} setValue={setBillAmount}/>
               <div className="field">
@@ -10801,12 +10801,12 @@
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:result.disallowed > 0 ? "oklch(0.72 0.18 25 / 0.1)" : "oklch(0.55 0.15 150 / 0.1)",border:`1px solid ${result.disallowed > 0 ? "var(--danger,#C0392B)" : "var(--ok,#16a34a)"}`,marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Sec 43B(h) impact</div>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Sec 43B(h) impact</div>
                 <div style={{fontSize:"26px",fontWeight:900,color:result.disallowed > 0 ? "var(--danger,#C0392B)" : "var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>{result.disallowed > 0 ? `₹${fmt(result.disallowed)} disallowed` : "Allowable expense"}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{!result.applicable ? result.reason : (result.days===null ? "Enter dates to evaluate" : `Paid ${result.days} days after acceptance · limit ${result.limit} days`)}</div>
               </div>
               {result.applicable && (result.disallowed > 0 || result.overdue) && (
-                <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+                <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                   <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Disallowed expense (this FY)</span><b>₹{fmt(result.disallowed)}</b></div>
                   <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Tax cost @ {taxSlab}%</span><b style={{color:"var(--danger,#C0392B)"}}>₹{fmt(result.taxImpact)}</b></div>
                   <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>MSMED Act interest ({fmt2(result.annualRate)}% p.a., monthly rests)</span><b style={{color:"var(--danger,#C0392B)"}}>₹{fmt(result.msmedInterest)}</b></div>
@@ -10889,7 +10889,7 @@
                 <div style={{fontSize:"26px",fontWeight:900,color:result.liable && !result.electronicSetupOk ? "var(--danger,#C0392B)" : "var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>{result.penalty > 0 ? `₹${fmt(result.penalty)} penalty` : (result.liable ? "₹0 penalty" : (result.relaxed ? "Relaxed" : "Turnover within ₹50cr"))}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.liable ? (result.electronicSetupOk ? `All prescribed modes offered — no ${isNew ? "Sec 452" : "Sec 271DB"} exposure.` : `Missing: ${result.missing.join(", ")}. ${result.violationDays} × ₹5,000 = ₹${fmt(result.penalty)}`) : (result.relaxed ? "Business-to-business only with 95% or more of receipts other than cash: outside the earlier rule." : "Applies only if the preceding year's sales, turnover or gross receipts exceeded ₹50 crore.")}</div>
               </div>
-              <div style={{padding:"12px",borderRadius:"10px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px",fontSize:"12px",lineHeight:1.6,color:"var(--fg-dim)"}}>
+              <div style={{padding:"12px",borderRadius:"10px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px",fontSize:"12px",lineHeight:1.6,color:"var(--fg-dim)"}}>
                 <div style={{fontWeight:700,color:"var(--fg)",marginBottom:"6px"}}>Prescribed modes ({isNew ? "Rule 133" : "Rule 119AA"})</div>
                 <div>• Debit card powered by RuPay</div>
                 <div>• UPI (BHIM-UPI)</div>
@@ -10936,7 +10936,7 @@
               <NumInput label="Annual payment to one person" value={amount} setValue={setAmount}/>
               <div className="field">
                 <label>Service type</label>
-                <select value={serviceType} onChange={e=>setServiceType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={serviceType} onChange={e=>setServiceType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="professional">Professional services · 10%</option>
                   <option value="technical">Technical services · 2%</option>
                   <option value="director">Director sitting fees · 10% (no threshold)</option>
@@ -10971,12 +10971,12 @@
               <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>"Professional" vs "Technical":</b> CBDT Notification &amp; case law — professional means specific notified professions in Sec 44AA. Technical = managerial, technical, consultancy excluding professional. Get this right — the rate difference is 5× for fee/income recipient cash flow.</div></div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:result.liable?"oklch(0.22 0.03 250 / 0.5)":"oklch(0.55 0.15 150 / 0.1)",border:`1px solid ${result.liable?"var(--gold,#FFB400)":"var(--ok,#16a34a)"}`,marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Sec 194J TDS</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:result.liable?"var(--bg-input)":"oklch(0.55 0.15 150 / 0.1)",border:`1px solid ${result.liable?"var(--gold,#FFB400)":"var(--ok,#16a34a)"}`,marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Sec 194J TDS</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:result.liable?"var(--gold,#FFB400)":"var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.tds)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.liable ? `${(result.rate*100).toFixed(0)}% on ₹${fmt(amount)}` : `Below ₹${fmt(result.threshold)} threshold — no TDS`}</div>
               </div>
-              <div style={{padding:"12px",borderRadius:"10px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px",fontSize:"12px",lineHeight:1.6,color:"var(--fg-dim)"}}>
+              <div style={{padding:"12px",borderRadius:"10px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px",fontSize:"12px",lineHeight:1.6,color:"var(--fg-dim)"}}>
                 <div style={{fontWeight:700,color:"var(--fg)",marginBottom:"6px"}}>Notified Sec 44AA professions (10%)</div>
                 <div>Legal · Medical · Engineering · Architecture · Accountancy · Technical consultancy · Interior design · Authorised representation · Film artist · Company secretary · Information technology · Other notified (sports persons, anchors, commentators, event managers).</div>
               </div>
@@ -11024,7 +11024,7 @@
               </div>
               <div className="field">
                 <label>Commission category</label>
-                <select value={commissionType} onChange={e=>setCommissionType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={commissionType} onChange={e=>setCommissionType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="general">Commission or brokerage (earlier Sec 194H)</option>
                   <option value="insurance">Insurance commission (earlier Sec 194D — separate)</option>
                   <option value="lottery">Lottery ticket commission (earlier Sec 194G — separate)</option>
@@ -11040,12 +11040,12 @@
               <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Discount vs commission:</b> Sec 194H targets payments that flow <em>from</em> the principal <em>to</em> the agent for services. Trade discounts deducted on the invoice are not commissions — no TDS.</div></div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:result.liable?"oklch(0.22 0.03 250 / 0.5)":"oklch(0.55 0.15 150 / 0.1)",border:`1px solid ${result.liable?"var(--gold,#FFB400)":"var(--ok,#16a34a)"}`,marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Sec 194H TDS</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:result.liable?"var(--bg-input)":"oklch(0.55 0.15 150 / 0.1)",border:`1px solid ${result.liable?"var(--gold,#FFB400)":"var(--ok,#16a34a)"}`,marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Sec 194H TDS</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:result.liable?"var(--gold,#FFB400)":"var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.tds)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.isExempt ? "Different section applies (see panel)" : (result.liable ? `${(result.rate*100).toFixed(0)}% on ₹${fmt(amount)}` : `Below ₹${fmt(result.threshold)} threshold — no TDS`)}</div>
               </div>
-              <div style={{padding:"12px",borderRadius:"10px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px",fontSize:"12px",lineHeight:1.6,color:"var(--fg-dim)"}}>
+              <div style={{padding:"12px",borderRadius:"10px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px",fontSize:"12px",lineHeight:1.6,color:"var(--fg-dim)"}}>
                 <div style={{fontWeight:700,color:"var(--fg)",marginBottom:"6px"}}>Section sibling map</div>
                 <div>• <b>Commission / brokerage</b> (earlier 194H; Sec 393(1) item 1(ii)) — 2% · threshold ₹20K</div>
                 <div>• <b>Insurance commission</b> (earlier 194D; Sec 393(1) item 1(i)) — rates in force · threshold ₹20K</div>
@@ -11112,7 +11112,7 @@
               </div>
               <div className="field">
                 <label>Nature of contract</label>
-                <select value={contractNature} onChange={e=>setContractNature(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={contractNature} onChange={e=>setContractNature(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="work">Work / job-work</option>
                   <option value="labour">Supply of labour</option>
                   <option value="advt">Advertising</option>
@@ -11144,12 +11144,12 @@
               </div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:result.liable?"oklch(0.22 0.03 250 / 0.5)":"oklch(0.55 0.15 150 / 0.1)",border:`1px solid ${result.liable?"var(--gold,#FFB400)":"var(--ok,#16a34a)"}`,marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Sec 194C TDS</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:result.liable?"var(--bg-input)":"oklch(0.55 0.15 150 / 0.1)",border:`1px solid ${result.liable?"var(--gold,#FFB400)":"var(--ok,#16a34a)"}`,marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Sec 194C TDS</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:result.liable?"var(--gold,#FFB400)":"var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.tds)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.transporter ? "Transporter with valid declaration — nil rate" : result.personal ? "Payment for personal purposes by an individual or HUF — no TDS under this entry" : (result.liable ? `${(result.rate*100).toFixed(0)}% on ₹${fmt(result.base)}${result.exceedsAggregate ? " (total for the year)" : " (the single bill above ₹30,000)"}` : `Below both thresholds — no TDS`)}</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Single-payment test (₹30K)</span><b style={{color:result.exceedsSingle?"var(--danger,#C0392B)":"var(--ok,#16a34a)"}}>{result.exceedsSingle?"crossed":"clear"}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Aggregate test (₹1L)</span><b style={{color:result.exceedsAggregate?"var(--danger,#C0392B)":"var(--ok,#16a34a)"}}>{result.exceedsAggregate?"crossed":"clear"}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Effective rate</span><b>{(result.rate*100).toFixed(0)}%</b></div>
@@ -11233,12 +11233,12 @@
               <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>CBDT Circular 23/2017 (issued under the earlier law):</b> if GST is shown separately on the invoice, TDS on rent applies to the rent excluding GST. If GST is not shown separately, TDS is on the whole amount.</div></div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:result.liable?"oklch(0.22 0.03 250 / 0.5)":"oklch(0.55 0.15 150 / 0.1)",border:`1px solid ${result.liable?"var(--gold,#FFB400)":"var(--ok,#16a34a)"}`,marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Sec 194I TDS</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:result.liable?"var(--bg-input)":"oklch(0.55 0.15 150 / 0.1)",border:`1px solid ${result.liable?"var(--gold,#FFB400)":"var(--ok,#16a34a)"}`,marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Sec 194I TDS</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:result.liable?"var(--gold,#FFB400)":"var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.tds)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.liable ? `${(result.rate*100).toFixed(0)}% on ₹${fmt(result.base)}${includeGST ? " (rent with GST)" : " for the year"}` : `Below threshold — no TDS`}</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Total annual rent</span><b>₹{fmt(result.total)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Threshold</span><b>{paymentDate==="fa25"?`₹${fmt(50000)}/mo`:`₹${fmt(240000)} p.a.`}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Effective rate</span><b>{(result.rate*100).toFixed(0)}%</b></div>
@@ -11308,12 +11308,12 @@
               <NumInput label="Months remaining in FY" value={monthsRemaining} setValue={setMonthsRemaining} suffix="" max={12}/>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Monthly TDS (remaining)</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Monthly TDS (remaining)</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.monthlyTDS)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>Spread over {monthsRemaining} remaining months</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Annual tax liability ({regime})</span><b>₹{fmt(result.annualTax)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Less: TDS deducted till date</span><b>−₹{fmt(tdsTillDate)}</b></div>
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"6px",display:"flex",justifyContent:"space-between",fontSize:"14px"}}><span style={{fontWeight:700}}>Still to deduct</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.stillToDeduct)}</b></div>
@@ -11369,19 +11369,19 @@
             <div>
               <div className="field">
                 <label>Employee name</label>
-                <input type="text" value={empName} onChange={e=>setEmpName(e.target.value)} placeholder="Employee name" style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}/>
+                <input type="text" value={empName} onChange={e=>setEmpName(e.target.value)} placeholder="Employee name" style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}/>
               </div>
               <div className="field">
                 <label>Employee PAN</label>
-                <input type="text" value={empPan} onChange={e=>setEmpPan(e.target.value.toUpperCase())} placeholder="AAAAA9999A" maxLength={10} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px",textTransform:"uppercase"}}/>
+                <input type="text" value={empPan} onChange={e=>setEmpPan(e.target.value.toUpperCase())} placeholder="AAAAA9999A" maxLength={10} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px",textTransform:"uppercase"}}/>
               </div>
               <div className="field">
                 <label>Employer name</label>
-                <input type="text" value={employer} onChange={e=>setEmployer(e.target.value)} placeholder="Employer / company name" style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}/>
+                <input type="text" value={employer} onChange={e=>setEmployer(e.target.value)} placeholder="Employer / company name" style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}/>
               </div>
               <div className="field">
                 <label>Employer TAN</label>
-                <input type="text" value={tan} onChange={e=>setTan(e.target.value.toUpperCase())} placeholder="AAAA99999A" maxLength={10} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px",textTransform:"uppercase"}}/>
+                <input type="text" value={tan} onChange={e=>setTan(e.target.value.toUpperCase())} placeholder="AAAA99999A" maxLength={10} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px",textTransform:"uppercase"}}/>
               </div>
               <div className="field">
                 <label>Regime</label>
@@ -11514,7 +11514,7 @@
             <div>
               <div className="field">
                 <label>Mode</label>
-                <select value={mode} onChange={e=>setMode(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={mode} onChange={e=>setMode(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="lottery">Serial number 1 (earlier 194B) — Lottery / crossword / card game</option>
                   <option value="horserace">Serial number 3 (earlier 194BB) — Horse race</option>
                   <option value="online">Serial number 2 (earlier 194BA) — Online gaming</option>
@@ -11542,12 +11542,12 @@
               <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>No deduction, no setoff:</b> winnings are taxed at a flat 30% under Sec 194(1) Table serial number 1 (earlier Sec 115BB) for lottery and similar winnings and serial number 5 (earlier Sec 115BBJ) for online games — no deductions, no slab, no loss set-off.</div></div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--gold,#FFB400)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ TDS deductible</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--gold,#FFB400)",marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>TDS deductible</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.total)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.ground}{nonResident ? " + 4% cess" : " · no cess for a resident"}</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Base TDS @ 30%</span><b>₹{fmt(result.tax)}</b></div>
                 {nonResident && <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>+ 4% health &amp; education cess</span><b>₹{fmt(result.cess)}</b></div>}
               </div>
@@ -11620,17 +11620,17 @@
               </div>
               <div className="field">
                 <label>Due date</label>
-                <input type="date" value={toISO(dueDate)} onChange={e=>setDueDate(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}/>
+                <input type="date" value={toISO(dueDate)} onChange={e=>setDueDate(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}/>
               </div>
               <div className="field">
                 <label>Actual filing date (if late)</label>
-                <input type="date" value={toISO(filingDate)} onChange={e=>setFilingDate(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}/>
+                <input type="date" value={toISO(filingDate)} onChange={e=>setFilingDate(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}/>
               </div>
               <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>One return for each GSTIN.</b> A person registered in several States files a separate annual return for each registration. The ₹2 crore and ₹5 crore limits test the aggregate turnover of all registrations on the same PAN; the late fee cap uses the turnover of the State concerned.</div></div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Applicable form(s)</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Applicable form(s)</div>
                 <div style={{fontSize:"22px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1.1,marginBottom:"8px"}}>{result.formApplicable}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{!result.requires9 ? "Aggregate turnover up to ₹2 crore: exempt from the annual return from FY 2024-25" : result.requires9C ? "Annual return with the self-certified reconciliation statement" : "Annual return only; GSTR-9C applies above ₹5 crore"}</div>
               </div>
@@ -11728,7 +11728,7 @@
               </div>
               <div className="field">
                 <label>Date of issue of the policy</label>
-                <select value={period} onChange={e=>setPeriod(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={period} onChange={e=>setPeriod(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   {LIFE_PERIODS.map(p => <option key={p.k} value={p.k}>{p.label}</option>)}
                 </select>
               </div>
@@ -11765,7 +11765,7 @@
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{reason}</div>
               </div>
               {!r.exempt && (
-                <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+                <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                   <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>{r.kind === "keyman" ? "Whole sum received (taxable)" : "Proceeds less premiums paid"}</span><b>₹{fmt(r.gain)}</b></div>
                   {r.kind === "ulip-cg"
                     ? <div style={{padding:"3px 0",fontSize:"13px"}}>Open the <a href="/tools/ulip/">ULIP maturity tax calculator</a> for the capital gains tax on this amount.</div>
@@ -11812,7 +11812,7 @@
               <NumInput label="Compensation paid or credited to this payee in the tax year" value={compensation} setValue={setCompensation}/>
               <div className="field">
                 <label>Property type</label>
-                <select value={propertyType} onChange={e=>setPropertyType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={propertyType} onChange={e=>setPropertyType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="land">Non-agricultural land</option>
                   <option value="building">Building</option>
                   <option value="industrial">Industrial site</option>
@@ -11843,8 +11843,8 @@
               <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>RFCTLAA 2013:</b> the Right to Fair Compensation and Transparency in Land Acquisition, Rehabilitation and Resettlement Act, 2013. Sec 96 of that Act exempts from income-tax the awards and agreements made under it, and Sec 393(4) Table serial number 3 (earlier the proviso to Sec 194LA) says no tax is deducted on them.</div></div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:result.liable?"oklch(0.22 0.03 250 / 0.5)":"oklch(0.55 0.15 150 / 0.1)",border:`1px solid ${result.liable?"var(--gold,#FFB400)":"var(--ok,#16a34a)"}`,marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ TDS on compensation</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:result.liable?"var(--bg-input)":"oklch(0.55 0.15 150 / 0.1)",border:`1px solid ${result.liable?"var(--gold,#FFB400)":"var(--ok,#16a34a)"}`,marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>TDS on compensation</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:result.liable?"var(--gold,#FFB400)":"var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.tds)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{agriculture ? "Agricultural land is outside this TDS" : rfctlaaWoes ? "RFCTLAA award or agreement: no TDS" : (result.liable ? `${(result.rate*100).toFixed(0)}% on the whole ₹${fmt(compensation)}` : `Not above the ₹${fmt(result.threshold)} limit for the year`)}</div>
               </div>
@@ -11885,7 +11885,7 @@
               <NumInput label="Total paid or credited to one payee in the tax year" value={annualPayment} setValue={setAnnualPayment}/>
               <div className="field">
                 <label>Nature of payment</label>
-                <select value={paymentNature} onChange={e=>setPaymentNature(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={paymentNature} onChange={e=>setPaymentNature(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="contract">Contract work (building contractor, interior work, labour)</option>
                   <option value="commission">Commission / brokerage</option>
                   <option value="professional">Professional fees (architect, lawyer, doctor)</option>
@@ -11908,12 +11908,12 @@
               <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Use case:</b> a salaried individual builds a house and pays the building contractor ₹70L and the architect ₹55L in the year. Each payee crosses ₹50L, so 2% is deducted on each, ₹1.4L and ₹1.1L. Buying a ready flat from a builder is a different case, covered by TDS on property purchase.</div></div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:result.liable?"oklch(0.22 0.03 250 / 0.5)":"oklch(0.55 0.15 150 / 0.1)",border:`1px solid ${result.liable?"var(--gold,#FFB400)":"var(--ok,#16a34a)"}`,marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ {filerIsAudit ? "Use the regular entry" : "TDS on personal payments"}</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:result.liable?"var(--bg-input)":"oklch(0.55 0.15 150 / 0.1)",border:`1px solid ${result.liable?"var(--gold,#FFB400)":"var(--ok,#16a34a)"}`,marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>{filerIsAudit ? "Use the regular entry" : "TDS on personal payments"}</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:result.liable?"var(--gold,#FFB400)":"var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.tds)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{filerIsAudit ? `Deduct under ${result.properSection}, with its own limits and rates, not under this route.` : (result.liable ? `${(result.rate*100).toFixed(0)}% on the whole ₹${fmt(annualPayment)}` : `Not above the ₹${fmt(result.threshold)} limit for the year`)}</div>
               </div>
-              <div style={{padding:"12px",borderRadius:"10px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px",fontSize:"12px",lineHeight:1.6,color:"var(--fg-dim)"}}>
+              <div style={{padding:"12px",borderRadius:"10px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px",fontSize:"12px",lineHeight:1.6,color:"var(--fg-dim)"}}>
                 <div style={{fontWeight:700,color:"var(--fg)",marginBottom:"6px"}}>Deductor's path</div>
                 <div>1. Add up the payments to each payee for the tax year.</div>
                 <div>2. Deduct at the time of credit or payment, whichever is earlier, once the total crosses ₹50L.</div>
@@ -11967,7 +11967,7 @@
             <div>
               <div className="field">
                 <label>Property type</label>
-                <select value={propertyType} onChange={e=>setPropertyType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={propertyType} onChange={e=>setPropertyType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="residentialafford">Residential — affordable test</option>
                   <option value="residentialother">Residential — non-affordable</option>
                   <option value="commercial">Commercial</option>
@@ -11998,12 +11998,12 @@
               <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Metro cities for the 60 sqm test:</b> Delhi NCR, Mumbai MMR, Chennai, Kolkata, Hyderabad, Bengaluru. All other cities use the 90 sqm threshold.</div></div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ GST applicable</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>GST applicable</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:result.rate===0?"var(--ok,#16a34a)":"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>{result.rate===0 ? "Nil" : `₹${fmt(result.gst)}`}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.regime} · effective {result.rate}%</div>
               </div>
-              <div style={{padding:"12px",borderRadius:"10px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px",fontSize:"12px",lineHeight:1.6,color:"var(--fg-dim)"}}>
+              <div style={{padding:"12px",borderRadius:"10px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px",fontSize:"12px",lineHeight:1.6,color:"var(--fg-dim)"}}>
                 <div style={{fontWeight:700,color:"var(--fg)",marginBottom:"6px"}}>Eligibility note</div>
                 <div>{result.eligibility}</div>
               </div>
@@ -12058,12 +12058,12 @@
               <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Net worth = value of assets − liabilities as per the books,</b> ignoring any revaluation. Depreciable assets are taken at the tax written down value of the block, self-generated goodwill and assets fully deducted at nil, and other assets at book value (Sec 77(5), earlier Explanation to Sec 50B).</div></div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ {result.isLT ? "Long-term" : "Short-term"} capital gain</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>{result.isLT ? "Long-term" : "Short-term"} capital gain</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.total)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.capitalGain < 0 ? `Capital loss of ₹${fmt(-result.capitalGain)} · no tax` : `${result.appliedRate}% on capital gain of ₹${fmt(result.capitalGain)} + 4% cess (surcharge not included)`}</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Effective consideration (higher of)</span><b>₹{fmt(result.effectiveConsideration)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Adjusted assets (book − revaluation)</span><b>₹{fmt(result.adjustedAssets)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Less: liabilities</span><b>−₹{fmt(bookLiabilities)}</b></div>
@@ -12143,7 +12143,7 @@
                 <div style={{fontSize:"26px",fontWeight:900,color:result.withinSafeHarbour?"var(--ok,#16a34a)":"var(--danger,#C0392B)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>{result.additionalIncome === 0 ? "No additional tax" : `+₹${fmt(result.additionalTax)}`}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>Stamp duty value ₹{fmt(result.effectiveSDV)} {result.withinSafeHarbour ? "≤" : ">"} 110% of consideration ₹{fmt(Math.round(result.tolerance))}{result.useAgreementValue ? " · agreement-date value" : " · registration-date value"}</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Actual consideration</span><b>₹{fmt(salePrice)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Deemed consideration</span><b>₹{fmt(result.taxableConsideration)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Additional income (builder side)</span><b style={{color:result.additionalIncome>0?"var(--danger,#C0392B)":"var(--ok,#16a34a)"}}>₹{fmt(result.additionalIncome)}</b></div>
@@ -12228,7 +12228,7 @@
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.compliant ? "TDS deducted and deposited on time" : `${(result.disallowance*100).toFixed(0)}% of ₹${fmt(expense)} disallowed (${paymentCategory==="nr"?`non-resident, ${S.nr}`:`resident, ${S.res}`})`}</div>
               </div>
               {!result.compliant && (
-                <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+                <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                   <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Tax impact (this year)</span><b style={{color:"var(--danger,#C0392B)"}}>₹{fmt(result.taxImpact)}</b></div>
                   <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Re-allowed next FY (when TDS paid)</span><b style={{color:"var(--ok,#16a34a)"}}>₹{fmt(result.reallowedNextYear)}</b></div>
                   <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Net cost (timing only)</span><b>₹{fmt(result.taxImpact - Math.round(result.reallowedNextYear * taxSlab / 100))}</b></div>
@@ -12296,12 +12296,12 @@
               <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Export profit formula, Sec 10AA(7):</b> profit × (export turnover / total turnover). Export turnover is the export consideration received in India in convertible foreign exchange within six months of the year end, excluding freight, telecommunication charges and insurance attributable to delivery outside India, and foreign-exchange expenses of services rendered outside India.</div></div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ {result.band} · {(result.fraction*100).toFixed(0)}% deduction</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>{result.band} · {(result.fraction*100).toFixed(0)}% deduction</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(Math.round(result.exemption))}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>Tax saved this year ≈ ₹{fmt(result.taxSaved)} (after MAT floor)</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Export profit (proportional)</span><b>₹{fmt(Math.round(result.exportProfit))}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>{isTY ? "Sec 144 deduction (earlier 10AA)" : "Sec 10AA deduction"}</span><b style={{color:"var(--ok,#16a34a)"}}>−₹{fmt(Math.round(result.exemption))}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Normal tax after deduction</span><b>₹{fmt(result.tax + result.cess)}</b></div>
@@ -12364,11 +12364,11 @@
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.72 0.18 25 / 0.1)",border:"1px solid var(--danger,#C0392B)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Disallowance</div>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Disallowance</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--danger,#C0392B)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.disallowance)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>Tax cost @ {taxRate}% ≈ ₹{fmt(result.taxImpact)}{result.capped ? " · limited to expenditure claimed" : ""}</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Direct expenditure</span><b>₹{fmt(result.ruleA)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>1% × average investment</span><b>₹{fmt(Math.round(result.ruleB))}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Total by the method</span><b>₹{fmt(Math.round(result.total))}</b></div>
@@ -12425,7 +12425,7 @@
               <NumInput label="Brought-forward excess interest" value={carryForward} setValue={setCarryForward} hint="Within 8 tax years; allowed only within the 30% limit"/>
               <div className="field">
                 <label>Business type</label>
-                <select value={businessType} onChange={e=>setBusinessType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={businessType} onChange={e=>setBusinessType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="general">General business / industry</option>
                   <option value="bank">Bank / scheduled bank</option>
                   <option value="insurance">Insurance company</option>
@@ -12442,7 +12442,7 @@
                 <div style={{fontSize:"30px",fontWeight:900,color:result.disallowed>0?"var(--danger,#C0392B)":"var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.disallowed||0)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.exempted ? "Excluded entity: the limit does not apply" : (result.deTriggered ? "Lower of total interest above 30% of EBITDA and AE interest" : `AE interest ₹${fmt(interestPaidAE)} does not exceed ₹1 crore: the limit does not apply`)}</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Interest paid (NR-AE)</span><b>₹{fmt(interestPaidAE)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Total interest expense</span><b>₹{fmt(Math.max(interestPaidAE, totalInterest))}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>30% of EBITDA ceiling</span><b>₹{fmt(Math.round(result.cap30Ebitda))}</b></div>
@@ -12495,7 +12495,7 @@
             <div>
               <div className="field">
                 <label>Bucket</label>
-                <select value={bucket} onChange={e=>setBucket(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={bucket} onChange={e=>setBucket(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="tax">Sec 37(2)(a) (43B(a)) — Tax / duty / cess / surcharge / fee</option>
                   <option value="pf">Sec 37(2)(b) (43B(b)) — PF / superannuation / gratuity / welfare fund (employer)</option>
                   <option value="bonus">Sec 37(2)(d) (43B(c)) — Bonus / commission to employees</option>
@@ -12534,7 +12534,7 @@
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.bucketLabel}</div>
               </div>
               {result.disallowed > 0 && (
-                <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+                <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                   <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Tax cost this FY @ {taxRate}%</span><b style={{color:"var(--danger,#C0392B)"}}>₹{fmt(result.taxImpact)}</b></div>
                   <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Re-allowed in FY of payment</span><b style={{color:"var(--ok,#16a34a)"}}>₹{fmt(result.reallowedNextFY)}</b></div>
                 </div>
@@ -12792,7 +12792,7 @@
               <div className="field"><label>Date of filing (actual or expected)</label><input type="date" value={fileDate} onChange={e=>setFileDate(e.target.value)}/></div>
               <div className="field">
                 <label>Filing stage</label>
-                <select value={stage} onChange={e=>setFilingStage(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={stage} onChange={e=>setFilingStage(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="ontime">On time: no fee</option>
                   <option value="belated">{isTY ? "Belated return, Sec 263(4): within nine months from the end of the tax year" : "Belated return, Sec 139(4): by 31 December of the assessment year"}</option>
                   {isTY && <option value="revised">Revised return, Sec 263(5), more than nine months after the end of the tax year</option>}
@@ -12803,11 +12803,11 @@
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:result.total>0?"oklch(0.72 0.18 25 / 0.1)":"oklch(0.55 0.15 150 / 0.1)",border:`1px solid ${result.total>0?"var(--danger,#C0392B)":"var(--ok,#16a34a)"}`,marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Late filing cost</div>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Late filing cost</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:result.total>0?"var(--danger,#C0392B)":"var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.total)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{stage==="revised" ? S.feeB : S.feeA} fee ₹{fmt(result.baseFee)} + {S.int} interest ₹{fmt(result.interest)}</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Fee ({stage==="revised" ? S.feeB : S.feeA})</span><b>₹{fmt(result.baseFee)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>{S.int} interest @ 1% a month or part (tax rounded down to ₹100)</span><b>₹{fmt(result.interest)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12px",color:"var(--fg-dim)"}}><span>{result.interestStage ? `Months counted (${result.daysLate} days late)` : "No late-filing interest at this stage"}</span><b>{result.months}</b></div>
@@ -12911,8 +12911,8 @@
               <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>New-regime cap:</b> under the new regime the surcharge stops at 25%, so income above ₹5Cr does not attract the 37% rate that applies under the old regime.</div></div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Surcharge applicable</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Surcharge applicable</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>{(result.baseRate*100).toFixed(0)}%</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>On tax of ₹{fmt(result.taxBase)} · surcharge ₹{fmt(result.surcharge)}{result.marginalRelief>0?` after marginal relief of ₹${fmt(result.marginalRelief)}`:""}</div>
                 <div className="breakdown" style={{marginTop:"10px"}}>
@@ -12924,7 +12924,7 @@
                   <div className="bd-row total"><span className="k">Total tax (before any rebate)</span><span className="v">₹{fmt(result.totalTax)}</span></div>
                 </div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{fontSize:"11.5px",color:"var(--fg-soft)",fontWeight:700,marginBottom:"6px"}}>SURCHARGE BANDS</div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:income > 5000000 ? "var(--ok,#16a34a)" : "var(--fg-dim)"}}>₹50L &lt; income ≤ ₹1Cr</span><b>10%</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:income > 10000000 ? "var(--ok,#16a34a)" : "var(--fg-dim)"}}>₹1Cr &lt; income ≤ ₹2Cr</span><b>15%</b></div>
@@ -12991,26 +12991,26 @@
             <div>
               <div className="field">
                 <label>Income type</label>
-                <select value={incomeType} onChange={e=>setIncomeType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={incomeType} onChange={e=>setIncomeType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   {Object.entries(TYPES).map(([k,t])=><option key={k} value={k}>{t.label} ({t.rate}%)</option>)}
                 </select>
               </div>
               <NumInput label="Income amount" value={income} setValue={setIncome}/>
               <div className="field">
                 <label>Surcharge band (by total income)</label>
-                <select value={band} onChange={e=>setSurchargeBand(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={band} onChange={e=>setSurchargeBand(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   {BANDS.map(b=><option key={b.v} value={b.v}>{b.label}</option>)}
                 </select>
               </div>
               <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Who is covered:</b> {isTY ? "Sec 210(6)(a)" : "the Explanation to Sec 115AD"} covers investors notified by the Central Government; Foreign Portfolio Investors registered with SEBI are notified. Treaty relief, where better, needs a tax residency certificate and the required forms.</div></div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ {result.label}</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>{result.label}</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.total)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.rate}% × ₹{fmt(result.taxable)} + {(result.scRate*100).toFixed(0)}% surcharge + 4% cess</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 {result.exemption > 0 && <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Less: gains not taxed</span><b>₹{fmt(result.exemption)}</b></div>}
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Base tax @ {result.rate}%</span><b>₹{fmt(result.baseTax)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>+ Surcharge @ {(result.scRate*100).toFixed(0)}%</span><b>₹{fmt(result.surcharge)}</b></div>
@@ -13096,7 +13096,7 @@
                 <div style={{fontSize:"30px",fontWeight:900,color:result.eligible && result.exemption > 0 ?"var(--ok,#16a34a)":"var(--danger,#C0392B)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.exemption)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.reason}</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Capital gain</span><b>₹{fmt(capGain)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Sec 54B exemption</span><b style={{color:"var(--ok,#16a34a)"}}>−₹{fmt(result.exemption)}</b></div>
                 <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"6px",display:"flex",justifyContent:"space-between",fontSize:"14px"}}><span style={{fontWeight:700}}>Taxable gain remaining</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.taxableGain)}</b></div>
@@ -13164,13 +13164,13 @@
               <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Opt-in / opt-out windows:</b> Q1 (Apr-Jun) → opt-in by 30-Apr; Q3 (Oct-Dec) → opt-in by 30-Oct. Election runs the whole FY. GSTIN-wise — different states can pick different schemes.</div></div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:result.eligible?"oklch(0.22 0.03 250 / 0.5)":"oklch(0.72 0.18 25 / 0.1)",border:`1px solid ${result.eligible?"var(--line-soft)":"var(--danger,#C0392B)"}`,marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Monthly payment plan</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:result.eligible?"var(--bg-input)":"oklch(0.72 0.18 25 / 0.1)",border:`1px solid ${result.eligible?"var(--line-soft)":"var(--danger,#C0392B)"}`,marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Monthly payment plan</div>
                 <div style={{fontSize:"22px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1.1,marginBottom:"8px"}}>{result.eligible ? `₹${fmt(result.totalQuarterly)} / quarter` : "Not eligible"}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.eligible ? `Split via ${paymentMethod === "fixed" ? "fixed 35% × 2 + balance" : "self-assessment"} method` : result.reason}</div>
               </div>
               {result.eligible && (
-                <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+                <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                   <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Month 1 — PMT-06 by 25th</span><b>₹{fmt(result.m1Pay)}</b></div>
                   <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Month 2 — PMT-06 by 25th</span><b>₹{fmt(result.m2Pay)}</b></div>
                   <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Month 3 — GSTR-3B clear-up</span><b>₹{fmt(result.m3Pay)}</b></div>
@@ -13230,7 +13230,7 @@
               </div>
               <div className="field">
                 <label>Investor profile</label>
-                <select value={investorType} onChange={e=>setInvestorType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={investorType} onChange={e=>setInvestorType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="non_dpiit">Resident investor (non-DPIIT)</option>
                   <option value="nr">NR investor (covered from 1-Apr-2023)</option>
                   <option value="dpiit">DPIIT-recognised + CBDT exempt</option>
@@ -13261,7 +13261,7 @@
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.applicable ? `${taxRate*100}% + 4% cess on excess ₹${fmt(result.totalPremium)} (surcharge not included)` : result.reason}</div>
               </div>
               {result.applicable && (
-                <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+                <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                   <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Premium per share (issue − FMV)</span><b>₹{fmt(result.premiumPerShare)}</b></div>
                   <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Total premium</span><b>₹{fmt(result.totalPremium)}</b></div>
                   <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Tax @ {taxRate*100}%</span><b>₹{fmt(result.tax)}</b></div>
@@ -13333,12 +13333,12 @@
               <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Remuneration limits from AY 2025-26:</b> on the first ₹6L of book profit or a loss, ₹3,00,000 or 90% of book profit, whichever is higher, plus 60% of the balance. Up to AY 2024-25 the limit was ₹1,50,000 or 90% on the first ₹3L, plus 60% of the balance. The same limits apply to firms carrying on a profession.</div></div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Firm tax</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Firm tax</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.totalFirmTax)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>30% × taxable profit ₹{fmt(result.taxableProfit)}{result.surcharge > 0 ? ` + surcharge ₹${fmt(result.surcharge)}` : ""} + 4% cess</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Book profit</span><b>₹{fmt(bookProfit)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Interest @ 12% allowed</span><b style={{color:"var(--ok,#16a34a)"}}>−₹{fmt(Math.round(result.intAllowed))}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Interest disallowed (over 12%)</span><b style={{color:"var(--danger,#C0392B)"}}>₹{fmt(Math.round(result.intDisallowed))}</b></div>
@@ -13408,7 +13408,7 @@
               </div>
               <div className="field">
                 <label>Nature of income</label>
-                <select value={incomeNature} onChange={e=>setIncomeNature(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={incomeNature} onChange={e=>setIncomeNature(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="ordinary">Business / interest / other income</option>
                   <option value="ltcg">Long-term capital gain (pass-through)</option>
                   <option value="stcg">Short-term capital gain (pass-through)</option>
@@ -13418,8 +13418,8 @@
               <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Pass-through:</b> Sec 10(23FBA) / Sec 10(23FBB) exempt the AIF Cat-I/II from tax on income passed through to unit holders. The income is taxed in unit holders' hands as per their own status &amp; income head — Sec 194LBB withholds at source.</div></div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:result.applicable?"oklch(0.22 0.03 250 / 0.5)":"oklch(0.72 0.18 25 / 0.1)",border:`1px solid ${result.applicable?"var(--gold,#FFB400)":"var(--danger,#C0392B)"}`,marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Sec 194LBB TDS</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:result.applicable?"var(--bg-input)":"oklch(0.72 0.18 25 / 0.1)",border:`1px solid ${result.applicable?"var(--gold,#FFB400)":"var(--danger,#C0392B)"}`,marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Sec 194LBB TDS</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:result.applicable?"var(--gold,#FFB400)":"var(--danger,#C0392B)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>{result.applicable ? `₹${fmt(result.tds)}` : "N/A"}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.applicable ? `${(result.rate*100).toFixed(0)}% on ₹${fmt(distribution)} distribution` : result.reason}</div>
               </div>
@@ -13479,11 +13479,11 @@
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.55 0.15 150 / 0.1)",border:"1px solid var(--ok,#16a34a)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Annual deduction · {regime === "old" ? "old regime" : "new regime"}</div>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Annual deduction · {regime === "old" ? "old regime" : "new regime"}</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.totalDed)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>Own ₹{fmt(result.ownDed)} ({s1}{regime === "old" ? "" : ", not allowed in the new regime"}) + Government ₹{fmt(result.govtDed)} ({s2}). Tax saved @ {taxSlab}% ≈ ₹{fmt(Math.round(result.annualTaxSaving))}.</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Contributions over 4 years of service (before interest)</span><b>₹{fmt(Math.round(result.maturityCorpus))}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Payment from the Fund</span><b style={{color:"var(--ok,#16a34a)"}}>Exempt {isTY ? "(earlier Sec 10(12C))" : "Sec 10(12C)"}</b></div>
               </div>
@@ -13530,13 +13530,13 @@
               <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>10-vehicle ceiling:</b> if at any time during the year you own more than 10 goods vehicles, the presumptive scheme does not apply and profit is worked out from regular books of account.</div></div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:result.eligible?"oklch(0.22 0.03 250 / 0.5)":"oklch(0.72 0.18 25 / 0.1)",border:`1px solid ${result.eligible?"var(--line-soft)":"var(--danger,#C0392B)"}`,marginBottom:"12px"}}>
+              <div style={{padding:"18px",borderRadius:"12px",background:result.eligible?"var(--bg-input)":"oklch(0.72 0.18 25 / 0.1)",border:`1px solid ${result.eligible?"var(--line-soft)":"var(--danger,#C0392B)"}`,marginBottom:"12px"}}>
                 <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>{result.eligible ? "✓ Sec 44AE eligible" : "✗ &gt; 10 vehicles"}</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:result.eligible?"var(--gold,#FFB400)":"var(--danger,#C0392B)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>{result.eligible ? `₹${fmt(result.total)}` : "Not eligible"}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.eligible ? `Tax on deemed income ₹${fmt(result.deemedIncome)} @ ${taxSlab}% + 4% cess` : "Total vehicles owned exceeds the 10-vehicle ceiling. Work out profit from regular books of account."}</div>
               </div>
               {result.eligible && (
-                <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+                <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                   <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>HGV income · ₹1,000 × {hgvTonsTotal}T × {monthsRun}</span><b>₹{fmt(result.hgvIncome)}</b></div>
                   <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>LGV income · ₹7,500 × {lgvCount} × {monthsRun}</span><b>₹{fmt(result.lgvIncome)}</b></div>
                   <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"6px",display:"flex",justifyContent:"space-between",fontSize:"14px"}}><span style={{fontWeight:700}}>Deemed income</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.deemedIncome)}</b></div>
@@ -13590,11 +13590,11 @@
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:result.taxableInterest>0?"oklch(0.72 0.18 25 / 0.1)":"oklch(0.55 0.15 150 / 0.1)",border:`1px solid ${result.taxableInterest>0?"var(--danger,#C0392B)":"var(--ok,#16a34a)"}`,marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Taxable interest</div>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Taxable interest</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:result.taxableInterest>0?"var(--danger,#C0392B)":"var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.taxableInterest)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>Tax @ {taxSlab}% + cess ≈ ₹{fmt(result.total)}</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Contribution threshold</span><b>₹{fmt(result.threshold)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Excess contribution</span><b>₹{fmt(result.excess)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Interest on exempt portion (Sec 10(11)/(12))</span><b style={{color:"var(--ok,#16a34a)"}}>₹{fmt(result.exemptInterest)}</b></div>
@@ -13729,12 +13729,12 @@
               <NumInput label="Current investment corpus" value={currentCorpus} setValue={setCurrentCorpus} hint="EPF + MF + FD + everything liquid"/>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Monthly SIP to reach goal</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Monthly SIP to reach goal</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(Math.round(result.monthlySIP))}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>For {result.yearsToRetire} years at {preRetReturn}% pre-retirement return</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Annual expense at retirement (year {retireAge})</span><b>₹{fmt(Math.round(result.expenseAtRetirement))}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Corpus required at retirement</span><b style={{color:"var(--gold,#FFB400)"}}>₹{fmt(Math.round(result.corpusNeeded))}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>FV of current corpus at retirement</span><b style={{color:"var(--ok,#16a34a)"}}>₹{fmt(Math.round(result.fvCurrent))}</b></div>
@@ -13791,12 +13791,12 @@
               <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>HLV vs DIME:</b> HLV captures economic value of surviving member's contribution; DIME front-loads concrete liabilities. Pick the higher figure for a conservative cover. A widowed family typically spends 70-80% of pre-loss expenses.</div></div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Recommended cover</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Recommended cover</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(Math.round(result.recommended))}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>Top up by ₹{fmt(Math.round(result.gap))} to fully cover</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>HLV (PV of {result.yearsToWork}-year surplus)</span><b>₹{fmt(Math.round(result.hlv))}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>DIME (D + I×10 + M + E)</span><b>₹{fmt(Math.round(result.dime))}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Higher of two</span><b>₹{fmt(Math.round(result.recommended))}</b></div>
@@ -13851,12 +13851,12 @@
               <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Sukanya Samriddhi Yojana (SSY)</b> is the highest tax-free retail option for girl-child education. Currently 8.2%, EEE under Sec 10(11A), ₹1.5L p.a. cap. See SSY calculator separately.</div></div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Monthly SIP needed</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Monthly SIP needed</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(Math.round(result.monthlySIP))}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>For {result.yearsToCollege} years at {investmentReturn}% return</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Current cost (today)</span><b>₹{fmt(currentCostTotal)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Future cost (year {collegeAge})</span><b style={{color:"var(--gold,#FFB400)"}}>₹{fmt(Math.round(result.futureCost))}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>FV of current savings</span><b style={{color:"var(--ok,#16a34a)"}}>₹{fmt(Math.round(result.fvCurrentSavings))}</b></div>
@@ -13898,7 +13898,7 @@
               <NumInput label="Freight value (per invoice / aggregate)" value={supplyValue} setValue={setSupplyValue}/>
               <div className="field">
                 <label>GTA's election (FCM via Annexure-V)?</label>
-                <select value={gtaOption} onChange={e=>setGtaOption(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={gtaOption} onChange={e=>setGtaOption(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="rcm">Default — RCM by recipient (5%)</option>
                   <option value="fcm5">FCM 5% (no ITC for GTA)</option>
                   <option value="fcm12">FCM 12% (with ITC for GTA)</option>
@@ -13906,7 +13906,7 @@
               </div>
               <div className="field">
                 <label>Recipient category (specified)</label>
-                <select value={recipientType} onChange={e=>setRecipientType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={recipientType} onChange={e=>setRecipientType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="factory">Factory under Factories Act</option>
                   <option value="society">Co-op / society</option>
                   <option value="gstreg">GST-registered person</option>
@@ -13926,12 +13926,12 @@
               <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Annexure-V switch:</b> if GTA wants FCM, file Annexure-V on portal by 15-March of preceding FY. Once locked, FCM applies for the full FY. Cannot toggle mid-year.</div></div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ {result.mechanism}</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>{result.mechanism}</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.gst)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.rate}% on ₹{fmt(supplyValue)} · {result.itcAllowed}</div>
               </div>
-              <div style={{padding:"12px",borderRadius:"10px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px",fontSize:"12px",lineHeight:1.6,color:"var(--fg-dim)"}}>
+              <div style={{padding:"12px",borderRadius:"10px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px",fontSize:"12px",lineHeight:1.6,color:"var(--fg-dim)"}}>
                 <div style={{fontWeight:700,color:"var(--fg)",marginBottom:"6px"}}>How this maps</div>
                 <div>{result.who}</div>
               </div>
@@ -13978,7 +13978,7 @@
               <NumInput label="IGST rate" value={gstRatePct} setValue={setGstRatePct} suffix="%" max={40} hint="18% for most services"/>
               <div className="field">
                 <label>Recipient in India</label>
-                <select value={recipientType} onChange={e=>setRecipientType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={recipientType} onChange={e=>setRecipientType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="registered">GST-registered (business)</option>
                   <option value="individual">Individual (personal use)</option>
                   <option value="govt">Govt dept / local authority</option>
@@ -13987,7 +13987,7 @@
               </div>
               <div className="field">
                 <label>Service category</label>
-                <select value={serviceCategory} onChange={e=>setServiceCategory(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={serviceCategory} onChange={e=>setServiceCategory(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="general">General professional / consulting</option>
                   <option value="oidar">OIDAR (Netflix/Spotify/Adobe)</option>
                   <option value="tech">Technical / IT support</option>
@@ -14006,12 +14006,12 @@
               <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Place of supply for import:</b> Sec 13(2) IGST — location of recipient (India). Hence place is in India, recipient is liable for IGST under RCM. Foreign currency is converted at the RBI reference rate on the date of the time of supply (Rule 34 of the CGST Rules).</div></div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ IGST liability</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>IGST liability</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.igst)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{(result.igstRate*100).toFixed(0)}% on ₹{fmt(importValue)} · payable by: <b>{result.payable}</b></div>
               </div>
-              <div style={{padding:"12px",borderRadius:"10px",background:result.itcAvailable?"oklch(0.55 0.15 150 / 0.1)":"oklch(0.22 0.03 250 / 0.4)",border:`1px solid ${result.itcAvailable?"var(--ok,#16a34a)":"var(--line-soft)"}`,marginBottom:"10px",fontSize:"12px",lineHeight:1.6,color:"var(--fg-dim)"}}>
+              <div style={{padding:"12px",borderRadius:"10px",background:result.itcAvailable?"oklch(0.55 0.15 150 / 0.1)":"var(--surface-2)",border:`1px solid ${result.itcAvailable?"var(--ok,#16a34a)":"var(--line-soft)"}`,marginBottom:"10px",fontSize:"12px",lineHeight:1.6,color:"var(--fg-dim)"}}>
                 <div style={{fontWeight:700,color:result.itcAvailable?"var(--ok,#16a34a)":"var(--fg)",marginBottom:"6px"}}>{result.itcAvailable ? "✓ ITC fully claimable" : "✗ ITC not claimable / partial"}</div>
                 {result.itcAvailable ? <div>Recipient pays IGST under RCM, then claims it back as ITC in same GSTR-3B. Net cash effect is timing-only (cash flow during the same return period).</div> : taxableUse === "exempt" ? <div>Use is for exempt supply — proportional ITC reversal under Rule 42.</div> : taxableUse === "personal" ? <div>Personal/non-business use — no ITC. IGST is a real cost.</div> : <div>Specific ineligibility (Sec 17(5)) may apply.</div>}
               </div>
@@ -14066,8 +14066,8 @@
               <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Earlier ceilings:</b> the Payment of Bonus (Amendment) Act, 2015 (No. 6 of 2016), deemed in force from 1-Apr-2014, raised the eligibility ceiling from ₹10,000 to ₹21,000 a month and the calculation ceiling from ₹3,500 to ₹7,000 or the minimum wage, whichever higher. Under the Code these limits are set by notification.</div></div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:result.eligible?"oklch(0.55 0.15 150 / 0.1)":"oklch(0.22 0.03 250 / 0.4)",border:`1px solid ${result.eligible?"var(--ok,#16a34a)":"var(--line-soft)"}`,marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Statutory bonus</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:result.eligible?"oklch(0.55 0.15 150 / 0.1)":"var(--surface-2)",border:`1px solid ${result.eligible?"var(--ok,#16a34a)":"var(--line-soft)"}`,marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Statutory bonus</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:result.eligible?"var(--ok,#16a34a)":"var(--fg-soft)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.bonusAmount)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.eligible ? `${result.bonusFactor.toFixed(2)}% on calc-base ₹${fmt(Math.round(result.calcCeiling))}/mo · ${daysWorked} days` : result.reason}</div>
               </div>
@@ -14127,13 +14127,13 @@
               <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Wages under the Code:</b> basic pay, DA and retaining allowance. HRA, conveyance, overtime, commission, employer PF or pension contributions and similar items are excluded, but if they exceed half of total pay, the excess is counted as wages. Gratuity and retrenchment compensation stay outside.</div></div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:result.covered?"oklch(0.22 0.03 250 / 0.5)":"oklch(0.22 0.03 250 / 0.4)",border:`1px solid ${result.covered?"var(--line-soft)":"var(--line-soft)"}`,marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Monthly ESI</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:result.covered?"var(--bg-input)":"var(--surface-2)",border:`1px solid ${result.covered?"var(--line-soft)":"var(--line-soft)"}`,marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Monthly ESI</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.totalEsi)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.covered ? `Employer ₹${fmt(result.employerEsi)} (3.25%) + Employee ₹${fmt(result.employeeEsi)} (${employerOnly ? "nil" : "0.75%"}), each rounded up to the next rupee` : result.reason}</div>
               </div>
               {result.covered && (
-                <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+                <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                   <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Employer (3.25%)</span><b>₹{fmt(result.employerEsi)}</b></div>
                   <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Employee ({employerOnly ? "nil" : "0.75%"})</span><b>₹{fmt(result.employeeEsi)}</b></div>
                   <div style={{borderTop:"1px dashed var(--line-soft)",marginTop:"6px",paddingTop:"6px",display:"flex",justifyContent:"space-between",fontSize:"14px"}}><span style={{fontWeight:700}}>Total ESI / month</span><b style={{fontFamily:"var(--mono)"}}>₹{fmt(result.totalEsi)}</b></div>
@@ -14174,7 +14174,7 @@
             <div>
               <div className="field">
                 <label>Payment type</label>
-                <select value={paymentType} onChange={e=>setPaymentType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={paymentType} onChange={e=>setPaymentType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="remuneration">Working-partner remuneration</option>
                   <option value="salary">Salary</option>
                   <option value="commission">Commission</option>
@@ -14201,8 +14201,8 @@
               <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>New section, new compliance:</b> Sec 194T is brand-new. Firms / LLPs that never had a TDS deduction obligation on partner payments must now obtain TAN, deduct &amp; deposit each quarter, file Form 26Q.</div></div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:result.applicable?(result.liable?"oklch(0.22 0.03 250 / 0.5)":"oklch(0.55 0.15 150 / 0.1)"):"oklch(0.55 0.15 150 / 0.1)",border:`1px solid ${result.applicable?(result.liable?"var(--gold,#FFB400)":"var(--ok,#16a34a)"):"var(--ok,#16a34a)"}`,marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Sec 194T TDS</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:result.applicable?(result.liable?"var(--bg-input)":"oklch(0.55 0.15 150 / 0.1)"):"oklch(0.55 0.15 150 / 0.1)",border:`1px solid ${result.applicable?(result.liable?"var(--gold,#FFB400)":"var(--ok,#16a34a)"):"var(--ok,#16a34a)"}`,marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Sec 194T TDS</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:result.applicable?(result.liable?"var(--gold,#FFB400)":"var(--ok,#16a34a)"):"var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.tds)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.applicable ? (result.liable ? `${(result.rate*100).toFixed(0)}% on ₹${fmt(annualAmount)}` : `Below ₹${fmt(result.threshold)} threshold`) : result.reason}</div>
               </div>
@@ -14265,11 +14265,11 @@
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.55 0.15 150 / 0.1)",border:"1px solid var(--ok,#16a34a)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Monthly EPS pension</div>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Monthly EPS pension</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.finalPension)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>Annual ₹{fmt(result.finalPension * 12)} · Min floor ₹1,000/mo</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Effective pensionable salary</span><b>₹{fmt(result.effectiveSalary)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Service used in formula</span><b>{result.baseService} yrs</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Formula pension (× / 70)</span><b>₹{fmt(result.monthlyPension)}</b></div>
@@ -14408,7 +14408,7 @@
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.requiresDisclosure ? `ROR — total foreign assets ₹${fmt(result.totalAssets)}` : "Disclosure not required (status / no assets)"}</div>
               </div>
               {exposure > 0 && (
-                <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+                <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                   <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Sec 43 BMA — not reported</span><b>₹{fmt(result.sec43Penalty)}</b></div>
                   <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>BMA tax — 30% of value</span><b>₹{fmt(result.bmaTax)}</b></div>
                   <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Sec 41 BMA — 3 × tax (90% of value)</span><b style={{color:"var(--danger,#C0392B)"}}>₹{fmt(result.sec41Penalty)}</b></div>
@@ -14598,11 +14598,11 @@
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.55 0.15 150 / 0.1)",border:"1px solid var(--ok,#16a34a)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Net worth</div>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Net worth</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.netWorth)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>Liquid net worth ₹{fmt(result.liquidNetWorth)} · Total assets ₹{fmt(result.totalAssets)} − Liabilities ₹{fmt(result.liabilities)}</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{fontSize:"11.5px",color:"var(--fg-soft)",fontWeight:700,marginBottom:"6px"}}>ASSET MIX</div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:"var(--fg-dim)"}}>Equity</span><b>{result.assetMix.equity.toFixed(1)}%</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"12.5px"}}><span style={{color:"var(--fg-dim)"}}>Debt (FD + MF)</span><b>{result.assetMix.debt.toFixed(1)}%</b></div>
@@ -14667,11 +14667,11 @@
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.72 0.18 25 / 0.1)",border:"1px solid var(--danger,#C0392B)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Penalty + interest</div>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Penalty + interest</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--danger,#C0392B)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.total)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>Damages {result.rate}% + 12% p.a. interest for {daysLate} days</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Delay band</span><b dangerouslySetInnerHTML={{__html: result.band}}/></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Damages @ {result.rate}%</span><b>₹{fmt(result.damages)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Sec 7Q interest @ 12% p.a.</span><b>₹{fmt(result.interest)}</b></div>
@@ -14733,11 +14733,11 @@
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.55 0.15 150 / 0.1)",border:"1px solid var(--ok,#16a34a)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Gain you can realise tax-free</div>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Gain you can realise tax-free</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.harvestGain)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>Tax on this harvest: nil · Later tax saved ₹{fmt(result.taxSavedFuture)} (12.5% plus cess on the exempt part)</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Annual exemption ({sec})</span><b>₹{fmt(result.exemption)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Unused exemption after gains already realised</span><b>₹{fmt(result.unusedExemption)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Brought-forward loss used by the harvest</span><b style={{color:"var(--ok,#16a34a)"}}>₹{fmt(result.lossUsedByHarvest)}</b></div>
@@ -14806,11 +14806,11 @@
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.55 0.15 150 / 0.1)",border:"1px solid var(--ok,#16a34a)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Sec 80D deduction</div>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Sec 80D deduction</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(Math.round(result.totalDeduction))}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>Out of max ₹{fmt(result.maxPossible)} possible at your age bands</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Self / family — capped at ₹{fmt(result.selfCap)}</span><b>₹{fmt(Math.round(result.totalSelf))}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Parent — capped at ₹{fmt(result.parentCap)}</span><b>₹{fmt(Math.round(result.totalParent))}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Preventive checkup (within cap)</span><b>₹{fmt(Math.min(preventive, 5000))}</b></div>
@@ -14884,12 +14884,12 @@
               {y.key !== "AY2025-26" ? (<div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>FA 2025 mega-bump:</b> Budget 2025 (FA 2025) raised the new-regime rebate threshold from ₹7L → ₹12L. Effective from AY 2026-27. Salaried under ₹12.75L (after ₹75K standard deduction) now pay zero tax in new regime.</div></div>) : <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>AY 2025-26 (FY 2024-25):</b> the new-regime rebate was up to ₹25,000 for taxable income up to ₹7L, with marginal relief just above ₹7L. The ₹12L / ₹60,000 limits start from AY 2026-27.</div></div>}
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:result.rebateAvailable>0?"oklch(0.55 0.15 150 / 0.1)":"oklch(0.22 0.03 250 / 0.5)",border:`1px solid ${result.rebateAvailable>0?"var(--ok,#16a34a)":"var(--line-soft)"}`,marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Sec 87A rebate</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:result.rebateAvailable>0?"oklch(0.55 0.15 150 / 0.1)":"var(--bg-input)",border:`1px solid ${result.rebateAvailable>0?"var(--ok,#16a34a)":"var(--line-soft)"}`,marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Sec 87A rebate</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:result.rebateAvailable>0?"var(--ok,#16a34a)":"var(--fg-soft)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(Math.round(result.rebateAvailable))}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>Of max ₹{fmt(result.maxRebate)} possible at this regime</div>
               </div>
-              <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+              <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Income vs threshold</span><b>{income <= result.threshold ? "Within" : "Over by ₹" + fmt(income - result.threshold)}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Tax before rebate</span><b>₹{fmt(Math.round(result.taxBeforeRebate))}</b></div>
                 <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Sec 87A rebate</span><b style={{color:"var(--ok,#16a34a)"}}>−₹{fmt(Math.round(result.rebateAvailable))}</b></div>
@@ -14935,7 +14935,7 @@
               <NumInput label="Income paid or credited to the investor" value={distribution} setValue={setDistribution}/>
               <div className="field">
                 <label>Investor type</label>
-                <select value={investorType} onChange={e=>setInvestorType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={investorType} onChange={e=>setInvestorType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="resident">Resident investor, any status (10%)</option>
                   <option value="nr_noncompany">Non-resident other than a company (30%)</option>
                   <option value="nr_company">Foreign company (35%)</option>
@@ -14946,8 +14946,8 @@
               <div className="verdict" style={{marginTop:"10px"}}><div className="ic">i</div><div><b>Securitisation trust</b> is the pass-through vehicle used in securitisation deals. The originator sells receivables to the trust, which issues pass-through certificates to investors. The income of the trust itself is exempt (earlier Sec 10(23DA)), and the investor is taxed as if the investment had been made directly.</div></div>
             </div>
             <div>
-              <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ TDS on trust income</div>
+              <div style={{padding:"18px",borderRadius:"12px",background:"var(--bg-input)",border:"1px solid var(--line-soft)",marginBottom:"12px"}}>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>TDS on trust income</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--gold,#FFB400)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.tds)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{(result.rate*100).toFixed(0)}% on ₹{fmt(distribution)}{result.cessAmt > 0 ? ` + 4% cess ₹${fmt(result.cessAmt)}` : ""} · {result.label}</div>
               </div>
@@ -14988,8 +14988,8 @@
       }, [profit, regime, hasManufacturing, deductions, secBAD, secBAE]);
       const row = (k, v) => <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>{k}</span><b>₹{fmt(v)}</b></div>;
       const card = (o, hl) => (
-        <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:`1px solid ${hl?"var(--gold,#FFB400)":"var(--line-soft)"}`,marginBottom:"10px"}}>
-          <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ {o.name}</div>
+        <div style={{padding:"16px",borderRadius:"12px",background:"var(--bg-input)",border:`1px solid ${hl?"var(--gold,#FFB400)":"var(--line-soft)"}`,marginBottom:"10px"}}>
+          <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>{o.name}</div>
           <div style={{fontSize:"26px",fontWeight:900,color:hl?"var(--gold,#FFB400)":"#fff",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(o.total)}</div>
           {row("Total income taxed", o.income)}
           {row("Tax", o.baseTax)}
@@ -15007,7 +15007,7 @@
               <NumInput label="Deductions available only under the normal provisions" value={deductions} setValue={setDeductions} hint="For example the deduction for co-operative societies (earlier Sec 80P), which the concessional regimes do not allow, apart from dividends from other co-operative societies up to the dividend distributed to members"/>
               <div className="field">
                 <label>Concessional regime to compare</label>
-                <select value={regime === "115bae" ? "115bae" : "115bad"} onChange={e=>setRegime(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={regime === "115bae" ? "115bae" : "115bad"} onChange={e=>setRegime(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="115bad">{secBAD} · 22%</option>
                   <option value="115bae">{secBAE} · new manufacturing 15%</option>
                 </select>
@@ -15118,7 +15118,7 @@
             <div>
               <div className="field">
                 <label>Scheme</label>
-                <select value={scheme} onChange={e=>setScheme(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={scheme} onChange={e=>setScheme(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="amalgamation">Amalgamation (Sec 72A(1))</option>
                   <option value="demerger">Demerger (Sec 72A(4))</option>
                   <option value="firmconvert">Firm or proprietary concern succeeded by a company (Sec 72A(6))</option>
@@ -15150,7 +15150,7 @@
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.inherited > 0 ? `Business loss ₹${fmt(accumulatedLoss)} + dep ₹${fmt(unabsorbedDep)} carried to amalgamated co.` : "Loss lapses entirely; only post-amalgamation profits taxed."}</div>
               </div>
               {result.inherited > 0 && (
-                <div style={{padding:"14px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.4)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
+                <div style={{padding:"14px",borderRadius:"12px",background:"var(--surface-2)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
                   <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Years left to set off the business loss</span><b>{result.yearsLeft} {result.yearsLeft===1?"year":"years"}</b></div>
                   <div style={{display:"flex",justifyContent:"space-between",padding:"3px 0",fontSize:"13px"}}><span style={{color:"var(--fg-dim)"}}>Unabsorbed depreciation</span><b>No time limit</b></div>
                 </div>
@@ -15262,7 +15262,7 @@
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.72 0.18 25 / 0.1)",border:"1px solid var(--danger,#C0392B)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Interest @ {(result.rate*100).toFixed(0)}%</div>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Interest @ {(result.rate*100).toFixed(0)}%</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--danger,#C0392B)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.interest)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>₹{fmt(amount)} × 18% × {daysDelayed}/365 · simple interest</div>
               </div>
@@ -15300,7 +15300,7 @@
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.72 0.18 25 / 0.1)",border:"1px solid var(--danger,#C0392B)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Sec 234D payback</div>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Sec 234D payback</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--danger,#C0392B)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.total)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>Excess ₹{fmt(excessAmt)} + interest ₹{fmt(result.interest)} (0.5% × {monthsElapsed} months)</div>
               </div>
@@ -15340,7 +15340,7 @@
               {refundType !== "other" && <NumInput label="Tax determined on intimation or assessment" value={taxDetermined} setValue={setTaxDetermined} hint="No interest if the refund is below 10% of this"/>}
               <div className="field">
                 <label>Source of refund</label>
-                <select value={refundType} onChange={e=>setRefundType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"oklch(0.22 0.03 250 / 0.5)",color:"#fff",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
+                <select value={refundType} onChange={e=>setRefundType(e.target.value)} style={{width:"100%",padding:"10px 14px",background:"var(--bg-input)",color:"var(--fg)",border:"1px solid var(--line-soft)",borderRadius:"8px"}}>
                   <option value="tdsadvance">TDS / TCS / advance tax</option>
                   <option value="self">Self-assessment tax</option>
                   <option value="other">Other cases (tax paid on a demand)</option>
@@ -15350,7 +15350,7 @@
             </div>
             <div>
               <div style={{padding:"18px",borderRadius:"12px",background:"oklch(0.55 0.15 150 / 0.1)",border:"1px solid var(--ok,#16a34a)",marginBottom:"12px"}}>
-                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>◆ Sec 244A receivable</div>
+                <div style={{fontFamily:"var(--mono)",fontSize:"11px",letterSpacing:"0.14em",color:"var(--fg-soft)",textTransform:"uppercase",marginBottom:"8px",fontWeight:700}}>Sec 244A receivable</div>
                 <div style={{fontSize:"30px",fontWeight:900,color:"var(--ok,#16a34a)",fontFamily:"var(--head,inherit)",lineHeight:1,marginBottom:"8px"}}>₹{fmt(result.total)}</div>
                 <div style={{fontSize:"12px",color:"var(--fg-dim)"}}>{result.below10 ? "No interest: the refund is below 10% of the tax determined" : <>Principal ₹{fmt(refundDue)} + interest ₹{fmt(result.interest)} (0.5%/m × {Math.ceil(Number(monthsDelayed)||0)}m)</>}</div>
               </div>
