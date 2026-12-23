@@ -416,6 +416,6 @@ th:last-child, td:last-child { padding-right: 0; }
   .topline, .site-header, .action-bar, .map, .sidebar, .cat-nav, .consent { display: none !important; }
   .page-hero, .hero { background: none; }
   .itc-form, .itc-summary { display: none !important; }
-  body:has(.itc) :is(.page-hero, .layout, .site-footer) { display: none !important; }
+  body:has(.itc, .tool-shell) :is(.page-hero, .layout, .site-footer) { display: none !important; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
