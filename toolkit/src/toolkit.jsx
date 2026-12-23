@@ -6044,8 +6044,9 @@
         else if (iso <= belatedEnd) stage = "early";
         else if (iso > ends[3]) stage = "late";
         else { band = ends.findIndex(e => iso <= e); stage = "ok"; }
-        // Sec 267(5)(ii): 10% more where the updated return is filed within the time allowed by a notice under Sec 280
-        const pct = band >= 0 ? pcts[band] + (newAct && notice280 ? 0.10 : 0) : 0;
+        // 10% more where the updated return is filed within the time allowed by a reassessment notice:
+        // Sec 140B(3A) with a notice under Sec 148 (1961 Act); Sec 267(5)(ii) with a notice under Sec 280 (2025 Act)
+        const pct = band >= 0 ? pcts[band] + (notice280 ? 0.10 : 0) : 0;
         const tax = Math.max(0, Number(taxDue) || 0), int = Math.max(0, Number(interest) || 0);
         const additional = Math.round((tax + int) * pct);
         const fee = earlier === "none" && stage === "ok" ? ((Number(totalIncome) || 0) <= 500000 ? 1000 : 5000) : 0;
@@ -6076,7 +6077,7 @@
               <NumInput label="Interest payable" value={interest} setValue={setInterest} hint={`Interest under ${S.int} on that tax, less interest already paid with the earlier return`}/>
               {earlier === "none" && <NumInput label="Total income (for the late filing fee)" value={totalIncome} setValue={setTotalIncome} hint={`${S.fee}: ₹1,000 if it does not exceed ₹5 lakh, else ₹5,000`}/>}
               <div className="field"><label>Date of filing the updated return</label><input type="date" value={fileDate} onChange={e=>setFileDate(e.target.value)}/></div>
-              {newAct && <label style={{display:"flex",alignItems:"center",gap:"10px",fontSize:"13px"}}><input type="checkbox" checked={notice280} onChange={e=>setNotice280(e.target.checked)}/>Filed within the time allowed by a reassessment notice under Sec 280 (10% more, Sec 267(5)(ii))</label>}
+              <label style={{display:"flex",alignItems:"center",gap:"10px",fontSize:"13px"}}><input type="checkbox" checked={notice280} onChange={e=>setNotice280(e.target.checked)}/>{newAct ? "Filed within the time allowed by a reassessment notice under Sec 280 (10% more, Sec 267(5)(ii))" : "Filed within the time allowed by a reassessment notice under Sec 148 (10% more, Sec 140B(3A))"}</label>
             </div>
             <div>
               <div style={{padding:"16px",borderRadius:"12px",background:"oklch(0.22 0.03 250 / 0.5)",border:"1px solid var(--line-soft)",marginBottom:"10px"}}>
@@ -6102,7 +6103,7 @@
               </div>
               <div className="verdict warn"><div className="ic">!</div><div><b>Not allowed:</b> an updated return cannot lower the tax on an earlier return or create or raise a refund, and only one can be filed for a year. {newAct
                 ? "A return of loss is allowed only to reduce a loss shown in a return filed by the due date. None can be filed while an assessment, reassessment or revision for the year is pending or completed, except one filed within the time allowed by a notice under Sec 280, or after a search or survey covering the year."
-                : "It cannot show a loss, and none can be filed while an assessment, reassessment or revision for the year is pending or completed, or after a search or survey covering the year."}</div></div>
+                : "A return of loss is allowed only to reduce a loss shown in a return filed by the due date. None can be filed while an assessment, reassessment or revision for the year is pending or completed, except one filed within the time allowed by a notice under Sec 148, or after a search or survey covering the year."}</div></div>
               <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Pay first:</b> the tax, interest, fee and additional tax are paid before filing, and proof of payment goes with the return. Tax here includes surcharge and cess.</div></div>
             </div>
           </div>
