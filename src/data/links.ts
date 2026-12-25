@@ -19,7 +19,7 @@ export const SERVICE_GUIDES: Record<string, string[]> = {
 };
 
 export const TOOL_GUIDES: Record<string, string[]> = {
-  sec194ia: [g('tds-on-property-purchase-50-lakh-step-by-step'), g('joint-buyers-sellers-tds-on-property'), g('tds-property-seller-no-pan-inoperative-pan')],
+  sec194ia: [g('tds-on-property-purchase-50-lakh-step-by-step'), g('joint-buyers-sellers-tds-on-property'), g('tds-property-seller-no-pan-inoperative-pan'), g('buying-property-from-nri-tds-tan-rates')],
   stampduty: [g('tds-on-property-purchase-50-lakh-step-by-step')],
   tdslate: [g('late-tds-on-property-interest-late-fee')],
   sec195: [g('buying-property-from-nri-tds-tan-rates'), g('nri-selling-property-chennai-tds-lower-certificate')],
