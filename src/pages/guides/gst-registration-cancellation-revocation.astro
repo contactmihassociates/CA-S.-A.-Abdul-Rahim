@@ -1,0 +1,100 @@
+---
+import Service from '../../layouts/Service.astro';
+import { SRC } from '../../data/site';
+const faqs = [
+  { q: 'How do I activate a cancelled GST registration after 270 days?', a: 'The portal does not accept a revocation application after 270 days from the cancellation order. Depending on the dates, the options are an appeal, a writ petition in the High Court through an advocate, or a fresh registration if the business continues. Pending returns and dues stay payable in every case.' },
+  { q: 'Can I revoke a cancellation that I asked for myself?', a: 'No. Revocation is only for a registration cancelled by the officer on the department\'s own motion. If you applied for cancellation and it was approved, and you now want to do business again, a new registration is needed. So check that the business has really stopped before applying in REG-16.' },
+  { q: 'Do I have to file GSTR-10 after cancellation?', a: 'Yes, if you were a regular taxpayer. The final return in Form GSTR-10 is due within three months from the date of cancellation or the date of the order, whichever is later. Composition taxpayers, input service distributors, non-resident taxable persons and TDS or TCS registrations do not file it.' },
+  { q: 'Is automatic cancellation available if I have GST dues?', a: 'No. From 1 December 2026 the portal cancels a registration by itself only where the returns are filed in time and tax, interest, late fee and penalty are paid. If a return or an amount is pending, the application goes to the proper officer, who can approve it or ask questions.' },
+];
+const pub = '2026-12-25';
+---
+<Service
+  title="GST Registration Cancelled: Revocation and Closing Rules"
+  description="GST registration cancelled for not filing returns? Revocation time limit of 90 and 270 days, REG-21 steps, and automatic cancellation from December 2026."
+  path="/guides/gst-registration-cancellation-revocation/"
+  h1="GST registration cancellation and revocation: time limits and steps"
+  name="GST registration cancellation and revocation"
+  topic="a cancelled GST registration"
+  lead="Two different things are called GST cancellation. If the department cancelled your registration, usually for not filing returns, you can apply for revocation within 90 days of being served the order, or up to 270 days with a reason for the delay. If you want to close your own registration, the portal now cancels it automatically from 1 December 2026 when all returns are filed and all dues are paid."
+  faqs={faqs}
+  related={['/gst-notice-reply/', '/gst-return-filing/', '/accounting-bookkeeping/']}
+  sources={[SRC.gstRule20, SRC.gstRule23, SRC.gstRevocation, SRC.gstSuoMoto, SRC.gstr10Faq, SRC.gst]}
+  guide={{ published: pub, modified: pub }}
+>
+  <h2>Which one is yours?</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Point</th><th>Cancelled by the department</th><th>Closed by you</th></tr></thead>
+    <tbody>
+      <tr><td>Usual reason</td><td>Returns not filed, tax not paid, rules broken</td><td>Business stopped, sold, or below the limit</td></tr>
+      <tr><td>Starts with</td><td>Show cause notice</td><td>Your application in Form GST REG-16</td></tr>
+      <tr><td>Can it be reversed?</td><td>Yes, by revocation in Form GST REG-21</td><td>No, a new registration is needed</td></tr>
+      <tr><td>Time limit</td><td>90 days, up to 270 days with reasons</td><td>Apply within 30 days of the event</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Part 1: The department has sent a notice or cancelled the registration</h2>
+  <h3>If only a show cause notice has come</h3>
+  <p>The GST portal's FAQ gives non-filing of returns for a continuous period of six months as one ground for a regular taxpayer. The reply is due within 7 working days, on the portal. The registration is usually shown as suspended meanwhile. Filing the pending returns and paying the tax, interest and late fee at this stage is the simplest cure, because the officer can then drop the notice.</p>
+
+  <h3>If the registration is already cancelled: the time limit</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Time from the cancellation order</th><th>What is open</th></tr></thead>
+    <tbody>
+      <tr><td>Up to 90 days</td><td>Apply for revocation in Form GST REG-21</td></tr>
+      <tr><td>91 to 270 days</td><td>Apply, giving a reason for the delay and proof. The extension of up to 180 days is decided by an officer of Joint Commissioner rank or above</td></tr>
+      <tr><td>After 270 days</td><td>The portal does not accept the application</td></tr>
+    </tbody>
+  </table></div>
+  <p>Rule 23 counts the 90 days from the date the order is served. The portal counts from the date the order was passed. Work to the date on the order, which is the safer of the two, and download it from the portal even if no paper copy came.</p>
+
+  <h3>Steps for revocation</h3>
+  <ol>
+    <li>Read the order and note its date, the effective date of cancellation and the reason.</li>
+    <li>If the reason is non-filing, file every return due up to the effective date and pay the tax, interest, penalty and late fee. Without this the application is not allowed.</li>
+    <li>Log in with the old user ID. Go to Services, Registration, Application for Revocation of Cancelled Registration.</li>
+    <li>Give the reason, attach proof, and complete Aadhaar authentication or e-KYC if it was not done earlier.</li>
+    <li>Watch for a notice in Form GST REG-23. The reply in REG-24 is due within 7 working days.</li>
+    <li>The officer decides within 30 days of the application or of the reply. Approval comes in Form GST REG-22 and the GSTIN becomes active again.</li>
+    <li>File the returns for the period from cancellation to revocation within 30 days of the revocation order. This step is often missed.</li>
+  </ol>
+  <p>The <a href="/tools/gstrlf/">GST late fee and interest calculator</a> gives a first estimate of the amount for each pending return.</p>
+
+  <h3>If the time for revocation is over</h3>
+  <p>An appeal against the cancellation order can be filed within three months of its communication, with one more month for sufficient cause. If that is also over, some taxpayers have gone to the High Court. The Madras High Court has restored cancelled registrations in a line of cases following Suguna Cutpiece Center (31 January 2022), on conditions such as filing all pending returns and paying the tax, interest and late fee. That is a writ petition filed through an advocate, and each case is decided on its facts. The other course for a business that continues is a fresh registration. The old GSTIN's returns and dues do not go away, and input tax credit lying in the old ledger does not simply move to the new one.</p>
+
+  <h2>Part 2: You want to close your own registration</h2>
+  <h3>What changed on 1 December 2026</h3>
+  <p>Rule 20 of the CGST Rules was amended by Notification No. 08/2026-Central Tax dated 25 November 2026. The registration is cancelled electronically by the portal, without an officer's order, if:</p>
+  <ul class="checklist">
+    <li>all returns due up to the date of the application have been filed</li>
+    <li>the returns for the remaining period are filed by their due dates</li>
+    <li>tax, interest, late fee, penalty and any other amount payable has been paid</li>
+  </ul>
+  <p>The cancellation takes effect from the date you asked for and is sent in Form GST REG-38. In November 2026 there was also a condition linked to a monthly tax of Rs 2.5 lakh. It is no longer in the rule, though some help pages on the portal still describe it.</p>
+  <p>If a return or payment is pending, the application goes to the proper officer. The officer approves it within 15 days if it is in order, or asks for clarification in Form GST REG-03, to be answered within 15 days.</p>
+
+  <h3>Before you apply in REG-16</h3>
+  <ul class="checklist">
+    <li>File GSTR-1 and GSTR-3B for every period. If GSTR-1 is filed for a month, GSTR-3B for that month must be filed too.</li>
+    <li>List the closing stock and capital goods. Tax is payable on them under section 29(5), by reversing the credit taken or paying the output tax, whichever is higher.</li>
+    <li>Choose the cancellation date with care. Sales after it cannot be billed with GST.</li>
+    <li>Issue pending invoices and credit notes, and claim any refund due.</li>
+    <li>Keep the login, the mobile number and the email working. Notices for earlier years can still come.</li>
+  </ul>
+  <p>The registration stays suspended from the date of application until it is cancelled, so do not raise tax invoices in that time.</p>
+
+  <h3>After cancellation</h3>
+  <p>File the final return in Form GSTR-10 within three months from the cancellation date or the order, whichever is later. It cannot be revised after filing. The annual return for the last year may also be due; see <a href="/guides/gstr-9-annual-return-who-files-due-date/">who files GSTR-9</a>. Keep the books and invoices for the period the law requires.</p>
+
+  <h2>Papers to keep ready</h2>
+  <ul class="checklist">
+    <li>The show cause notice and the cancellation order, with dates</li>
+    <li>List of returns not filed, from the portal</li>
+    <li>Sales and purchase figures for each pending period</li>
+    <li>Bank statements and challans</li>
+    <li>Proof of the reason for delay, such as medical papers</li>
+    <li>Stock list on the date of closing</li>
+  </ul>
+  <p>For a notice that has already come, see <a href="/gst-notice-reply/">GST notice reply</a>. For pending returns, see <a href="/gst-return-filing/">GST return filing</a>.</p>
+</Service>

@@ -99,6 +99,9 @@ export const GUIDES = [
   { href: '/guides/msme-45-days-payment-rule-43bh/', title: 'MSME 45 days payment rule: section 43B(h) and section 37(2)(g)', published: '2026-11-20' },
   { href: '/guides/schedule-fa-foreign-assets-itr-fast-ds/', title: 'Schedule FA reporting of foreign assets in the ITR, and FAST-DS 2026', published: '2026-12-16' },
   { href: '/guides/updated-return-itr-u-time-limit-additional-tax/', title: 'Updated return (ITR-U): time limit, additional tax and who can file', published: '2026-12-23' },
+  { href: '/guides/rent-mismatch-ais-itr-landlord-alert/', title: 'Rent mismatch between AIS and ITR: what a landlord should do', published: '2026-12-25' },
+  { href: '/guides/missed-31-december-itr-deadline-ay-2026-27/', title: 'Missed the 31 December ITR deadline: options for AY 2026-27', published: '2026-12-25' },
+  { href: '/guides/gst-registration-cancellation-revocation/', title: 'GST registration cancellation and revocation: time limits and steps', published: '2026-12-25' },
 ];
 
 // Official sources used across pages
@@ -108,6 +111,15 @@ export const SRC = {
   fastDsRules: { href: 'https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-08/Notification%20114.pdf', label: 'Notification No. 114/2026: Foreign Assets of Small Taxpayers Disclosure Scheme Rules, 2026' },
   belatedFaq: { href: 'https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/income-tax-returns', label: 'Income tax return FAQs, incometax.gov.in' },
   sec139: { href: 'https://incometaxindia.gov.in/w/section-139-93', label: 'Section 139 of the Income-tax Act, 1961, incometaxindia.gov.in' },
+  sec234i: { href: 'https://wm.incometaxindia.gov.in/web/guest/w/section-234i', label: 'Section 234-I of the Income-tax Act, 1961, incometaxindia.gov.in' },
+  circular11: { href: 'https://www.incometaxindia.gov.in/documents/20117/6507196/Circular-11-2024.pdf/109bc7d7-0c3a-c84e-3805-c74eecb35693', label: 'CBDT Circular No. 11/2024: condonation of delay for refund and loss claims' },
+  condonation: { href: 'https://www.incometax.gov.in/iec/foportal/help/raise-e-filing-service-requests-faq', label: 'Filing of ITR after condonation of delay, FAQ, incometax.gov.in' },
+  aisFaq: { href: 'https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/ais-annual-information-statement', label: 'Annual Information Statement (AIS) FAQs, incometax.gov.in' },
+  gstRule20: { href: 'https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/rules/cgst_rules/active/chapter3/rule20_v1.00.html', label: 'Rule 20, CGST Rules, 2017, cbic.gov.in' },
+  gstRule23: { href: 'https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/rules/cgst_rules/active/chapter3/rule23_v1.00.html', label: 'Rule 23, CGST Rules, 2017, cbic.gov.in' },
+  gstRevocation: { href: 'https://tutorial.gst.gov.in/userguide/registration/Revocation_of_Cancelled_Registration.htm', label: 'Revocation of cancelled registration, manual, gst.gov.in' },
+  gstSuoMoto: { href: 'https://tutorial.gst.gov.in/userguide/registration/Suo_Moto_Cancellation.htm', label: 'Cancellation by the tax official, FAQs, gst.gov.in' },
+  gstr10Faq: { href: 'https://tutorial.gst.gov.in/userguide/returns/FAQs_GSTR-10.htm', label: 'Form GSTR-10 FAQs, gst.gov.in' },
   sec140b: { href: 'https://incometaxindia.gov.in/w/section-140b-5', label: 'Section 140B of the Income-tax Act, 1961, incometaxindia.gov.in' },
   sec263: { href: 'https://incometaxindia.gov.in/w/section-263-74', label: 'Section 263 of the Income-tax Act, 2025, incometaxindia.gov.in' },
   sec267: { href: 'https://incometaxindia.gov.in/w/section-267-74', label: 'Section 267 of the Income-tax Act, 2025, incometaxindia.gov.in' },

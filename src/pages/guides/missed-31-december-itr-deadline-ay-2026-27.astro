@@ -1,0 +1,88 @@
+---
+import Service from '../../layouts/Service.astro';
+import { SRC } from '../../data/site';
+const faqs = [
+  { q: 'Can I file my return for AY 2026-27 after 31 December 2026?', a: 'Not as a belated return. Section 139(4) closes on 31 December 2026, or on completion of assessment if that is earlier. After that, income can be declared in an updated return with additional tax. A refund or a loss can be claimed only if the department condones the delay on a request.' },
+  { q: 'I filed by the due date but found a mistake in January. Is it too late?', a: 'No. A return that was filed, even a belated one, can be revised up to 31 March 2027 or completion of assessment, whichever is earlier. A revision after 31 December 2026 carries a fee under section 234-I of Rs 1,000, or Rs 5,000 if total income is above Rs 5 lakh.' },
+  { q: 'Will I lose my refund if I did not file by 31 December?', a: 'Not always. A condonation request can be made under section 119(2)(b) within five years from the end of the assessment year. You must show a reasonable cause and genuine hardship. If it is accepted, the return is filed after the approval. No interest is paid on a refund claimed this way.' },
+  { q: 'Can I still choose the old tax regime in a late return?', a: 'Generally no. Without business income, the old regime has to be chosen in the return filed by the original due date, so a belated return is worked out under the new regime. With business or professional income, an option validly exercised in an earlier year continues, so check whether Form 10-IEA was filed.' },
+];
+const pub = '2026-12-25';
+---
+<Service
+  title="Missed the 31 December ITR Deadline? AY 2026-27 Options"
+  description="Missed 31 December 2026 for your AY 2026-27 income tax return? Who can still revise till 31 March 2027, when ITR-U applies, and how to claim a refund."
+  path="/guides/missed-31-december-itr-deadline-ay-2026-27/"
+  h1="Missed the 31 December ITR deadline: options for AY 2026-27"
+  name="Missed 31 December ITR deadline"
+  topic="a missed income tax return"
+  lead="For income of financial year 2025-26, a late return can be filed only up to 31 December 2026. After that the answer depends on your position. If a return was filed, it can be revised up to 31 March 2027. If none was filed and tax is due, the route is an updated return. If none was filed and a refund is due, the route is a condonation request."
+  faqs={faqs}
+  related={['/income-tax-return-filing-chennai/', '/income-tax-notice-reply-chennai/', '/guides/updated-return-itr-u-time-limit-additional-tax/']}
+  sources={[SRC.belatedFaq, SRC.sec139, SRC.sec234i, SRC.sec140b, SRC.circular11, SRC.condonation]}
+  guide={{ published: pub, modified: pub }}
+>
+  <h2>Find your situation first</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Your position</th><th>What is open</th><th>Until</th></tr></thead>
+    <tbody>
+      <tr><td>Not filed, and it is still December</td><td>Belated return, section 139(4)</td><td>31 December 2026</td></tr>
+      <tr><td>Filed, but something is wrong or left out</td><td>Revised return, section 139(5)</td><td>31 March 2027</td></tr>
+      <tr><td>Not filed by 31 December, tax is payable</td><td>Updated return, section 139(8A)</td><td>31 March 2031, at a rising cost</td></tr>
+      <tr><td>Not filed by 31 December, refund is due</td><td>Condonation request, section 119(2)(b)</td><td>Five years from 31 March 2027</td></tr>
+      <tr><td>Not filed by 31 December, loss to carry forward</td><td>Condonation request, section 119(2)(b)</td><td>Five years from 31 March 2027</td></tr>
+    </tbody>
+  </table></div>
+  <p>Belated and revised returns also close on the day the assessment for the year is completed, if that comes first. All of these are under the Income-tax Act, 1961, because the income belongs to a year before 1 April 2026.</p>
+
+  <h2>If it is still before midnight on 31 December</h2>
+  <p>File the belated return. It costs less than anything that comes later.</p>
+  <ul class="checklist">
+    <li>Late fee under section 234F: Rs 1,000 if total income is up to Rs 5 lakh, Rs 5,000 otherwise.</li>
+    <li>Interest at 1 percent a month or part of a month on the unpaid tax, counted from the original due date.</li>
+    <li>A refund can still be claimed.</li>
+    <li>Business loss and capital loss of the year cannot be carried forward, because section 80 needs a return filed by the original due date.</li>
+    <li>Pay the tax first, then file, then e-verify within 30 days. An unverified return does not count.</li>
+  </ul>
+  <p>If the figures are not perfect, a belated return can itself be revised later. A return that is not filed cannot.</p>
+
+  <h2>Case 1: You filed, but the return has a mistake</h2>
+  <p>The Finance Act, 2026 gave more time to revise. For assessment year 2026-27 a revised return can be filed up to 31 March 2027. Earlier this window closed on 31 December.</p>
+  <p>A fee under the new section 234-I is charged for the extra three months. It is Rs 1,000 where total income does not exceed Rs 5 lakh and Rs 5,000 in other cases. A revision filed by 31 December carries no such fee.</p>
+  <p>A revised return can increase income, reduce it, or change a refund. Common reasons at this time of year are bank interest or rent that shows in the AIS, a missed capital gain statement, a wrong bank account, and tax credit not claimed.</p>
+
+  <h2>Case 2: You never filed, and tax is due</h2>
+  <p>The updated return, Form ITR-U, is the route. Additional tax is payable besides the tax, interest and late fee:</p>
+  <ul>
+    <li>25 percent of the tax and interest if filed after the normal windows close and up to 31 March 2028.</li>
+    <li>50 percent in the following year, then 60 percent, then 70 percent up to 31 March 2031.</li>
+  </ul>
+  <p><strong>Example.</strong> Tax still payable is Rs 40,000 and interest is Rs 4,000. With a belated return on 31 December, the cost is Rs 44,000 plus the late fee of Rs 5,000, or Rs 49,000. With an updated return at 25 percent, Rs 11,000 is added, so it is about Rs 60,000 before counting further interest.</p>
+  <p>Check that the portal has opened ITR-U for assessment year 2026-27 before you plan a date. The conditions, and the cases where it cannot be filed, are in the guide on the <a href="/guides/updated-return-itr-u-time-limit-additional-tax/">updated return (ITR-U)</a>. You can test figures in the <a href="/tools/itru/">updated return calculator</a>.</p>
+
+  <h2>Case 3: You never filed, and a refund is due</h2>
+  <p>An updated return cannot be used to claim a refund. The way is a condonation request under CBDT Circular No. 11/2024 dated 1 October 2024. Its main points are:</p>
+  <ul>
+    <li>The request must be made within five years from the end of the assessment year.</li>
+    <li>You must show that a reasonable cause prevented filing in time, and that the case is one of genuine hardship.</li>
+    <li>The refund must come from excess TDS, TCS, advance tax or self assessment tax.</li>
+    <li>The income must not be taxable in another person's hands.</li>
+    <li>Claims up to Rs 1 crore for a year are decided by the Principal Commissioner or Commissioner.</li>
+    <li>The request should be decided, as far as possible, within six months from the end of the month in which it is received.</li>
+    <li>No interest is paid on the late refund.</li>
+  </ul>
+  <p>The request is made online after login, as a condonation request under Services. Attach proof of the reason, such as hospital records, a death certificate in the family, or papers showing loss of records. The department's FAQ says a request can be rejected where no valid reason or document is given. After approval, file the return against that order and e-verify it.</p>
+
+  <h2>Case 4: You wanted to carry forward a loss</h2>
+  <p>Business loss and capital loss need a return filed by the original due date. The same circular covers requests to condone the delay for a loss claim. The request needs the same proof of cause and hardship.</p>
+
+  <h2>What to do this week</h2>
+  <ol>
+    <li>Download the AIS, the Taxpayer Information Summary and Form 26AS for financial year 2025-26.</li>
+    <li>Work out whether tax or a refund arises, normally under the new regime.</li>
+    <li>If tax is due, pay it now by self assessment challan. That limits further interest.</li>
+    <li>Choose the case above that fits, and note its last date.</li>
+    <li>Check the portal for any notice already issued for the year. A notice has its own date and changes the choice.</li>
+  </ol>
+  <p>If a message about a difference in rent is what brought you here, read <a href="/guides/rent-mismatch-ais-itr-landlord-alert/">rent mismatch between AIS and ITR</a>. For the papers needed, see <a href="/guides/documents-for-itr-filing-salaried-pensioners/">documents for ITR filing</a>, and for the filing itself, <a href="/income-tax-return-filing-chennai/">income tax return filing</a>.</p>
+</Service>

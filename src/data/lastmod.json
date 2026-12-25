@@ -21,13 +21,13 @@
   "/guides/gstr-9-annual-return-who-files-due-date/": "2026-10-29",
   "/guides/income-tax-notice-first-steps/": "2026-10-29",
   "/guides/income-tax-notice-land-property-purchase/": "2026-11-02",
-  "/guides/": "2026-10-29",
+  "/guides/": "2026-12-25",
   "/guides/joint-buyers-sellers-tds-on-property/": "2026-12-21",
-  "/guides/late-tds-on-property-interest-late-fee/": "2026-11-28",
+  "/guides/late-tds-on-property-interest-late-fee/": "2026-12-25",
   "/guides/msme-45-days-payment-rule-43bh/": "2026-11-20",
   "/guides/nri-selling-property-chennai-tds-lower-certificate/": "2026-11-28",
-  "/guides/professional-tax-chennai-rates-due-dates/": "2026-11-28",
-  "/guides/rental-income-tax-let-out-property/": "2026-10-29",
+  "/guides/professional-tax-chennai-rates-due-dates/": "2026-12-25",
+  "/guides/rental-income-tax-let-out-property/": "2026-12-25",
   "/guides/schedule-fa-foreign-assets-itr-fast-ds/": "2026-12-23",
   "/guides/updated-return-itr-u-time-limit-additional-tax/": "2026-12-23",
   "/guides/tax-audit-who-needs-it-what-to-prepare/": "2026-10-29",
@@ -213,5 +213,8 @@
   "/tools/form10f/": "2026-11-28",
   "/tools/schedfa/": "2026-12-23",
   "/tools/rentreceipt/": "2026-11-09",
-  "/tools/validator/": "2026-11-09"
+  "/tools/validator/": "2026-11-09",
+  "/guides/rent-mismatch-ais-itr-landlord-alert/": "2026-12-25",
+  "/guides/missed-31-december-itr-deadline-ay-2026-27/": "2026-12-25",
+  "/guides/gst-registration-cancellation-revocation/": "2026-12-25"
 }

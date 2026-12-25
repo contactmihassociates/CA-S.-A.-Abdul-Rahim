@@ -1,0 +1,85 @@
+---
+import Service from '../../layouts/Service.astro';
+import { SRC } from '../../data/site';
+const faqs = [
+  { q: 'Is the rent mismatch message an income tax notice?', a: 'As reported, the message is an alert and not a demand or a statutory notice, and it carries no document identification number. It still shows that the rent in the department\'s records differs from the return. Check the figures, correct any real gap, and keep a note of what you found.' },
+  { q: 'My AIS shows the same rent twice. What should I do?', a: 'Open each rent entry in the AIS and compare the tenant, the amount and the period. If two entries are for the same rent, give feedback on the repeated one that the information is duplicate. Download the acknowledgement. The return does not need revision if the full rent is already in it.' },
+  { q: 'I own the house jointly. Why does the AIS show the full rent against me?', a: 'The tenant may have reported the whole rent and the tax deducted against one owner\'s PAN. Each owner declares rent for their own share. Keep the sale deed, the rental agreement and the bank credits that show the split, give feedback on the entry, and ask the tenant to report each owner separately.' },
+  { q: 'Can I revise my return for the missed rent after 31 December 2026?', a: 'Yes, if you had filed a return. A revised return for assessment year 2026-27 can be filed up to 31 March 2027 or completion of assessment, whichever is earlier. A revision after 31 December carries a fee of Rs 1,000 or Rs 5,000 depending on total income, besides tax and interest.' },
+];
+const pub = '2026-12-25';
+---
+<Service
+  title="Rent Mismatch in AIS and ITR: What Landlords Should Do"
+  description="Got an SMS or email about a rent mismatch between AIS and your ITR? How to check the rent, give AIS feedback, or revise the return by 31 December 2026."
+  path="/guides/rent-mismatch-ais-itr-landlord-alert/"
+  h1="Rent mismatch between AIS and ITR: what a landlord should do"
+  name="Rent mismatch between AIS and ITR"
+  topic="a rent mismatch message"
+  lead="Many landlords received an SMS or email in December 2026 saying that the rent in their income tax return does not match the department's data for financial year 2025-26. Compare the gross rent in your return with each rent entry in the Annual Information Statement (AIS). If the return is right, give feedback on the wrong entry. If rent was left out, revise the return, preferably by 31 December 2026."
+  faqs={faqs}
+  related={['/income-tax-notice-reply-chennai/', '/income-tax-return-filing-chennai/', '/guides/rental-income-tax-let-out-property/']}
+  sources={[SRC.aisFaq, SRC.belatedFaq, SRC.sec139, SRC.sec234i, SRC.itPortal]}
+  guide={{ published: pub, modified: pub }}
+>
+  <h2>What the message says</h2>
+  <p>According to press reports of 22 and 23 December 2026, the message tells the taxpayer that a significant mismatch was found between the return and the data available with the department. It asks for a revised return where one is due, and says that not acting on a real error may later be treated as intentional.</p>
+  <p>The same reports quote landlords whose returns were correct. In some cases the rent had been counted twice, once as rent received and once from the tenant's TDS statement. So the message is a reason to check, not proof that something is wrong.</p>
+  <p>Do not open links in an SMS or email to act on it. Type the address of the income tax portal yourself and log in there.</p>
+
+  <h2>Step 1: See what the AIS shows</h2>
+  <ol>
+    <li>Log in to the income tax portal and open <strong>Annual Information Statement (AIS)</strong> from the dashboard or the e-File menu.</li>
+    <li>Click Proceed and choose financial year 2025-26.</li>
+    <li>Look for rent under the TDS information and also under other information.</li>
+    <li>Open each entry and note the tenant, the amount and the dates.</li>
+    <li>Open the Taxpayer Information Summary as well. It shows one total for rent. The system tries to remove repeated entries before adding, but press reports say some rent was still counted twice.</li>
+  </ol>
+
+  <h2>Step 2: Compare it with the right figure in your return</h2>
+  <p>The AIS shows <strong>gross rent</strong>. In the return, compare it with the gross rent in the house property schedule, not with the taxable income after municipal tax, the 30 percent deduction and loan interest. This one step clears many mismatches.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>What you find</th><th>Likely reason</th><th>What to do</th></tr></thead>
+    <tbody>
+      <tr><td>Same tenant, same amount, two entries</td><td>Rent reported and TDS reported separately</td><td>AIS feedback on the repeated entry</td></tr>
+      <tr><td>AIS has the full rent, you declared half</td><td>Joint owners, tenant used one PAN</td><td>AIS feedback, and keep proof of shares</td></tr>
+      <tr><td>AIS is higher by the deposit or maintenance</td><td>Tenant reported the whole payment as rent</td><td>Check the agreement, then AIS feedback</td></tr>
+      <tr><td>A tenant or property you do not know</td><td>Wrong PAN given by someone else</td><td>AIS feedback that it relates to another PAN</td></tr>
+      <tr><td>Rent for some months or one house is missing in the return</td><td>Income left out</td><td>Revise the return and pay the tax</td></tr>
+      <tr><td>Rent shown under another head in the return</td><td>Wrong schedule used</td><td>Check whether tax changes, and revise if it does</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>Step 3, when the return is correct: give AIS feedback</h2>
+  <p>The department's help page describes the steps. Click the information, use the button in the Feedback column, choose the option that fits, fill in the details asked for, and submit. The AIS then shows the modified value beside the reported value. You can download an acknowledgement, and feedback can be changed later if needed.</p>
+  <p>Do not mark an entry as wrong only to make the totals agree. The person who reported it may be asked to confirm it.</p>
+
+  <h2>Step 3, when rent was left out: revise the return</h2>
+  <p>For financial year 2025-26, assessment year 2026-27, the Income-tax Act, 1961 still applies. The dates are:</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>When you correct it</th><th>Route</th><th>Extra cost besides tax and interest</th></tr></thead>
+    <tbody>
+      <tr><td>Up to 31 December 2026</td><td>Revised return, section 139(5)</td><td>No fee for revising</td></tr>
+      <tr><td>1 January to 31 March 2027</td><td>Revised return, section 139(5)</td><td>Fee under section 234-I: Rs 1,000 if total income is up to Rs 5 lakh, otherwise Rs 5,000</td></tr>
+      <tr><td>After that</td><td>Updated return, section 139(8A)</td><td>Additional tax of 25 to 70 percent of the tax and interest</td></tr>
+    </tbody>
+  </table></div>
+  <p>If the assessment for the year is completed earlier, the revised return window closes on that day. If no return was filed at all, the late return is due by 31 December 2026; see <a href="/guides/missed-31-december-itr-deadline-ay-2026-27/">what to do after missing the 31 December deadline</a>.</p>
+  <p><strong>Example.</strong> A landlord received Rs 35,000 a month, or Rs 4,20,000 for the year, but declared only one of two flats, Rs 2,40,000. The missed rent is Rs 1,80,000. After the 30 percent deduction, Rs 1,26,000 is added to income, assuming no municipal tax was paid on that flat. In the 20 percent slab the extra tax is Rs 25,200, plus 4 percent cess of Rs 1,008, plus interest.</p>
+  <p>When revising, enter all the income again, not only the missed rent. Claim the tax deducted by the tenant, pay the balance before filing, and e-verify the revised return.</p>
+
+  <h2>Papers to keep together</h2>
+  <ul class="checklist">
+    <li>The SMS or email, with its date</li>
+    <li>AIS, Taxpayer Information Summary and Form 26AS for the year</li>
+    <li>Rental agreement for each house, with the deposit and maintenance shown separately</li>
+    <li>Bank statement with the rent credits marked month by month</li>
+    <li>Sale deed or partition deed showing each owner's share</li>
+    <li>Municipal tax receipts and the home loan interest certificate</li>
+    <li>The return filed, its computation, and the AIS feedback acknowledgement</li>
+  </ul>
+
+  <h2>If a real notice comes later</h2>
+  <p>A statutory notice names a section, gives a date to reply, carries a document identification number and can be seen in the portal after login. That needs a reply within its time. The working papers above are what the reply will rest on. See <a href="/guides/income-tax-notice-first-steps/">first steps on an income tax notice</a> and <a href="/income-tax-notice-reply-chennai/">income tax notice reply</a>.</p>
+  <p>For how rent is taxed and what can be deducted, read <a href="/guides/rental-income-tax-let-out-property/">tax on rental income from a let-out house</a>.</p>
+</Service>

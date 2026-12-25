@@ -8,6 +8,7 @@ const faqs = [
   { q: 'How is rent taxed when a house is owned jointly?', a: 'Where owners hold definite shares, each owner reports rent, municipal tax, the 30 percent deduction and loan interest in proportion to the share, in their own return. The income is not combined in one name. Each owner can claim interest on their own share of the loan, and each has their own set-off position.' },
 ];
 const pub = '2026-10-29';
+const mod = '2026-12-25';
 ---
 <Service
   title="Tax on Rental Income from a Let-Out House"
@@ -20,10 +21,23 @@ const pub = '2026-10-29';
   faqs={faqs}
   related={['/guides/advance-tax-due-dates-interest/', '/income-tax-return-filing-chennai/', '/guides/capital-gains-exemption-new-house-cgas/']}
   sources={[SRC.itIndia, SRC.itPortal, SRC.traces]}
-  guide={{ published: pub, modified: pub }}
+  guide={{ published: pub, modified: mod }}
 >
   <h2>Old law and new law in one paragraph</h2>
   <p>The Income-tax Act, 2025 applies from 1 April 2026, that is, from tax year 2026-27. Rent earned in the financial year 2025-26 or earlier is taxed under the Income-tax Act, 1961, where the same rules were in sections 22 to 24 and the loss rules in section 71. This guide states the rules under the 2025 Act and names the earlier provision only for reference.</p>
+
+  <h2>Let-out, self-occupied or deemed let-out: which is your house?</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Type of house property</th><th scope="col">When it applies</th><th scope="col">Annual value</th></tr></thead>
+      <tbody>
+        <tr><td>Let-out property</td><td>The house, or a part of it, is rented at any time in the year</td><td>Higher of expected rent and actual rent</td></tr>
+        <tr><td>Self-occupied property</td><td>You live in it, or cannot live in it for any reason. Allowed for two houses that you choose</td><td>Nil</td></tr>
+        <tr><td>Deemed let-out property</td><td>A third or further house, even if it is locked and earns no rent</td><td>Rent it might reasonably fetch</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The limit of two houses is in section 21(6) and (7). A family with three houses therefore pays tax on expected rent for one of them, after the same 30 percent deduction and loan interest as a let-out house. You decide which two are treated as self-occupied.</p>
 
   <h2>Step 1: Find the annual value</h2>
   <p>Section 21 of the 2025 Act fixes the annual value of a let house. It is the higher of two amounts:</p>
@@ -39,10 +53,10 @@ const pub = '2026-10-29';
     <li>Only the tax you, as owner, actually paid during the tax year is deducted.</li>
     <li>It is deducted in the year of payment, even if it relates to another year.</li>
   </ul>
-  <p>A tax paid by the tenant is not deducted. The balance after this step is the net annual value.</p>
+  <p>A tax paid by the tenant is not deducted.</p>
 
   <h2>Step 3: Take the 30 percent standard deduction</h2>
-  <p>Section 22(1)(a) allows 30 percent of the annual value as determined under section 21. It is a flat deduction. You cannot claim it in addition to actual repairs, collection charges or insurance, and no bills are required. It is allowed even if you spent nothing on repairs.</p>
+  <p>Section 22(1)(a) allows 30 percent of the annual value as determined under section 21. No bills are required, and actual repairs cannot be claimed as well.</p>
 
   <h2>Step 4: Deduct home loan interest</h2>
   <p>Section 22(1)(b) allows interest payable on capital borrowed to acquire, construct, repair, renew or reconstruct the house. For a house that is let out, there is no ceiling on this interest. The Rs 2 lakh and Rs 30,000 ceilings in section 22(2) are for a self-occupied house. If the loan was taken before the year in which the house was acquired or built, the interest for that earlier period is allowed in five equal instalments, starting in the year of acquisition or completion.</p>
@@ -61,7 +75,7 @@ const pub = '2026-10-29';
       </tbody>
     </table>
   </div>
-  <p>The interest on a let-out house is therefore still useful in the default regime, but only against that rent. If the rent is lower than the interest, the extra interest does not reduce salary income. It is worth comparing both regimes each year when a loss is likely.</p>
+  <p>In the default regime this interest helps only against that rent.</p>
 
   <h2>TDS by the tenant on high rent</h2>
   <p>Section 393(1) of the 2025 Act (Table, Sl. No. 2), which replaced the earlier section 194-I, makes the tenant deduct tax when rent is above Rs 50,000 for a month or part of a month.</p>
@@ -69,7 +83,7 @@ const pub = '2026-10-29';
     <li>For an individual or HUF tenant outside the special category in the Act's table, the rate is 2 percent. The tax is deducted once, for the last month of the tenancy or the last month of the tax year, whichever comes first.</li>
     <li>For the tenants in the table's "specified person" category, such as businesses, the rate for land, buildings, furniture and fittings is 10 percent, with the same Rs 50,000 limit.</li>
   </ul>
-  <p>The tax deducted appears in your Form 26AS and AIS. Claim it in your return as tax already paid. A landlord whose income is below the taxable limit should still report the rent in the return, to claim a refund of any tax deducted.</p>
+  <p>The tax deducted appears in your Form 26AS and AIS. Claim it in your return as tax already paid. If the rent there does not agree with your return, see <a href="/guides/rent-mismatch-ais-itr-landlord-alert/">rent mismatch between AIS and ITR</a>. A landlord whose income is below the taxable limit should still report the rent in the return, to claim a refund of any tax deducted.</p>
 
   <h2>Joint owners</h2>
   <p>When two or more people own a house in definite shares, each reports their own share of the rent, municipal tax and interest. The 30 percent deduction is computed on each owner's share. Each owner can also claim interest on the loan in proportion to their share, provided they are a borrower. Tenants usually test the Rs 50,000 limit on the rent paid to each owner. Ask the tenant to deduct and report TDS in each owner's PAN.</p>

@@ -8,6 +8,7 @@ const faqs = [
   { q: 'Where do I see the demand for late fee or interest?', a: 'After the statement is processed, any short payment, interest or late fee is shown as a demand on the TRACES portal and is communicated to the buyer. Log in to TRACES with the buyer PAN as a taxpayer to view the demand and the processing details, and pay it through the income tax portal.' },
 ];
 const pub = '2026-10-29';
+const mod = '2026-12-25';
 ---
 <Service
   title="Late Payment of TDS on Property: Interest, Fee, Penalty"
@@ -20,15 +21,14 @@ const pub = '2026-10-29';
   faqs={faqs}
   related={['/tds-on-property-purchase-26qb/', '/guides/tds-on-property-purchase-50-lakh-step-by-step/', '/guides/correct-mistake-tds-on-property-form-141-26qb/']}
   sources={[SRC.form141, SRC.itForms2026, SRC.itPortal, SRC.traces]}
-  guide={{ published: pub, modified: pub }}
+  guide={{ published: pub, modified: mod }}
 >
   <h2>The due dates that decide whether you are late</h2>
   <p>TDS on purchase of immovable property from a resident seller is deducted by the buyer at the time of each payment or credit to the seller, whichever is earlier, once the consideration or the stamp duty value is Rs 50 lakh or more. According to the Income Tax Department's FAQs on Form 141, the deducted amount must be paid within 30 days from the end of the month in which it was deducted, and the challan-cum-statement must be furnished within one month from the end of that month.</p>
-  <p><strong>Example.</strong> You pay the seller on 12 November. The TDS is deducted on 12 November. Payment of the TDS and filing of the statement are due by the end of the following month. A payment made on 31 December is late; one made on 10 December is on time.</p>
+  <p><strong>Example.</strong> You pay the seller on 12 November. The TDS is deducted on 12 November. Payment of the TDS and filing of the statement are due by the end of the following month.</p>
   <p>Under the Income-tax Act, 1961, this TDS was governed by section 194-IA and reported in Form 26QB. From 1 April 2026, the Income-tax Act, 2025 applies, the provision is section 393(1), and the form is Form 141, Schedule B. A deduction made on or before 31 March 2026 is still reported in Form 26QB.</p>
 
   <h2>Three kinds of default</h2>
-  <p>It helps to work out which of these applies, because each has a different cost.</p>
   <ol>
     <li><strong>TDS not deducted at all.</strong> The full amount was paid to the seller without deduction. The buyer is treated as an assessee in default for the TDS amount.</li>
     <li><strong>TDS deducted but paid late.</strong> The buyer kept back the TDS from the seller but paid it to the government after the due date.</li>
@@ -42,15 +42,26 @@ const pub = '2026-10-29';
     <li><strong>1.5 percent a month or part of a month</strong> where tax was deducted but not paid, from the date of deduction until the date of payment.</li>
   </ul>
   <p>Because a part of a month counts as a full month, a delay of even one day into a new month adds a full month of interest. The interest must be paid before or along with the TDS.</p>
-  <p><strong>Example.</strong> On a flat of Rs 75 lakh, TDS at 1 percent is Rs 75,000. If it was deducted on 5 June and paid on 2 September, the delay runs over four months or parts of months (June, July, August and part of September), so interest at 1.5 percent a month is Rs 75,000 x 1.5 percent x 4 = Rs 4,500.</p>
 
   <h2>Late fee for furnishing the statement late</h2>
   <p>Under section 427 of the Income-tax Act, 2025, which replaced the earlier section 234E, a fee of Rs 200 is payable for every day the failure to furnish the statement continues. The total fee cannot exceed the amount of TDS in that statement.</p>
-  <p><strong>Example.</strong> If the statement was due on 30 June and furnished on 9 August, the delay is 40 days and the fee is Rs 8,000, provided the TDS in the statement is at least Rs 8,000. If the TDS was Rs 6,000, the fee is limited to Rs 6,000.</p>
-  <p>The late fee is not the same as interest. Both can apply to the same transaction, and both are in addition to the TDS itself.</p>
+  <p><strong>Example.</strong> If the statement was due on 30 June and furnished on 9 August, the delay is 40 days and the fee is Rs 8,000, provided the TDS in the statement is at least Rs 8,000.</p>
 
-  <h2>Penalty, in some cases</h2>
-  <p>Separate from interest and the late fee, the law provides for penalties for failure to deduct or pay TDS and for failure to furnish statements. Penalties are not automatic. They are levied by an order, and the law allows the buyer to show a reasonable cause. Paying the TDS, interest and fee promptly, before any notice, puts the buyer in a stronger position.</p>
+  <h2>Penalty for late payment of TDS on purchase of property: what you pay in all</h2>
+  <p>For most buyers the extra amount is interest and the late fee, which add up. Example: a flat of Rs 80 lakh, TDS of Rs 80,000 deducted on 10 July 2026. Payment is due by 30 August and the statement by 31 August.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Paid and filed on</th><th>Interest at 1.5% a month</th><th>Late fee at Rs 200 a day</th><th>Total extra</th></tr></thead>
+    <tbody>
+      <tr><td>20 August 2026</td><td>Nil</td><td>Nil</td><td>Nil</td></tr>
+      <tr><td>10 September 2026</td><td>3 months, Rs 3,600</td><td>10 days, Rs 2,000</td><td>Rs 5,600</td></tr>
+      <tr><td>31 October 2026</td><td>4 months, Rs 4,800</td><td>61 days, Rs 12,200</td><td>Rs 17,000</td></tr>
+      <tr><td>31 December 2026</td><td>6 months, Rs 7,200</td><td>122 days, Rs 24,400</td><td>Rs 31,600</td></tr>
+    </tbody>
+  </table></div>
+  <p>Interest counts every calendar month touched from the date of deduction, which is why a few days of delay already cost three months. You can check your own dates in the <a href="/tools/tdslate/">TDS late filing calculator</a>.</p>
+
+  <h2>When a separate penalty can be levied</h2>
+  <p>Separate from interest and the late fee, the law provides for penalties for failure to deduct or pay TDS and for failure to furnish statements. Penalties are not automatic. They are levied by an order, and the law allows the buyer to show a reasonable cause.</p>
 
   <h2>What to do now: step by step</h2>
   <ol>
