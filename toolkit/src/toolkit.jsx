@@ -14301,7 +14301,7 @@
       const [fdCat, setFdCat] = useState("cat1");
       const [fdVal, setFdVal] = useState(0);
 
-      const fastDsClosed = new Date().getFullYear() >= 2027;
+      const fastDsClosed = new Date() >= new Date(2027, 1, 1);
 
       const fdSummary = useMemo(() => {
         const list = Array.isArray(fdItems) ? fdItems : [];
@@ -14416,7 +14416,7 @@
               )}
               {!result.compliant && result.penaltyRelief && <div className="verdict ok"><div className="ic">✓</div><div><b>₹20 lakh relief:</b> assets other than immovable property total ₹{fmt(result.movableAssets)}, not more than ₹20 lakh, so the ₹10 lakh penalty (Sec 42/43) and prosecution under Sec 50 do not apply. Reporting is still required: revise the return if the time allows.</div></div>}
               <div className="verdict warn" style={{marginTop:"8px"}}><div className="ic">⚠</div><div><b>Prosecution:</b> wilfully not reporting a foreign asset or foreign income in the return can lead to rigorous imprisonment and fine under Sec 50 BMA. From 1-Oct-2024 (Finance Act 2026) this does not apply to assets other than immovable property totalling ₹20 lakh or less; foreign immovable property is covered whatever its value.</div></div>
-              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Disclosure schemes:</b> the 2015 one-time compliance window (30% tax + 30% penalty) closed on 30-Sep-2015. The Finance Act 2026 introduced the Foreign Assets of Small Taxpayers Disclosure Scheme, 2026 (FAST-DS) for earlier years, with 31 December 2026 as the last date for a declaration.</div></div>
+              <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>Disclosure schemes:</b> the 2015 one-time compliance window (30% tax + 30% penalty) closed on 30-Sep-2015. The Finance Act 2026 introduced the Foreign Assets of Small Taxpayers Disclosure Scheme, 2026 (FAST-DS) for earlier years, with the last date for a declaration extended from 31 December 2026 to 31 January 2027.</div></div>
               <div className="verdict" style={{marginTop:"8px"}}><div className="ic">i</div><div><b>RNOR (Resident but Not Ordinarily Resident):</b> broadly, a resident who was a non-resident in 9 of the 10 preceding years, or in India for 729 days or less in the 7 preceding years, among other cases. Schedule FA is not required for that year.</div></div>
             </div>
           </div>
@@ -14424,7 +14424,7 @@
           <div style={{marginTop:"28px",paddingTop:"24px",borderTop:"1px solid var(--line)"}}>
             <h3 style={{fontSize:"20px",fontWeight:700,margin:"0 0 12px"}}>FAST-DS 2026: estimate for earlier years</h3>
             {fastDsClosed ? (
-              <p style={{color:"var(--fg-dim)",fontSize:"14px",lineHeight:1.6,margin:0}}>The last date for a FAST-DS 2026 declaration was 31 December 2026. Check the Income Tax Department website for any extension.</p>
+              <p style={{color:"var(--fg-dim)",fontSize:"14px",lineHeight:1.6,margin:0}}>The extended last date for a FAST-DS 2026 declaration was 31 January 2027. Check the Income Tax Department website for any further extension.</p>
             ) : (
               <div className="grid-2col">
                 <div>
@@ -14538,7 +14538,7 @@
                     </div>
                   )}
 
-                  <div className="verdict" style={{marginBottom:"8px"}}><div className="ic">i</div><div><b>Steps:</b> Form 1 (declaration, last date 31 December 2026), Form 2 (order with amount), payment and Form 3 (proof), Form 4 (certificate).</div></div>
+                  <div className="verdict" style={{marginBottom:"8px"}}><div className="ic">i</div><div><b>Steps:</b> Form 1 (declaration, last date extended to 31 January 2027), Form 2 (order with amount), payment and Form 3 (proof), Form 4 (certificate).</div></div>
                   <div className="verdict" style={{marginBottom:"8px"}}><div className="ic">i</div><div><b>Who can declare:</b> a person resident in India in the relevant year, or now non-resident or not ordinarily resident but resident in the year the income relates to or the asset was acquired.</div></div>
                   <div className="verdict warn" style={{marginBottom:"8px"}}><div className="ic">!</div><div><b>Not available for:</b> proceeds of crime where money laundering proceedings are initiated or pending, or for a year where a Black Money Act assessment is already completed. The amount paid is not refunded.</div></div>
                   <div className="verdict"><div className="ic">i</div><div><b>₹20 lakh penalty relief:</b> relief from penalty for foreign assets (other than immovable property) of ₹20 lakh or less does not remove the duty to report, and it does not change the amounts above.</div></div>
